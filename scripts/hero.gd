@@ -23,6 +23,16 @@ extends CharacterBody3D
 @export var camera_smoothing := 12.0  ## How quickly the camera catches up to the mouse. Lower = heavier.
 @export var min_pitch_deg := -60.0
 @export var max_pitch_deg := 20.0
+@export var camera_distance := 4.0    ## Meters behind the pivot.
+@export var pivot_height := 1.55      ## Pivot height above the feet (about shoulder/neck).
+@export var shoulder_offset := 0.45   ## Meters to the right, so the hero doesn't block the view ahead.
+@export var camera_fov := 62.0        ## Vertical field of view in degrees.
+@export var follow_smoothing := 22.0  ## How tightly the pivot follows the hero sideways. Lower = more lag.
+@export var vertical_smoothing := 8.0 ## Softer vertically, so jumps and steps don't jolt the view.
+@export var collision_radius := 0.25  ## Camera keeps this far from walls.
+@export var zoom_return_speed := 4.0  ## How gently the camera slides back out after a wall pushed it in.
+@export var lock_smoothing := 7.0     ## Camera turn speed while locked on. Lower = calmer.
+@export var lock_pitch_deg := -8.0    ## Extra downward tilt while locked on (added to aiming at the target).
 
 @export_group("Combat")
 @export var combo_damage: Array[int] = [10, 10, 25]          ## Damage of hit 1, 2, 3.
@@ -95,6 +105,7 @@ var _coyote_timer := 0.0
 var _buffer_timer := 0.0
 var _target_yaw := 0.0
 var _target_pitch := 0.0
+var _cam_frac := 1.0  ## 0..1 of camera_distance currently free of walls.
 
 var _attacking := false
 var _combo_id := 0            ## Bumped to cancel the running combo (e.g. by jumping).
@@ -131,7 +142,7 @@ var _weapon_tween: Tween
 var _in_fatal := false
 
 @onready var body: Node3D = $Body
-@onready var camera_arm: SpringArm3D = $CameraArm
+@onready var camera_arm: Node3D = $CameraArm
 @onready var camera: Camera3D = $CameraArm/Camera
 @onready var weapon_pivot: Node3D = $Body/WeaponPivot
 @onready var hitbox: Area3D = $Body/Hitbox
@@ -141,6 +152,9 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_target_yaw = camera_arm.rotation.y
 	_target_pitch = camera_arm.rotation.x
+	camera_arm.top_level = true  # the rig follows the hero itself (smoothed), see _update_camera
+	camera_arm.global_position = global_position + Vector3(0, pivot_height, 0)
+	camera.fov = camera_fov
 	weapon_pivot.rotation_degrees = WEAPON_REST
 	add_to_group("player")
 	health = max_health
@@ -153,10 +167,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	# Ease the camera toward where the mouse points instead of snapping, for a weightier feel.
-	var k := 1.0 - exp(-camera_smoothing * delta)
-	camera_arm.rotation.y = lerp_angle(camera_arm.rotation.y, _target_yaw, k)
-	camera_arm.rotation.x = lerpf(camera_arm.rotation.x, _target_pitch, k)
+	_update_camera(delta)
 	_flick = lerpf(_flick, 0.0, 1.0 - exp(-15.0 * delta))
 	_flick_cooldown -= delta
 
@@ -171,20 +182,58 @@ func _process(delta: float) -> void:
 		camera.v_offset = 0.0
 
 
+## Third-person rig: the pivot trails the hero slightly (softer vertically), turns toward the
+## mouse or the lock target with easing, and a sphere cast keeps the camera out of walls:
+## it snaps in instantly when blocked and slides back out gently.
+func _update_camera(delta: float) -> void:
+	var goal := global_position + Vector3(0, pivot_height, 0)
+	var p := camera_arm.global_position
+	if p.distance_to(goal) > 3.0:
+		p = goal  # respawn / teleport: don't swoop across the map
+	else:
+		var kh := 1.0 - exp(-follow_smoothing * delta)
+		var kv := 1.0 - exp(-vertical_smoothing * delta)
+		p = Vector3(lerpf(p.x, goal.x, kh), lerpf(p.y, goal.y, kv), lerpf(p.z, goal.z, kh))
+	camera_arm.global_position = p
+
+	var k := 1.0 - exp(-(lock_smoothing if _lock_target else camera_smoothing) * delta)
+	camera_arm.rotation.y = lerp_angle(camera_arm.rotation.y, _target_yaw, k)
+	camera_arm.rotation.x = lerpf(camera_arm.rotation.x, _target_pitch, k)
+	camera_arm.rotation.z = 0.0
+
+	var offset := camera_arm.global_transform.basis * Vector3(shoulder_offset, 0.0, camera_distance)
+	var frac := 1.0
+	if is_inside_tree():
+		var q := PhysicsShapeQueryParameters3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = collision_radius
+		q.shape = sphere
+		q.transform = Transform3D(Basis(), p)
+		q.motion = offset
+		q.collision_mask = 1  # world only: enemies and the hero never shove the camera
+		q.exclude = [get_rid()]
+		frac = get_world_3d().direct_space_state.cast_motion(q)[0]
+	if frac < _cam_frac:
+		_cam_frac = frac
+	else:
+		_cam_frac = move_toward(_cam_frac, frac, zoom_return_speed * delta / camera_distance)
+	camera.position = Vector3(shoulder_offset, 0.0, camera_distance) * _cam_frac
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
-		if _lock_target == null:  # while locked on, the camera yaw follows the target
+		if _lock_target == null:  # while locked on, the camera aims itself at the target
 			_target_yaw -= event.relative.x * mouse_sensitivity
+			_target_pitch = clampf(
+				_target_pitch - event.relative.y * mouse_sensitivity,
+				deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
 		else:
 			# Only a FAST sideways flick switches target: the accumulator leaks away quickly
 			# (see _process), so slow drift never adds up, and there's a cooldown after a switch.
 			_flick += event.relative.x
 			if absf(_flick) > flick_threshold and _flick_cooldown <= 0.0:
 				_switch_target(signf(_flick))
-		_target_pitch = clampf(
-			_target_pitch - event.relative.y * mouse_sensitivity,
-			deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # Esc frees the mouse
 	elif event is InputEventMouseButton and event.pressed and not captured:
@@ -782,6 +831,11 @@ func _update_lock() -> void:
 		_set_lock(null)
 		return
 	_target_yaw = _yaw_of(_to_target())
+	# Tilt to frame the target's chest, plus a little downward look so the hero stays in view.
+	var look := _lock_target.global_position + Vector3(0, 1.0, 0) - camera_arm.global_position
+	var flat := Vector2(look.x, look.z).length()
+	_target_pitch = clampf(atan2(look.y, maxf(flat, 0.5)) + deg_to_rad(lock_pitch_deg),
+		deg_to_rad(-30.0), deg_to_rad(10.0))
 	_lock_marker.global_position = _lock_target.global_position + Vector3(0, 1.3, 0)
 
 

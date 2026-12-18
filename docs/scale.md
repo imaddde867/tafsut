@@ -16,6 +16,8 @@
 | Grey figure | 1.8 m, a copy of the hero's size for comparison |
 
 ## Camera
-Third person, centered behind the hero. Pivot at 1.5 m (shoulder height), 4.5 m back,
-tilted 15 degrees down, 70 degree field of view. Mouse orbits, pitch limited to -60..+20 degrees.
-The spring arm pulls the camera in when a wall is in the way.
+Third person, slightly over the right shoulder. Pivot at 1.55 m, 4.0 m back, 0.45 m right,
+starts tilted 15 degrees down, 62 degree vertical field of view. Mouse orbits, pitch -60..+20.
+The pivot trails the hero a little (softer vertically so jumps don't jolt). A sphere cast keeps
+the camera out of walls: snaps in instantly, slides back out gently. Enemies never push it.
+Lock-on aims yaw at the target and tilts to frame its chest; mouse pitch is ignored while locked.

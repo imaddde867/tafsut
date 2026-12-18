@@ -62,9 +62,9 @@ shape = SubResource("BoxShape3D_hitbox")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_yvbpl")
 
-[node name="CameraArm" type="SpringArm3D" parent="." unique_id=625432174]
+[node name="CameraArm" type="Node3D" parent="." unique_id=625432174]
 transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 1.5, 0)
-spring_length = 4.5
 
 [node name="Camera" type="Camera3D" parent="CameraArm" unique_id=1518125313]
-fov = 70.0
+fov = 62.0
+near = 0.05
