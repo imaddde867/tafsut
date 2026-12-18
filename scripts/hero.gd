@@ -32,8 +32,8 @@ extends CharacterBody3D
 @export var active_time := 0.1     ## Seconds the swing can hit.
 @export var recovery := 0.3        ## Follow-through if you stop attacking. A click cancels it instantly.
 @export var move_cancel_after := 0.1  ## Moving cancels recovery after this many seconds.
-@export var attack_move_factor := 0.15  ## Movement speed allowed while attacking.
-@export var lunge_speed := 3.5     ## Forward step during each swing.
+@export var attack_move_factor := 0.7  ## Fraction of run speed you keep while attacking (strafe freely).
+@export var lunge_speed := 1.5     ## Small forward step added during each swing's hit window.
 @export var hit_stop := 0.06       ## Real seconds the game freezes on impact (x1.6 for the finisher).
 @export var shake_strength := 0.07 ## Camera shake on impact, meters (x2 for the finisher).
 
