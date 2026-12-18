@@ -37,6 +37,15 @@ extends CharacterBody3D
 @export var hit_stop := 0.06       ## Real seconds the game freezes on impact (x1.6 for the finisher).
 @export var shake_strength := 0.07 ## Camera shake on impact, meters (x2 for the finisher).
 
+@export_group("Health")
+@export var max_health := 100
+@export var invuln_time := 0.6     ## Seconds of invulnerability after being hit.
+@export var respawn_delay := 2.0
+
+signal health_changed(current: int, maximum: int)
+signal died
+signal respawned
+
 const WEAPON_REST := Vector3(-50, 0, 0)
 ## Start and end pose (degrees) of each swing: right-to-left, left-to-right, overhead.
 const SWING_POSES := [
@@ -58,6 +67,12 @@ var _hit_this_swing: Array[Node] = []
 var _shake := 0.0
 var _last_input_dir := Vector3.ZERO
 
+var health := 0
+var _invuln := 0.0
+var _dead := false
+var _spawn := Vector3.ZERO
+var _hurt_material := StandardMaterial3D.new()
+
 @onready var body: Node3D = $Body
 @onready var camera_arm: SpringArm3D = $CameraArm
 @onready var camera: Camera3D = $CameraArm/Camera
@@ -70,6 +85,12 @@ func _ready() -> void:
 	_target_yaw = camera_arm.rotation.y
 	_target_pitch = camera_arm.rotation.x
 	weapon_pivot.rotation_degrees = WEAPON_REST
+	add_to_group("player")
+	health = max_health
+	_spawn = global_position
+	_hurt_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_hurt_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_hurt_material.albedo_color = Color(1, 0.1, 0.05, 0.7)
 
 
 func _process(delta: float) -> void:
@@ -100,6 +121,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # Esc frees the mouse
 	elif event is InputEventMouseButton and event.pressed and not captured:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED  # click to grab it again (does not attack)
+	elif _dead:
+		return
 	elif event.is_action_pressed("attack"):
 		if _attacking:
 			_queued = true  # buffered: the next combo hit fires when this swing ends
@@ -108,6 +131,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_invuln -= delta
+	if _dead:
+		velocity.y -= 25.0 * delta if not is_on_floor() else 0.0
+		velocity.x = move_toward(velocity.x, 0.0, deceleration * delta)
+		velocity.z = move_toward(velocity.z, 0.0, deceleration * delta)
+		move_and_slide()
+		return
 	_apply_jump_and_gravity(delta)
 
 	# WASD as a 2D vector, turned into a 3D direction relative to the camera's facing.
@@ -243,6 +273,51 @@ func _impact(finisher: bool) -> void:
 	# ignore_time_scale = true, so this timer runs in real time while the game is frozen.
 	await get_tree().create_timer(hit_stop * (1.6 if finisher else 1.0), true, false, true).timeout
 	Engine.time_scale = 1.0
+
+
+# --- Health ---------------------------------------------------------------------------
+
+## Called by enemies. Knockback goes straight into velocity; normal acceleration then
+## brakes it, so being hit pushes you without taking control away for long.
+func take_hit(damage: int, knockback: Vector3) -> void:
+	if _dead or _invuln > 0.0:
+		return
+	health = maxi(health - damage, 0)
+	_invuln = invuln_time
+	velocity.x = knockback.x
+	velocity.z = knockback.z
+	health_changed.emit(health, max_health)
+	_impact(false)
+	_shake = shake_strength * 3.0
+	_hurt_flash()
+	if health == 0:
+		_die()
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+func _hurt_flash() -> void:
+	body.material_overlay = _hurt_material
+	await get_tree().create_timer(0.12).timeout
+	body.material_overlay = null
+
+
+func _die() -> void:
+	_dead = true
+	_queued = false
+	died.emit()
+	create_tween().tween_property(body, "scale", Vector3(1.0, 0.1, 1.0), 0.35)
+	await get_tree().create_timer(respawn_delay).timeout
+	global_position = _spawn
+	velocity = Vector3.ZERO
+	body.scale = Vector3.ONE
+	health = max_health
+	_invuln = 1.0
+	_dead = false
+	health_changed.emit(health, max_health)
+	respawned.emit()
 
 
 func _facing() -> Vector3:
