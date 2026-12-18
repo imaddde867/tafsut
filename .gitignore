@@ -1,0 +1,13 @@
+# Godot 4 generated cache and imported assets (rebuilt automatically)
+.godot/
+
+# Export output
+/build/
+/android/
+
+# OS junk
+Thumbs.db
+.DS_Store
+
+# Blender backups
+*.blend1
