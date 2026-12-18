@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/hero.gd" id="1_hero"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hbqj5"]
 albedo_color = Color(0.75, 0.35, 0.15, 1)
 
@@ -8,12 +10,20 @@ material = SubResource("StandardMaterial3D_hbqj5")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yvbpl"]
 
+[sub_resource type="BoxMesh" id="BoxMesh_nose"]
+size = Vector3(0.2, 0.2, 0.3)
+
 [node name="Hero" type="CharacterBody3D" unique_id=897023564]
 collision_layer = 2
+script = ExtResource("1_hero")
 
 [node name="Body" type="MeshInstance3D" parent="." unique_id=656259879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("CapsuleMesh_3uyx6")
+
+[node name="Nose" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.5)
+mesh = SubResource("BoxMesh_nose")
 
 [node name="Collision" type="CollisionShape3D" parent="." unique_id=1732998167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
