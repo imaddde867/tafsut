@@ -159,6 +159,7 @@ func _ready() -> void:
 	_target_pitch = deg_to_rad(default_pitch_deg)
 	camera_arm.rotation.x = _target_pitch
 	camera_arm.top_level = true  # the rig follows the hero itself (smoothed), see _update_camera
+	camera_arm.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # moved every frame
 	camera_arm.global_position = global_position + Vector3(0, pivot_height, 0)
 	camera.fov = camera_fov
 	weapon_pivot.rotation_degrees = WEAPON_REST
@@ -192,7 +193,9 @@ func _process(delta: float) -> void:
 ## mouse or the lock target with easing, and a sphere cast keeps the camera out of walls:
 ## it snaps in instantly when blocked and slides back out gently.
 func _update_camera(delta: float) -> void:
-	var goal := global_position + Vector3(0, pivot_height, 0)
+	# Follow the hero's interpolated (smooth, per-frame) position, not the 60 Hz physics one:
+	# chasing the stepped position from _process is what made the hero vibrate on screen.
+	var goal := get_global_transform_interpolated().origin + Vector3(0, pivot_height, 0)
 	var p := camera_arm.global_position
 	if p.distance_to(goal) > 3.0:
 		p = goal  # respawn / teleport: don't swoop across the map
@@ -286,6 +289,7 @@ func _physics_process(delta: float) -> void:
 
 	if global_position.y < -20.0 and not _dead:  # safety net: fell out of the world
 		global_position = _spawn
+		reset_physics_interpolation()
 		velocity = Vector3.ZERO
 	if _dead:
 		velocity.y -= 25.0 * delta if not is_on_floor() else 0.0
@@ -415,7 +419,7 @@ func _swing(i: int, chained: bool) -> void:
 	body.rotation.y = _yaw_of(_to_target()) if _lock_target else camera_arm.rotation.y
 
 	var my_id := _combo_id
-	_swing_tween = create_tween()
+	_swing_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_swing_tween.tween_property(weapon_pivot, "rotation_degrees", SWING_POSES[i][0], chain_windup if chained else windup) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await _swing_tween.finished
@@ -423,7 +427,7 @@ func _swing(i: int, chained: bool) -> void:
 		return
 
 	_active = true
-	_swing_tween = create_tween()
+	_swing_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_swing_tween.tween_property(weapon_pivot, "rotation_degrees", SWING_POSES[i][1], active_time) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await _swing_tween.finished
@@ -544,9 +548,10 @@ func _die() -> void:
 	_dodging = false
 	body.rotation.x = 0.0
 	died.emit()
-	create_tween().tween_property(body, "scale", Vector3(1.0, 0.1, 1.0), 0.35)
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "scale", Vector3(1.0, 0.1, 1.0), 0.35)
 	await get_tree().create_timer(respawn_delay).timeout
 	global_position = _spawn
+	reset_physics_interpolation()
 	velocity = Vector3.ZERO
 	body.scale = Vector3.ONE
 	health = max_health
@@ -603,7 +608,7 @@ func _end_guard() -> void:
 func _pose_weapon(pose: Vector3, time: float) -> void:
 	if _weapon_tween:
 		_weapon_tween.kill()
-	_weapon_tween = create_tween()
+	_weapon_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_weapon_tween.tween_property(weapon_pivot, "rotation_degrees", pose, time)
 
 
@@ -667,8 +672,9 @@ func _spark(color: Color, size: float) -> void:
 	s.top_level = true
 	add_child(s)
 	s.global_position = global_position + Vector3(0, 1.3, 0) + _facing() * 0.6
+	s.reset_physics_interpolation()
 	s.scale = Vector3.ONE * size * 0.2
-	var t := create_tween().set_parallel(true)
+	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_parallel(true)
 	t.tween_property(s, "scale", Vector3.ONE * size, 0.12)
 	t.tween_property(mat, "albedo_color:a", 0.0, 0.15)
 	t.chain().tween_callback(s.queue_free)
@@ -700,7 +706,7 @@ func _fatal_attack(target: Node3D) -> void:
 	# Step in to striking distance.
 	var stand := target.global_position - d.normalized() * 1.3
 	stand.y = global_position.y
-	var step := create_tween()
+	var step := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	step.tween_property(self, "global_position", stand, 0.12)
 	_pose_weapon(Vector3(110, 0, 0), 0.18)
 	await get_tree().create_timer(0.2).timeout
@@ -748,7 +754,7 @@ func _try_dodge() -> void:
 	if not backstep:
 		# Roll visual: face the roll direction and tumble forward one full turn.
 		body.rotation.y = _yaw_of(_dodge_dir)
-		create_tween().tween_property(body, "rotation:x", -TAU, dodge_time * 0.9) \
+		create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "rotation:x", -TAU, dodge_time * 0.9) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
@@ -830,6 +836,9 @@ func _set_lock(target: Node3D) -> void:
 	_lock_target = target
 	_flick = 0.0
 	_lock_marker.visible = target != null
+	if target:
+		_lock_marker.global_position = target.global_position + Vector3(0, 1.3, 0)
+		_lock_marker.reset_physics_interpolation()
 
 
 func _update_lock() -> void:

@@ -139,6 +139,7 @@ func _physics_process(delta: float) -> void:
 	_clock += delta
 	if global_position.y < -20.0:  # safety net: fell out of the world
 		global_position = _home
+		reset_physics_interpolation()
 		velocity = Vector3.ZERO
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -210,7 +211,7 @@ func _physics_process(delta: float) -> void:
 				_recover_from_groggy()
 		State.DOWN:
 			if _timer <= 0.0:
-				create_tween().tween_property(body, "rotation:x", 0.0, 0.35).set_trans(Tween.TRANS_BACK)
+				create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "rotation:x", 0.0, 0.35).set_trans(Tween.TRANS_BACK)
 				_enter(State.CHASE)
 		State.DEAD:
 			pass
@@ -312,18 +313,18 @@ func _enter(new_state: State) -> void:
 			_timer = groggy_time
 			_skin.emission_enabled = false
 			_move_club(Vector3(-85, 0, 0), 0.2, Tween.TRANS_SINE)  # club hangs limp
-			create_tween().tween_property(body, "rotation:x", -0.45, 0.25)  # slumps forward
+			create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "rotation:x", -0.45, 0.25)  # slumps forward
 			_fatal_label.visible = true
 		State.DOWN:
 			_timer = down_time
 			_fatal_label.visible = false
-			create_tween().tween_property(body, "rotation:x", 1.35, 0.2)  # knocked onto its back
+			create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "rotation:x", 1.35, 0.2)  # knocked onto its back
 
 
 func _move_club(pose: Vector3, time: float, trans: Tween.TransitionType) -> void:
 	if _club_tween:
 		_club_tween.kill()
-	_club_tween = create_tween()
+	_club_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_club_tween.tween_property(club_pivot, "rotation_degrees", pose, time).set_trans(trans)
 
 
@@ -423,7 +424,7 @@ func take_fatal(damage: int, knockback: Vector3) -> void:
 func _recover_from_groggy() -> void:
 	poise = 0.0
 	_fatal_label.visible = false
-	create_tween().tween_property(body, "rotation:x", 0.0, 0.25)
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "rotation:x", 0.0, 0.25)
 	_enter(State.CHASE)
 
 
@@ -445,7 +446,7 @@ func _flash() -> void:
 
 func _squash() -> void:
 	body.scale = Vector3(1.12, 0.88, 1.12)
-	create_tween().tween_property(body, "scale", Vector3.ONE, 0.18) \
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "scale", Vector3.ONE, 0.18) \
 		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
@@ -457,14 +458,15 @@ func _die() -> void:
 	_skin.emission_enabled = false
 	_move_club(CLUB_REST, 0.2, Tween.TRANS_SINE)
 	await get_tree().create_timer(0.25).timeout
-	create_tween().tween_property(body, "scale", Vector3(1.0, 0.05, 1.0), 0.3)
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "scale", Vector3(1.0, 0.05, 1.0), 0.3)
 	await get_tree().create_timer(respawn_time).timeout
 	global_position = _home
+	reset_physics_interpolation()
 	_knockback = Vector3.ZERO
 	health = max_health
 	collision_layer = 4
 	body.rotation.x = 0.0
-	create_tween().tween_property(body, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK)
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 	_update_label()
 	_enter(State.IDLE)
 

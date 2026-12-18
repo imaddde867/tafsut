@@ -60,7 +60,7 @@ func _flash() -> void:
 
 func _squash() -> void:
 	mesh.scale = Vector3(1.15, 0.85, 1.15)
-	create_tween().tween_property(mesh, "scale", Vector3.ONE, 0.18) \
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(mesh, "scale", Vector3.ONE, 0.18) \
 		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
@@ -68,14 +68,15 @@ func _die() -> void:
 	label.text = "KO"
 	collision_layer = 0
 	await get_tree().create_timer(0.25).timeout
-	var t := create_tween()
+	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_property(mesh, "scale", Vector3(1.0, 0.05, 1.0), 0.3)
 	await get_tree().create_timer(respawn_time).timeout
 	global_position = _home
+	reset_physics_interpolation()
 	_knockback = Vector3.ZERO
 	health = max_health
 	collision_layer = 4
-	create_tween().tween_property(mesh, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK)
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(mesh, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 	_update_label()
 
 
