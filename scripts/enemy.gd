@@ -118,6 +118,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	if global_position.y < -20.0:  # safety net: fell out of the world
+		global_position = _home
+		velocity = Vector3.ZERO
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	if _hero == null:

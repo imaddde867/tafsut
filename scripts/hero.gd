@@ -225,6 +225,9 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, camera_arm.rotation.y)
 	_last_input_dir = direction
 
+	if global_position.y < -20.0 and not _dead:  # safety net: fell out of the world
+		global_position = _spawn
+		velocity = Vector3.ZERO
 	if _dead:
 		velocity.y -= 25.0 * delta if not is_on_floor() else 0.0
 		velocity.x = move_toward(velocity.x, 0.0, deceleration * delta)

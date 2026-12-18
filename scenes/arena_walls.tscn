@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="Wall_x"]
+size = Vector3(32, 8, 1)
+
+[sub_resource type="BoxShape3D" id="Wall_z"]
+size = Vector3(1, 8, 32)
+
+[node name="ArenaWalls" type="StaticBody3D"]
+
+[node name="North" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -15.5)
+shape = SubResource("Wall_x")
+
+[node name="South" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 15.5)
+shape = SubResource("Wall_x")
+
+[node name="East" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 4, 0)
+shape = SubResource("Wall_z")
+
+[node name="West" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 4, 0)
+shape = SubResource("Wall_z")
