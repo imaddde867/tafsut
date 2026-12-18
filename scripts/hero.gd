@@ -23,16 +23,20 @@ extends CharacterBody3D
 @export var camera_smoothing := 12.0  ## How quickly the camera catches up to the mouse. Lower = heavier.
 @export var min_pitch_deg := -60.0
 @export var max_pitch_deg := 20.0
-@export var camera_distance := 4.0    ## Meters behind the pivot.
-@export var pivot_height := 1.55      ## Pivot height above the feet (about shoulder/neck).
-@export var shoulder_offset := 0.45   ## Meters to the right, so the hero doesn't block the view ahead.
-@export var camera_fov := 62.0        ## Vertical field of view in degrees.
+## Framing modeled on Lies of P: close, nearly level, hero almost centered and cut off at the knees.
+@export var camera_distance := 2.8    ## Meters behind the pivot.
+@export var pivot_height := 1.6       ## Pivot height above the feet (about the neck).
+@export var shoulder_offset := 0.15   ## Meters to the right of the hero's center.
+@export var camera_fov := 52.0        ## Vertical field of view in degrees.
+@export var default_pitch_deg := -5.0 ## Starting tilt: barely looking down.
 @export var follow_smoothing := 22.0  ## How tightly the pivot follows the hero sideways. Lower = more lag.
 @export var vertical_smoothing := 8.0 ## Softer vertically, so jumps and steps don't jolt the view.
 @export var collision_radius := 0.25  ## Camera keeps this far from walls.
 @export var zoom_return_speed := 4.0  ## How gently the camera slides back out after a wall pushed it in.
 @export var lock_smoothing := 7.0     ## Camera turn speed while locked on. Lower = calmer.
-@export var lock_pitch_deg := -8.0    ## Extra downward tilt while locked on (added to aiming at the target).
+@export var lock_pitch_deg := -2.0    ## Extra downward tilt while locked on (added to aiming at the target).
+@export var lock_distance := 3.4      ## Locked on, the camera pulls back a bit to show both fighters...
+@export var lock_shoulder := 0.85     ## ...and slides right so the hero doesn't hide the enemy.
 
 @export_group("Combat")
 @export var combo_damage: Array[int] = [10, 10, 25]          ## Damage of hit 1, 2, 3.
@@ -105,7 +109,8 @@ var _coyote_timer := 0.0
 var _buffer_timer := 0.0
 var _target_yaw := 0.0
 var _target_pitch := 0.0
-var _cam_frac := 1.0  ## 0..1 of camera_distance currently free of walls.
+var _cam_frac := 1.0  ## 0..1 of the arm length currently free of walls.
+var _lock_blend := 0.0  ## 0 = free framing, 1 = lock-on framing (eased between).
 
 var _attacking := false
 var _combo_id := 0            ## Bumped to cancel the running combo (e.g. by jumping).
@@ -151,7 +156,8 @@ var _in_fatal := false
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_target_yaw = camera_arm.rotation.y
-	_target_pitch = camera_arm.rotation.x
+	_target_pitch = deg_to_rad(default_pitch_deg)
+	camera_arm.rotation.x = _target_pitch
 	camera_arm.top_level = true  # the rig follows the hero itself (smoothed), see _update_camera
 	camera_arm.global_position = global_position + Vector3(0, pivot_height, 0)
 	camera.fov = camera_fov
@@ -201,7 +207,10 @@ func _update_camera(delta: float) -> void:
 	camera_arm.rotation.x = lerpf(camera_arm.rotation.x, _target_pitch, k)
 	camera_arm.rotation.z = 0.0
 
-	var offset := camera_arm.global_transform.basis * Vector3(shoulder_offset, 0.0, camera_distance)
+	_lock_blend = move_toward(_lock_blend, 1.0 if _lock_target else 0.0, delta * 2.5)
+	var t := smoothstep(0.0, 1.0, _lock_blend)
+	var local := Vector3(lerpf(shoulder_offset, lock_shoulder, t), 0.0, lerpf(camera_distance, lock_distance, t))
+	var offset := camera_arm.global_transform.basis * local
 	var frac := 1.0
 	if is_inside_tree():
 		var q := PhysicsShapeQueryParameters3D.new()
@@ -216,8 +225,8 @@ func _update_camera(delta: float) -> void:
 	if frac < _cam_frac:
 		_cam_frac = frac
 	else:
-		_cam_frac = move_toward(_cam_frac, frac, zoom_return_speed * delta / camera_distance)
-	camera.position = Vector3(shoulder_offset, 0.0, camera_distance) * _cam_frac
+		_cam_frac = move_toward(_cam_frac, frac, zoom_return_speed * delta / local.length())
+	camera.position = local * _cam_frac
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -832,7 +841,7 @@ func _update_lock() -> void:
 		return
 	_target_yaw = _yaw_of(_to_target())
 	# Tilt to frame the target's chest, plus a little downward look so the hero stays in view.
-	var look := _lock_target.global_position + Vector3(0, 1.0, 0) - camera_arm.global_position
+	var look := _lock_target.global_position + Vector3(0, 1.3, 0) - camera_arm.global_position
 	var flat := Vector2(look.x, look.z).length()
 	_target_pitch = clampf(atan2(look.y, maxf(flat, 0.5)) + deg_to_rad(lock_pitch_deg),
 		deg_to_rad(-30.0), deg_to_rad(10.0))

@@ -2,7 +2,7 @@
 
 ## Hero (`scripts/hero.gd`)
 - Movement: 5 m/s run, accel 22, decel 30, turn 8. Approved by Imad, don't change without asking.
-- Camera: custom rig `CameraArm` (top-level Node3D, sphere-cast collision; see docs/scale.md), pivot 1.55 m, 4.0 m back, 0.45 m right shoulder, FOV 62, mouse 0.0015, smoothing 12, lock smoothing 7.
+- Camera: custom rig `CameraArm` (top-level Node3D, sphere-cast collision; see docs/scale.md), Lies of P framing: pivot 1.6 m, 2.8 m back, 0.15 m right, FOV 52; lock-on 3.4 m back, 0.85 m right. Mouse 0.0015, smoothing 12, lock smoothing 7.
   Lock-on (Q / MMB) drives camera yaw toward the target; wheel or fast flick switches target.
 - Attack (LMB): 3-hit looping combo, 10/10/25 dmg, 7/7/14 poise, 16 stamina per swing.
   Buffered clicks fire when the blade stops; jump, dodge, guard and getting hit cancel attacks.

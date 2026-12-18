@@ -66,5 +66,5 @@ shape = SubResource("CapsuleShape3D_yvbpl")
 transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 1.5, 0)
 
 [node name="Camera" type="Camera3D" parent="CameraArm" unique_id=1518125313]
-fov = 62.0
+fov = 52.0
 near = 0.05

@@ -16,8 +16,9 @@
 | Grey figure | 1.8 m, a copy of the hero's size for comparison |
 
 ## Camera
-Third person, slightly over the right shoulder. Pivot at 1.55 m, 4.0 m back, 0.45 m right,
-starts tilted 15 degrees down, 62 degree vertical field of view. Mouse orbits, pitch -60..+20.
-The pivot trails the hero a little (softer vertically so jumps don't jolt). A sphere cast keeps
-the camera out of walls: snaps in instantly, slides back out gently. Enemies never push it.
-Lock-on aims yaw at the target and tilts to frame its chest; mouse pitch is ignored while locked.
+Modeled on Lies of P: close and nearly level, hero almost centered and cut off around the knees.
+Pivot at 1.6 m, 2.8 m back, 0.15 m right, starts tilted 5 degrees down, 52 degree vertical FOV.
+Mouse orbits, pitch -60..+20. The pivot trails the hero a little (softer vertically).
+A sphere cast keeps the camera out of walls: snaps in instantly, slides back out gently.
+Lock-on eases to a wider framing (3.4 m back, 0.85 m right) so the hero doesn't hide the enemy,
+aims at the target's chest; mouse pitch is ignored while locked.
