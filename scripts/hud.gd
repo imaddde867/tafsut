@@ -46,6 +46,20 @@ func _ready() -> void:
 	_message.visible = false
 	add_child(_message)
 
+	var help := Label.new()
+	help.text = "WASD move   |   LMB attack   |   RMB guard (tap just before a hit = Perfect Guard)\nShift dodge   |   Space jump   |   Q / MMB lock on   |   Wheel switch target   |   F1 hide"
+	help.add_theme_font_size_override("font_size", 16)
+	help.add_theme_constant_override("outline_size", 6)
+	help.modulate = Color(1, 1, 1, 0.8)
+	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	help.offset_top = -64
+	help.offset_bottom = -16
+	help.offset_left = -500
+	help.offset_right = 500
+	help.name = "Help"
+	add_child(help)
+
 	_popup = Label.new()
 	_popup.add_theme_font_size_override("font_size", 40)
 	_popup.add_theme_constant_override("outline_size", 8)
@@ -88,3 +102,9 @@ func _on_popup(text: String) -> void:
 	_popup_tween = create_tween()
 	_popup_tween.tween_interval(0.5)
 	_popup_tween.tween_property(_popup, "modulate:a", 0.0, 0.4)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
+		var help := get_node("Help")
+		help.visible = not help.visible
