@@ -3,11 +3,11 @@ extends CharacterBody3D
 ## Tuning values are @export so they can be tweaked live in the Inspector.
 
 @export_group("Movement")
-@export var move_speed := 7.0
-@export var acceleration := 60.0   ## How fast we reach full speed. Higher = snappier.
-@export var deceleration := 80.0   ## How fast we stop when keys are released.
+@export var move_speed := 5.0          ## Run speed, m/s. Classic action-adventure jog.
+@export var acceleration := 22.0   ## How fast we reach full speed (m/s per s). Higher = snappier.
+@export var deceleration := 30.0   ## How fast we stop when keys are released.
 @export var air_control := 0.3     ## Fraction of acceleration available mid-air.
-@export var turn_speed := 14.0     ## How fast the body turns to face movement.
+@export var turn_speed := 8.0      ## How fast the body turns to face movement.
 
 @export_group("Jump")
 @export var jump_height := 1.2         ## Apex height in meters (full press).
@@ -18,12 +18,15 @@ extends CharacterBody3D
 @export var jump_buffer := 0.12        ## A jump pressed this long before landing still fires.
 
 @export_group("Camera")
-@export var mouse_sensitivity := 0.003
+@export var mouse_sensitivity := 0.0015
+@export var camera_smoothing := 12.0  ## How quickly the camera catches up to the mouse. Lower = heavier.
 @export var min_pitch_deg := -60.0
 @export var max_pitch_deg := 20.0
 
 var _coyote_timer := 0.0
 var _buffer_timer := 0.0
+var _target_yaw := 0.0
+var _target_pitch := 0.0
 
 @onready var body: Node3D = $Body
 @onready var camera_arm: SpringArm3D = $CameraArm
@@ -31,14 +34,23 @@ var _buffer_timer := 0.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_target_yaw = camera_arm.rotation.y
+	_target_pitch = camera_arm.rotation.x
+
+
+func _process(delta: float) -> void:
+	# Ease the camera toward where the mouse points instead of snapping, for a weightier feel.
+	var k := 1.0 - exp(-camera_smoothing * delta)
+	camera_arm.rotation.y = lerp_angle(camera_arm.rotation.y, _target_yaw, k)
+	camera_arm.rotation.x = lerpf(camera_arm.rotation.x, _target_pitch, k)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
-		camera_arm.rotation.y -= event.relative.x * mouse_sensitivity
-		camera_arm.rotation.x = clampf(
-			camera_arm.rotation.x - event.relative.y * mouse_sensitivity,
+		_target_yaw -= event.relative.x * mouse_sensitivity
+		_target_pitch = clampf(
+			_target_pitch - event.relative.y * mouse_sensitivity,
 			deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # Esc frees the mouse

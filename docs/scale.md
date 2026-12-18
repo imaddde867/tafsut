@@ -5,7 +5,7 @@
 | Thing | Size |
 |---|---|
 | Hero | 1.8 m tall, 0.6 m wide (capsule) |
-| Run speed | 7 m/s (fast jog / combat dash pace) |
+| Run speed | 5 m/s (action-adventure jog), ~0.25 s to full speed |
 | Jump | 1.2 m apex (tap = ~0.6 m), ~0.55 s in the air |
 | Floor grid | thin line every 1 m, thick line every 5 m |
 | Arena floor | 30 x 30 m |
