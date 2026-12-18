@@ -1,5 +1,6 @@
 extends CharacterBody3D
-## Hero controller: camera-relative movement, jump, mouse-orbit camera, 3-hit melee combo.
+## Hero controller: camera-relative movement, jump, mouse-orbit camera, 3-hit melee combo,
+## guard and perfect guard, dodge roll with i-frames, lock-on, and the Fatal Attack.
 ## Tuning values are @export so they can be tweaked live in the Inspector.
 ## Movement values below were approved by Imad on 2026-12-18 ("perfect").
 
@@ -141,10 +142,13 @@ var _flick := 0.0
 var _flick_cooldown := 0.0
 
 var _guarding := false
-var _guard_started := 0.0   ## Real time (seconds) the guard went up, for perfect-guard timing.
+var _guard_started := 0.0   ## Game time (_clock) the guard went up, for perfect-guard timing.
+var _clock := 0.0          ## Game-time seconds (scaled by hit-stop), advanced every physics tick.
 var _broken_t := 0.0        ## > 0 while guard-broken (helpless).
 var _weapon_tween: Tween
 var _in_fatal := false
+var _roll_tween: Tween
+var _cam_query := PhysicsShapeQueryParameters3D.new()  ## Reused every frame by the camera sphere cast.
 
 @onready var body: Node3D = $Body
 @onready var camera_arm: Node3D = $CameraArm
@@ -163,7 +167,6 @@ func _ready() -> void:
 	camera_arm.global_position = global_position + Vector3(0, pivot_height, 0)
 	camera.fov = camera_fov
 	weapon_pivot.rotation_degrees = WEAPON_REST
-	add_to_group("player")
 	health = max_health
 	_spawn = global_position
 	_hurt_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -171,6 +174,11 @@ func _ready() -> void:
 	_hurt_material.albedo_color = Color(1, 0.1, 0.05, 0.7)
 	stamina = max_stamina
 	_build_lock_marker()
+	var sphere := SphereShape3D.new()
+	sphere.radius = collision_radius
+	_cam_query.shape = sphere
+	_cam_query.collision_mask = 1  # world only: enemies and the hero never shove the camera
+	_cam_query.exclude = [get_rid()]
 
 
 func _process(delta: float) -> void:
@@ -216,15 +224,10 @@ func _update_camera(delta: float) -> void:
 	var offset := camera_arm.global_transform.basis * local
 	var frac := 1.0
 	if is_inside_tree():
-		var q := PhysicsShapeQueryParameters3D.new()
-		var sphere := SphereShape3D.new()
-		sphere.radius = collision_radius
-		q.shape = sphere
-		q.transform = Transform3D(Basis(), p)
-		q.motion = offset
-		q.collision_mask = 1  # world only: enemies and the hero never shove the camera
-		q.exclude = [get_rid()]
-		frac = get_world_3d().direct_space_state.cast_motion(q)[0]
+		(_cam_query.shape as SphereShape3D).radius = collision_radius  # live-tweakable
+		_cam_query.transform = Transform3D(Basis(), p)
+		_cam_query.motion = offset
+		frac = get_world_3d().direct_space_state.cast_motion(_cam_query)[0]
 	if frac < _cam_frac:
 		_cam_frac = frac
 	else:
@@ -278,6 +281,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_clock += delta
 	_invuln -= delta
 	_update_stamina(delta)
 	_update_lock()
@@ -300,7 +304,7 @@ func _physics_process(delta: float) -> void:
 
 	if _broken_t > 0.0:
 		_broken_t -= delta
-		_apply_jump_and_gravity(delta)
+		_apply_jump_and_gravity(delta, false)  # gravity only: no jumping out of stun
 		var slow := Vector3(velocity.x, 0.0, velocity.z).move_toward(Vector3.ZERO, deceleration * delta)
 		velocity.x = slow.x
 		velocity.z = slow.z
@@ -322,7 +326,9 @@ func _physics_process(delta: float) -> void:
 	var target := direction * move_speed
 	if _guarding:
 		target *= guard_move_factor
-	if _attacking:
+	if _in_fatal:
+		target = Vector3.ZERO  # the Fatal Attack is a committed, rooted move
+	elif _attacking:
 		target *= attack_move_factor
 		if _active:
 			target += _facing() * lunge_speed
@@ -351,7 +357,7 @@ func _physics_process(delta: float) -> void:
 
 ## Jump physics are derived from height and time, which are easier to reason about than raw
 ## gravity numbers: gravity = 2h / t^2, launch speed = 2h / t.
-func _apply_jump_and_gravity(delta: float) -> void:
+func _apply_jump_and_gravity(delta: float, allow_jump := true) -> void:
 	var rise_gravity := 2.0 * jump_height / (time_to_apex * time_to_apex)
 	var jump_speed := 2.0 * jump_height / time_to_apex
 
@@ -363,7 +369,7 @@ func _apply_jump_and_gravity(delta: float) -> void:
 	if Input.is_action_just_pressed("jump"):
 		_buffer_timer = jump_buffer
 
-	if _buffer_timer > 0.0 and _coyote_timer > 0.0 and _spend(jump_cost):
+	if allow_jump and _buffer_timer > 0.0 and _coyote_timer > 0.0 and _spend(jump_cost):
 		if _attacking:
 			_cancel_attack()  # jumping cancels the swing: movement always wins
 		velocity.y = jump_speed
@@ -417,6 +423,8 @@ func _swing(i: int, chained: bool) -> void:
 	_hit_this_swing.clear()
 	# Attacks go at the locked target, else where the camera looks (not where you walk).
 	body.rotation.y = _yaw_of(_to_target()) if _lock_target else camera_arm.rotation.y
+	if _weapon_tween:
+		_weapon_tween.kill()  # a leftover guard/rest pose tween must not fight the swing
 
 	var my_id := _combo_id
 	_swing_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -434,7 +442,7 @@ func _swing(i: int, chained: bool) -> void:
 	_active = false
 
 
-## Stops the combo immediately (used by jump; later by dodge and stagger).
+## Stops the combo immediately (used by jump, dodge, guard, hit stun and the Fatal Attack).
 func _cancel_attack() -> void:
 	_combo_id += 1
 	_attacking = false
@@ -480,10 +488,7 @@ func _check_hits() -> void:
 ## Hit stop + camera shake: the two cheapest, strongest tools for making hits feel heavy.
 func _impact(finisher: bool) -> void:
 	_shake = shake_strength * (2.0 if finisher else 1.0)
-	Engine.time_scale = 0.05
-	# ignore_time_scale = true, so this timer runs in real time while the game is frozen.
-	await get_tree().create_timer(hit_stop * (1.6 if finisher else 1.0), true, false, true).timeout
-	Engine.time_scale = 1.0
+	HitStop.request(hit_stop * (1.6 if finisher else 1.0))
 
 
 # --- Health ---------------------------------------------------------------------------
@@ -495,7 +500,7 @@ func take_hit(damage: int, knockback: Vector3, attacker: Node = null, unblockabl
 	if _dead or _invuln > 0.0 or is_in_iframes():
 		return
 	if _guarding and not unblockable and _is_facing_threat(knockback):
-		var held := Time.get_ticks_msec() / 1000.0 - _guard_started
+		var held := _clock - _guard_started
 		if held <= perfect_window:
 			_perfect_guard(attacker)
 			return
@@ -513,8 +518,7 @@ func take_hit(damage: int, knockback: Vector3, attacker: Node = null, unblockabl
 	if _attacking:
 		_cancel_attack()
 	_end_guard()
-	_dodge_queued = false
-	_attack_after_dodge = false
+	_stop_dodge()
 	if _broken_t <= 0.0:
 		_broken_t = hit_stun
 		body.rotation.z = 0.12
@@ -545,8 +549,9 @@ func _die() -> void:
 	_broken_t = 0.0
 	body.rotation.z = 0.0
 	_set_lock(null)
-	_dodging = false
-	body.rotation.x = 0.0
+	_stop_dodge()
+	if _attacking:
+		_cancel_attack()
 	died.emit()
 	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "scale", Vector3(1.0, 0.1, 1.0), 0.35)
 	await get_tree().create_timer(respawn_delay).timeout
@@ -592,7 +597,7 @@ func _update_guard() -> void:
 		if _attacking:
 			_cancel_attack()
 		_guarding = true
-		_guard_started = Time.get_ticks_msec() / 1000.0
+		_guard_started = _clock
 		_pose_weapon(WEAPON_GUARD, 0.06)
 	elif _guarding and not want:
 		_end_guard()
@@ -641,9 +646,7 @@ func _perfect_guard(attacker: Node) -> void:
 	_spark(Color(1.0, 1.0, 0.85), 0.9)
 	popup.emit("Perfect Guard")
 	_shake = shake_strength * 1.5
-	Engine.time_scale = 0.05
-	await get_tree().create_timer(0.09, true, false, true).timeout
-	Engine.time_scale = 1.0
+	HitStop.request(0.09)
 
 
 func _guard_break() -> void:
@@ -683,7 +686,7 @@ func _spark(color: Color, size: float) -> void:
 # --- Fatal attack -------------------------------------------------------------------------
 
 func _find_fatal_target() -> Node3D:
-	var candidates: Array = [_lock_target] if _lock_target else get_tree().get_nodes_in_group("enemy")
+	var candidates: Array = [_lock_target] if is_instance_valid(_lock_target) else get_tree().get_nodes_in_group("enemy")
 	for e in candidates:
 		if not e.has_method("is_groggy") or not e.is_groggy():
 			continue
@@ -714,15 +717,17 @@ func _fatal_attack(target: Node3D) -> void:
 		return
 	_pose_weapon(Vector3(-60, 0, 0), 0.07)
 	await get_tree().create_timer(0.07).timeout
-	if my_id != _combo_id or not is_instance_valid(target):
+	if my_id != _combo_id:
+		return
+	if not is_instance_valid(target) or not target.is_groggy():
+		_cancel_attack()  # target vanished or recovered mid-swing: whiff instead of getting stuck
 		return
 	target.take_fatal(fatal_damage, d.normalized() * 8.0)
 	popup.emit("Fatal Attack")
 	_shake = shake_strength * 4.0
 	_spark(Color(1.0, 0.35, 0.2), 1.3)
-	Engine.time_scale = 0.05
-	await get_tree().create_timer(0.25, true, false, true).timeout
-	Engine.time_scale = 1.0
+	HitStop.request(0.25)
+	await get_tree().create_timer(0.25, true, false, true).timeout  # real time: wait out the freeze
 	await get_tree().create_timer(0.35).timeout
 	if my_id != _combo_id:
 		return
@@ -754,7 +759,8 @@ func _try_dodge() -> void:
 	if not backstep:
 		# Roll visual: face the roll direction and tumble forward one full turn.
 		body.rotation.y = _yaw_of(_dodge_dir)
-		create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "rotation:x", -TAU, dodge_time * 0.9) \
+		_roll_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		_roll_tween.tween_property(body, "rotation:x", -TAU, dodge_time * 0.9) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
@@ -774,6 +780,16 @@ func _process_dodge(delta: float) -> void:
 			_attack_after_dodge = false
 			if stamina > 0.0:
 				_do_combo()
+
+
+## Ends a roll instantly (getting hit or dying), clearing buffered dodge/attack input.
+func _stop_dodge() -> void:
+	_dodging = false
+	_dodge_queued = false
+	_attack_after_dodge = false
+	if _roll_tween:
+		_roll_tween.kill()
+	body.rotation.x = 0.0
 
 
 func is_in_iframes() -> bool:
@@ -833,12 +849,22 @@ func _switch_target(side: float) -> void:
 
 
 func _set_lock(target: Node3D) -> void:
+	# Drop the lock automatically if the target leaves the scene (freed, level unloaded), so
+	# nothing ever reads a freed node between physics ticks.
+	if is_instance_valid(_lock_target) and _lock_target.tree_exiting.is_connected(_on_lock_target_exiting):
+		_lock_target.tree_exiting.disconnect(_on_lock_target_exiting)
+	if target and not target.tree_exiting.is_connected(_on_lock_target_exiting):
+		target.tree_exiting.connect(_on_lock_target_exiting)
 	_lock_target = target
 	_flick = 0.0
 	_lock_marker.visible = target != null
 	if target:
 		_lock_marker.global_position = target.global_position + Vector3(0, 1.3, 0)
 		_lock_marker.reset_physics_interpolation()
+
+
+func _on_lock_target_exiting() -> void:
+	_set_lock(null)
 
 
 func _update_lock() -> void:

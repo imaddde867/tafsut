@@ -113,6 +113,7 @@ var _windup_total := 1.0   ## This windup's actual length (after random jitter).
 var _stalk_timer := 0.0
 var _stalk_dir := 1.0
 var _recent_hits: Array[float] = []
+var _layer := 0  ## Collision layer from the scene, restored on respawn.
 
 @onready var body: MeshInstance3D = $Body
 @onready var club_pivot: Node3D = $Body/ClubPivot
@@ -121,7 +122,7 @@ var _recent_hits: Array[float] = []
 
 
 func _ready() -> void:
-	add_to_group("enemy")
+	_layer = collision_layer
 	health = max_health
 	_home = global_position
 	# Own copy of the material, so the telegraph glow doesn't light up every enemy at once.
@@ -274,6 +275,7 @@ func _follow_up() -> void:
 	options.erase(_attack_name)
 	_start_attack(options[randi() % options.size()])
 	_timer += 0.12  # tiny breather on the new windup
+	_windup_total = _timer  # keep the glow ramp in sync with the longer windup
 
 
 func _current_hit() -> Dictionary:
@@ -282,6 +284,8 @@ func _current_hit() -> Dictionary:
 
 func _enter(new_state: State) -> void:
 	state = new_state
+	if new_state != State.GROGGY:
+		_fatal_label.visible = false  # the FATAL prompt only exists while groggy
 	match new_state:
 		State.CHASE, State.IDLE:
 			_attack_name = ""
@@ -312,12 +316,14 @@ func _enter(new_state: State) -> void:
 		State.GROGGY:
 			_timer = groggy_time
 			_skin.emission_enabled = false
+			_recent_hits.clear()  # hits on a helpless enemy must not trigger a retaliation later
 			_move_club(Vector3(-85, 0, 0), 0.2, Tween.TRANS_SINE)  # club hangs limp
 			create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "rotation:x", -0.45, 0.25)  # slumps forward
 			_fatal_label.visible = true
 		State.DOWN:
 			_timer = down_time
-			_fatal_label.visible = false
+			_recent_hits.clear()
+			_skin.emission_enabled = false
 			create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "rotation:x", 1.35, 0.2)  # knocked onto its back
 
 
@@ -452,6 +458,7 @@ func _squash() -> void:
 
 func _die() -> void:
 	state = State.DEAD
+	_fatal_label.visible = false
 	label.text = "KO"
 	collision_layer = 0
 	poise = 0.0
@@ -464,7 +471,10 @@ func _die() -> void:
 	reset_physics_interpolation()
 	_knockback = Vector3.ZERO
 	health = max_health
-	collision_layer = 4
+	collision_layer = _layer
+	_recent_hits.clear()
+	_poise_timer = 0.0
+	_stalk_timer = 0.0
 	body.rotation.x = 0.0
 	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(body, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 	_update_label()

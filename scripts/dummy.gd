@@ -10,13 +10,14 @@ var health := 0
 var _knockback := Vector3.ZERO
 var _home := Vector3.ZERO
 var _flash_material := StandardMaterial3D.new()
+var _layer := 0  ## Collision layer from the scene, restored on respawn.
 
 @onready var mesh: MeshInstance3D = $Body
 @onready var label: Label3D = $HealthLabel
 
 
 func _ready() -> void:
-	add_to_group("enemy")
+	_layer = collision_layer
 	health = max_health
 	_home = global_position
 	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -75,7 +76,7 @@ func _die() -> void:
 	reset_physics_interpolation()
 	_knockback = Vector3.ZERO
 	health = max_health
-	collision_layer = 4
+	collision_layer = _layer
 	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(mesh, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 	_update_label()
 

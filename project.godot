@@ -14,6 +14,10 @@ config/name="Amazigh Game"
 run/main_scene="res://scenes/arena.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
+[autoload]
+
+HitStop="*res://scripts/hit_stop.gd"
+
 [input]
 
 move_forward={
@@ -226,7 +230,14 @@ lock_on={
 )]
 }
 
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="hero"
+3d_physics/layer_3="enemy"
+
 [physics]
 
 common/physics_interpolation=true
+common/physics_jitter_fix=0.0
 3d/physics_engine="Jolt Physics"

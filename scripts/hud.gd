@@ -1,5 +1,6 @@
 extends CanvasLayer
-## On-screen HUD: hero health bar (top left) and a "You fell" message on death.
+## On-screen HUD: hero health and stamina bars (top left), feedback popups, controls help,
+## and a "You fell" message on death.
 ## Built in code to keep the scene file trivial; listens to the hero's signals.
 
 var _bar: ProgressBar
@@ -8,6 +9,7 @@ var _stamina_bar: ProgressBar
 var _hero: Node
 var _popup: Label
 var _popup_tween: Tween
+var _bar_tween: Tween
 
 
 func _ready() -> void:
@@ -84,7 +86,10 @@ func _ready() -> void:
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	_bar.max_value = maximum
-	create_tween().tween_property(_bar, "value", float(current), 0.15)
+	if _bar_tween:
+		_bar_tween.kill()
+	_bar_tween = create_tween()
+	_bar_tween.tween_property(_bar, "value", float(current), 0.15)
 
 
 func _process(_delta: float) -> void:
