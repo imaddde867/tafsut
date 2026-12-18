@@ -14,11 +14,24 @@ material = SubResource("StandardMaterial3D_hbqj5")
 radius = 0.3
 height = 1.8
 
+[sub_resource type="StandardMaterial3D" id="Mat_blade"]
+albedo_color = Color(0.8, 0.8, 0.85, 1)
+metallic = 0.8
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_blade"]
+material = SubResource("Mat_blade")
+size = Vector3(0.06, 0.08, 1.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
+size = Vector3(2.0, 1.4, 1.5)
+
 [sub_resource type="BoxMesh" id="BoxMesh_nose"]
 size = Vector3(0.2, 0.2, 0.3)
 
 [node name="Hero" type="CharacterBody3D" unique_id=897023564]
 collision_layer = 2
+collision_mask = 5
 script = ExtResource("1_hero")
 
 [node name="Body" type="MeshInstance3D" parent="." unique_id=656259879]
@@ -28,6 +41,22 @@ mesh = SubResource("CapsuleMesh_3uyx6")
 [node name="Nose" type="MeshInstance3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.3)
 mesh = SubResource("BoxMesh_nose")
+
+[node name="WeaponPivot" type="Node3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.35, 0)
+
+[node name="Blade" type="MeshInstance3D" parent="Body/WeaponPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.55)
+mesh = SubResource("BoxMesh_blade")
+
+[node name="Hitbox" type="Area3D" parent="Body"]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Body/Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.85)
+shape = SubResource("BoxShape3D_hitbox")
 
 [node name="Collision" type="CollisionShape3D" parent="." unique_id=1732998167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

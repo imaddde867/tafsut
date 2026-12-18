@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/hero.tscn" id="1_e05a3"]
+[ext_resource type="PackedScene" path="res://scenes/dummy.tscn" id="2_dummy"]
 [ext_resource type="Shader" path="res://assets/shaders/grid_floor.gdshader" id="1_olpmc"]
 [ext_resource type="Script" path="res://scripts/hero.gd" id="3_xdvfk"]
 
@@ -305,3 +306,6 @@ shape = SubResource("BoxShape3D_yln86")
 [node name="HumanRef_1_8m" type="MeshInstance3D" parent="ScaleProps" unique_id=1519241728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.9, -3)
 mesh = SubResource("CapsuleMesh_femlh")
+
+[node name="Dummy" parent="." instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
