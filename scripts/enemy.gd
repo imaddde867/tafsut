@@ -12,7 +12,7 @@ extends CharacterBody3D
 enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, STAGGER, GROGGY, DOWN, DEAD }
 
 @export var max_health := 120
-@export var move_speed := 3.0       ## Slower than the hero's 5 m/s run, so you can always reposition.
+@export var move_speed := 4.2       ## Still a bit slower than the hero's 5 m/s run.
 @export var turn_speed := 6.0
 @export var aggro_range := 14.0
 @export var windup_tracking := 1.6  ## Turn strength while winding up: it follows you, a step aside is not enough.
@@ -22,7 +22,10 @@ enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, STAGGER, GROGGY, DOWN, DEAD }
 @export var knockback_friction := 14.0
 @export var respawn_time := 3.0
 @export var gravity := 25.0
-@export var charge_cooldown := 6.0  ## Seconds between unblockable charges.
+@export var charge_cooldown := 5.0  ## Seconds between unblockable charges.
+@export var timing_jitter := 0.15   ## Windups vary +/- this fraction, so you can't count a rhythm.
+@export var follow_up_chance := 0.35 ## Chance to chain straight into another attack instead of recovering.
+@export var stalk_chance := 0.4     ## Chance to circle you for a moment after recovering.
 
 @export_group("Poise")
 @export var max_poise := 100.0
@@ -40,35 +43,43 @@ const RED := Color(1.0, 0.05, 0.02)
 ## after the last hit. min/max range decide when the brute may choose it.
 const ATTACKS := {
 	"slam": {
-		"weight": 40, "min_range": 0.0, "max_range": 2.0, "recover": 0.9, "unblockable": false,
+		"weight": 35, "min_range": 0.0, "max_range": 2.0, "recover": 0.65, "unblockable": false,
 		"hits": [
-			{"windup": 0.65, "raise": Vector3(115, 0, 0), "strike": Vector3(-75, 0, 0),
+			{"windup": 0.5, "raise": Vector3(115, 0, 0), "strike": Vector3(-75, 0, 0),
 			 "active": 0.15, "damage": 15, "knockback": 6.0, "lunge": 0.0},
 		],
 	},
 	# Same look as the slam, but it HOLDS the club up. Punishes panic-dodging and early guards.
 	"delayed_slam": {
-		"weight": 25, "min_range": 0.0, "max_range": 2.0, "recover": 1.0, "unblockable": false,
+		"weight": 20, "min_range": 0.0, "max_range": 2.0, "recover": 0.8, "unblockable": false,
 		"hits": [
-			{"windup": 1.2, "raise": Vector3(125, 0, 0), "strike": Vector3(-75, 0, 0),
+			{"windup": 1.15, "windup_range": [0.85, 1.45], "raise": Vector3(125, 0, 0), "strike": Vector3(-75, 0, 0),
 			 "active": 0.15, "damage": 18, "knockback": 6.5, "lunge": 0.0, "raise_time": 0.35},
 		],
 	},
 	# Two horizontal swings that step forward: right-to-left, then back left-to-right.
 	"sweep_combo": {
-		"weight": 35, "min_range": 0.0, "max_range": 2.4, "recover": 0.8, "unblockable": false,
+		"weight": 30, "min_range": 0.0, "max_range": 2.4, "recover": 0.6, "unblockable": false,
 		"hits": [
-			{"windup": 0.45, "raise": Vector3(0, -95, 0), "strike": Vector3(0, 85, 0),
+			{"windup": 0.38, "raise": Vector3(0, -95, 0), "strike": Vector3(0, 85, 0),
 			 "active": 0.16, "damage": 10, "knockback": 3.5, "lunge": 3.0},
-			{"windup": 0.32, "raise": Vector3(0, 95, 0), "strike": Vector3(0, -85, 0),
+			{"windup": 0.25, "raise": Vector3(0, 95, 0), "strike": Vector3(0, -85, 0),
 			 "active": 0.16, "damage": 12, "knockback": 5.0, "lunge": 3.0},
+		],
+	},
+	# Quick, short poke with a small step. Punishes greed after you finish a combo.
+	"jab": {
+		"weight": 25, "min_range": 0.0, "max_range": 2.3, "recover": 0.45, "unblockable": false,
+		"hits": [
+			{"windup": 0.28, "raise": Vector3(35, -20, 0), "strike": Vector3(-15, 5, 0),
+			 "active": 0.12, "damage": 8, "knockback": 4.0, "lunge": 4.0},
 		],
 	},
 	# Red. Rushes forward with the club out. Guarding is useless: dodge sideways.
 	"charge": {
-		"weight": 0, "min_range": 3.5, "max_range": 6.0, "recover": 1.2, "unblockable": true,
+		"weight": 0, "min_range": 3.5, "max_range": 6.0, "recover": 0.9, "unblockable": true,
 		"hits": [
-			{"windup": 0.8, "raise": Vector3(25, 0, 0), "strike": Vector3(0, 0, 0),
+			{"windup": 0.6, "raise": Vector3(25, 0, 0), "strike": Vector3(0, 0, 0),
 			 "active": 0.45, "damage": 28, "knockback": 9.0, "lunge": 10.0},
 		],
 	},
@@ -96,6 +107,9 @@ var _last_attack := ""
 var _charge_ready_at := 3.0   ## Seconds (game clock) when the charge is next allowed.
 var _clock := 0.0
 var _decide_timer := 0.0
+var _windup_total := 1.0   ## This windup's actual length (after random jitter).
+var _stalk_timer := 0.0
+var _stalk_dir := 1.0
 
 @onready var body: MeshInstance3D = $Body
 @onready var club_pivot: Node3D = $Body/ClubPivot
@@ -148,20 +162,25 @@ func _physics_process(delta: float) -> void:
 				_enter(State.IDLE)
 			else:
 				_face(to_hero, delta, 1.0)
-				var choice := _choose_attack(dist, delta)
+				_stalk_timer -= delta
+				var choice := "" if (_stalk_timer > 0.0 and dist > 1.6) else _choose_attack(dist, delta)
 				if choice != "":
+					_stalk_timer = 0.0
 					_start_attack(choice)
+				elif _stalk_timer > 0.0:
+					# Circle the hero at a menacing distance, then come in when you least expect it.
+					var side := to_hero.normalized().cross(Vector3.UP) * _stalk_dir
+					var keep := 0.0 if dist > 3.0 else -0.5
+					move = (side + to_hero.normalized() * keep).normalized() * move_speed * 0.6
 				else:
 					move = to_hero.normalized() * move_speed
 		State.WINDUP:
-			var hit := _current_hit()
-			# Mostly committed during windup; the charge stops tracking just before it goes.
 			# Follows you through the windup, commits only at the very end: reading the glow and
 			# reacting at the right moment is what beats it, not drifting a step to the side.
 			var lock_at := 0.2 if _attack_name == "charge" else commit_time
 			var tracking := 0.0 if _timer < lock_at else windup_tracking
 			_face(to_hero, delta, tracking)
-			_skin.emission_energy_multiplier = 4.0 * clampf(1.0 - _timer / hit["windup"], 0.0, 1.0)
+			_skin.emission_energy_multiplier = 4.0 * clampf(1.0 - _timer / _windup_total, 0.0, 1.0)
 			if _timer <= 0.0:
 				_enter(State.ATTACK)
 		State.ATTACK:
@@ -173,11 +192,16 @@ func _physics_process(delta: float) -> void:
 				_hit_index += 1
 				if _hit_index < ATTACKS[_attack_name]["hits"].size():
 					_enter(State.WINDUP)  # next hit of the combo
+				elif dist <= 2.3 and randf() < follow_up_chance and _attack_name != "charge":
+					_follow_up()  # no breather: straight into another attack
 				else:
 					_enter(State.RECOVER)
 		State.RECOVER, State.STAGGER:
 			if _timer <= 0.0:
 				_enter(State.CHASE)
+				if randf() < stalk_chance:
+					_stalk_timer = randf_range(0.5, 1.2)
+					_stalk_dir = 1.0 if randf() < 0.5 else -1.0
 		State.GROGGY:
 			if _timer <= 0.0:
 				_recover_from_groggy()
@@ -240,6 +264,14 @@ func _start_attack(attack: String) -> void:
 	_enter(State.WINDUP)
 
 
+## Chains a new attack right after the last one, with a short pause so it stays readable.
+func _follow_up() -> void:
+	var options: Array[String] = ["slam", "sweep_combo", "jab", "delayed_slam"]
+	options.erase(_attack_name)
+	_start_attack(options[randi() % options.size()])
+	_timer += 0.12  # tiny breather on the new windup
+
+
 func _current_hit() -> Dictionary:
 	return ATTACKS[_attack_name]["hits"][_hit_index]
 
@@ -251,7 +283,11 @@ func _enter(new_state: State) -> void:
 			_attack_name = ""
 		State.WINDUP:
 			var hit := _current_hit()
-			_timer = hit["windup"]
+			if hit.has("windup_range"):
+				_timer = randf_range(hit["windup_range"][0], hit["windup_range"][1])
+			else:
+				_timer = hit["windup"] * randf_range(1.0 - timing_jitter, 1.0 + timing_jitter)
+			_windup_total = _timer
 			_skin.emission_enabled = true
 			_skin.emission_energy_multiplier = 0.0
 			_move_club(hit["raise"], hit.get("raise_time", hit["windup"] * 0.8), Tween.TRANS_SINE)
