@@ -153,6 +153,10 @@ func _check_attack_hit() -> void:
 			target.take_hit(attack_damage, push.normalized() * attack_knockback)
 
 
+func is_alive() -> bool:
+	return state != State.DEAD
+
+
 ## Called by the hero's sword.
 func take_hit(damage: int, knockback: Vector3) -> void:
 	if state == State.DEAD:

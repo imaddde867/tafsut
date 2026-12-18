@@ -34,6 +34,10 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+func is_alive() -> bool:
+	return health > 0
+
+
 func take_hit(damage: int, knockback: Vector3) -> void:
 	if health <= 0:
 		return
