@@ -1,12 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/hero.tscn" id="1_e05a3"]
-[ext_resource type="PackedScene" path="res://scenes/dummy.tscn" id="2_dummy"]
-[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="3_enemy"]
-[ext_resource type="Script" path="res://scripts/hud.gd" id="4_hud"]
-[ext_resource type="PackedScene" path="res://scenes/arena_walls.tscn" id="5_walls"]
+[ext_resource type="PackedScene" path="res://scenes/hero/hero.tscn" id="1_e05a3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/dummy.tscn" id="2_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="3_enemy"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/levels/arena_walls.tscn" id="5_walls"]
 [ext_resource type="Shader" path="res://assets/shaders/grid_floor.gdshader" id="1_olpmc"]
-[ext_resource type="Script" path="res://scripts/hero.gd" id="3_xdvfk"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_wl4x5"]
 
@@ -21,10 +20,6 @@ tonemap_mode = 2
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7ft05"]
 render_priority = 0
 shader = ExtResource("1_olpmc")
-shader_parameter/base_color = null
-shader_parameter/line_color = null
-shader_parameter/minor_width = null
-shader_parameter/major_width = null
 
 [sub_resource type="BoxMesh" id="BoxMesh_4ag8t"]
 material = SubResource("ShaderMaterial_7ft05")
@@ -183,9 +178,7 @@ mesh = SubResource("BoxMesh_4ag8t")
 [node name="Collision" type="CollisionShape3D" parent="Floor" unique_id=799877032]
 shape = SubResource("BoxShape3D_dpxgc")
 
-[node name="Hero" type="CharacterBody3D" parent="." unique_id=897023564 instance=ExtResource("1_e05a3")]
-collision_layer = 2
-script = ExtResource("3_xdvfk")
+[node name="Hero" parent="." unique_id=897023564 instance=ExtResource("1_e05a3")]
 
 [node name="ScaleProps" type="Node3D" parent="." unique_id=660998257]
 
@@ -313,7 +306,7 @@ mesh = SubResource("CapsuleMesh_femlh")
 [node name="Dummy" parent="." instance=ExtResource("2_dummy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
 
-[node name="Enemy" parent="." instance=ExtResource("3_enemy")]
+[node name="Brute" parent="." instance=ExtResource("3_enemy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -9)
 
 [node name="HUD" type="CanvasLayer" parent="."]

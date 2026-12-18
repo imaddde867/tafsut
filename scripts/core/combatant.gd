@@ -1,0 +1,36 @@
+class_name Combatant
+extends CharacterBody3D
+## Anything that can be hit: the hero, every enemy, training dummies.
+## Attack code only talks to this API, so new enemy types plug in without touching the hero.
+
+signal health_changed(current: int, maximum: int)
+
+@export var max_health := 100
+
+var health := 0
+
+
+func _ready() -> void:
+	health = max_health
+
+
+func is_alive() -> bool:
+	return health > 0
+
+
+func take_hit(_hit: HitData) -> void:
+	push_error("%s does not implement take_hit()" % name)
+
+
+## Poise damage outside a normal hit (the hero's perfect guard). Default: no poise.
+func apply_poise(_amount: float) -> void:
+	pass
+
+
+## True while a Fatal Attack is allowed on this combatant.
+func is_groggy() -> bool:
+	return false
+
+
+func take_fatal(_damage: int, _knockback: Vector3) -> void:
+	pass

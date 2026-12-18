@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/attack_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/enemies/attack_hit.gd" id="2_hit"]
+
+[sub_resource type="Resource" id="AttackHit_1"]
+script = ExtResource("2_hit")
+windup = 0.6
+raise = Vector3(25, 0, 0)
+strike = Vector3(0, 0, 0)
+active = 0.45
+damage = 35
+knockback = 9.0
+lunge = 10.0
+
+[resource]
+script = ExtResource("1_data")
+id = &"charge"
+hits = Array[ExtResource("2_hit")]([SubResource("AttackHit_1")])
+weight = 0.0
+min_range = 3.5
+max_range = 6.0
+recover = 0.9
+unblockable = true
+lock_at = 0.2
+tracks_during_strike = false
+stops_on_connect = true
+chainable = false
+gap_closer = true
+pick_chance = 0.35
+cooldown = 5.0
+first_use_delay = 3.0

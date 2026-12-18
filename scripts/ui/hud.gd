@@ -6,7 +6,7 @@ extends CanvasLayer
 var _bar: ProgressBar
 var _message: Label
 var _stamina_bar: ProgressBar
-var _hero: Node
+var _hero: Hero
 var _popup: Label
 var _popup_tween: Tween
 var _bar_tween: Tween
@@ -49,13 +49,13 @@ func _ready() -> void:
 	add_child(_message)
 
 	var help := Label.new()
-	help.text = "WASD move   |   LMB attack   |   RMB guard (tap just before a hit = Perfect Guard)\nShift dodge   |   Space jump   |   Q / MMB lock on   |   Wheel switch target   |   F1 hide"
+	help.text = "WASD move   |   LMB attack   |   RMB guard (tap just before a hit = Perfect Guard)\nShift dodge   |   Space jump   |   Q / MMB lock on   |   Wheel or flick switch target   |   F1 hide\nGamepad: RB attack   LB guard   B dodge   A jump   R3 lock on   right stick flick switch   Back hide"
 	help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_constant_override("outline_size", 6)
 	help.modulate = Color(1, 1, 1, 0.8)
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	help.offset_top = -64
+	help.offset_top = -86
 	help.offset_bottom = -16
 	help.offset_left = -500
 	help.offset_right = 500
@@ -74,7 +74,7 @@ func _ready() -> void:
 	_popup.modulate.a = 0.0
 	add_child(_popup)
 
-	var hero := get_tree().get_first_node_in_group("player")
+	var hero := get_tree().get_first_node_in_group("player") as Hero
 	_hero = hero
 	if hero:
 		hero.health_changed.connect(_on_health_changed)
@@ -110,6 +110,6 @@ func _on_popup(text: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
-		var help := get_node("Help")
+	if event.is_action_pressed("toggle_help"):
+		var help := get_node("Help") as Label
 		help.visible = not help.visible

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/attack_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/enemies/attack_hit.gd" id="2_hit"]
+
+[sub_resource type="Resource" id="AttackHit_1"]
+script = ExtResource("2_hit")
+windup = 1.15
+windup_min = 0.85
+windup_max = 1.45
+raise_time = 0.35
+raise = Vector3(125, 0, 0)
+strike = Vector3(-75, 0, 0)
+active = 0.15
+damage = 26
+knockback = 6.5
+lunge = 0.0
+
+[resource]
+script = ExtResource("1_data")
+id = &"delayed_slam"
+hits = Array[ExtResource("2_hit")]([SubResource("AttackHit_1")])
+weight = 20.0
+min_range = 0.0
+max_range = 2.0
+recover = 0.8

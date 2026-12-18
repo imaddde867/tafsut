@@ -1,0 +1,48 @@
+# Architecture (how the code is organized)
+
+Written so a new session (or a new collaborator) can find things fast. Last updated 2026-12-18.
+
+## Folders
+| Folder | What lives there |
+|---|---|
+| `scripts/core/` | Shared building blocks: `Combatant` (anything that can be hit), `HitData` (one hit), `HitStop` (impact freezes) |
+| `scripts/hero/`, `scenes/hero/` | The player character |
+| `scripts/camera/`, `scenes/camera/` | `CameraRig`, the Lies of P style third-person camera (a child of the hero, but independent code) |
+| `scripts/enemies/`, `scenes/enemies/` | `EnemyBase` (shared enemy plumbing), `Brute`, `Dummy`, and the `AttackData` / `AttackHit` resource types |
+| `resources/attacks/<enemy>/` | Enemy moves as data (`.tres`), editable in the Inspector |
+| `scripts/ui/` | HUD |
+| `scenes/levels/` | Levels (currently the test arena) |
+| `tests/` | Headless test scripts (see below) |
+
+## Rules that keep it scalable
+- **Damage goes through `Combatant.take_hit(hit: HitData)`.** Attack code never cares what it hits.
+- **Every character splits `Pivot` (facing, hitboxes) from `Visual` (model, tilt, squash).** When real
+  models and animations arrive they go under `Visual`; collision never moves with visual effects.
+- **The hero has one explicit `state`** (FREE, GUARD, ATTACK, DODGE, STUN, FATAL, DEAD); transitions go
+  through `_set_state()`, which cleans up whatever was left.
+- **Input only records intent; actions happen on the physics tick** (60 Hz), so timing is the same at
+  any frame rate. Physics interpolation is on: call `reset_physics_interpolation()` after teleports,
+  run tweens with `TWEEN_PROCESS_PHYSICS`.
+- **Attack timing is data and timers, tweens only display it.** Swap tweens for animations freely.
+- **Freeze frames only via `HitStop.request()`.**
+- Groups: the hero is in `player`, enemies in `enemy` (set in the scene files).
+- Physics layers: 1 world, 2 hero, 3 enemy (named in Project Settings).
+
+## Adding a new enemy type
+1. Make `scenes/enemies/<name>.tscn` with the Pivot/Visual layout (copy `brute.tscn`).
+2. If it fights like the brute, reuse `brute.gd` and give it its own moveset: new `.tres` files in
+   `resources/attacks/<name>/`. For different behavior, write a new script that `extends EnemyBase`.
+
+## Tests (run from the project folder)
+```
+godot --headless --fixed-fps 60 --path . --script res://tests/regressions.gd   # bug regressions, PASS/FAIL
+godot --headless --fixed-fps 60 --path . --script res://tests/feel_metrics.gd  # frame-exact feel numbers
+godot --headless --fixed-fps 60 --path . --script res://tests/balance_bots.gd  # masher must lose, skilled must win
+```
+Run all three after any change to combat or movement. `feel_metrics` hit frames, distances and camera
+positions must not change unless a feel change was intended. (Stamina values printed after a hit can
+wobble slightly between machines because hit-stop runs on real time.)
+
+## Not built yet (planned)
+- Pathfinding (NavigationRegion3D + NavigationAgent3D) when real levels with obstacles arrive.
+- A level/encounter manager that sets spawn points and hands enemies their target (`Brute.set_target`).

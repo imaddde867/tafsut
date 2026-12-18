@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/attack_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/enemies/attack_hit.gd" id="2_hit"]
+
+[sub_resource type="Resource" id="AttackHit_1"]
+script = ExtResource("2_hit")
+windup = 0.38
+raise = Vector3(0, -95, 0)
+strike = Vector3(0, 85, 0)
+active = 0.16
+damage = 14
+knockback = 3.5
+lunge = 3.0
+
+[sub_resource type="Resource" id="AttackHit_2"]
+script = ExtResource("2_hit")
+windup = 0.25
+raise = Vector3(0, 95, 0)
+strike = Vector3(0, -85, 0)
+active = 0.16
+damage = 16
+knockback = 5.0
+lunge = 3.0
+
+[resource]
+script = ExtResource("1_data")
+id = &"sweep_combo"
+hits = Array[ExtResource("2_hit")]([SubResource("AttackHit_1"), SubResource("AttackHit_2")])
+weight = 30.0
+min_range = 0.0
+max_range = 2.4
+recover = 0.6

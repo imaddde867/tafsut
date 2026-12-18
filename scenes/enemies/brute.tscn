@@ -1,6 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/enemies/brute.gd" id="1_brute"]
+[ext_resource type="Resource" path="res://resources/attacks/brute/slam.tres" id="2_slam"]
+[ext_resource type="Resource" path="res://resources/attacks/brute/delayed_slam.tres" id="3_delayed"]
+[ext_resource type="Resource" path="res://resources/attacks/brute/sweep_combo.tres" id="4_sweep"]
+[ext_resource type="Resource" path="res://resources/attacks/brute/jab.tres" id="5_jab"]
+[ext_resource type="Resource" path="res://resources/attacks/brute/charge.tres" id="6_charge"]
+[ext_resource type="Script" path="res://scripts/enemies/attack_data.gd" id="7_data"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_enemy"]
 albedo_color = Color(0.32, 0.28, 0.26, 1)
@@ -27,32 +33,40 @@ size = Vector3(0.5, 0.08, 0.1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_attack"]
 size = Vector3(2.0, 1.8, 1.8)
 
-[node name="Enemy" type="CharacterBody3D" groups=["enemy"]]
+[node name="Brute" type="CharacterBody3D" groups=["enemy"]]
 collision_layer = 4
 collision_mask = 3
-script = ExtResource("1_enemy")
+script = ExtResource("1_brute")
+max_health = 200
+moveset = Array[ExtResource("7_data")]([ExtResource("2_slam"), ExtResource("3_delayed"), ExtResource("4_sweep"), ExtResource("5_jab"), ExtResource("6_charge")])
+retaliate_attack = ExtResource("5_jab")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Visual" type="Node3D" parent="Pivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Pivot/Visual"]
 mesh = SubResource("CapsuleMesh_enemy")
 
-[node name="Eyes" type="MeshInstance3D" parent="Body"]
+[node name="Eyes" type="MeshInstance3D" parent="Pivot/Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.42)
 mesh = SubResource("BoxMesh_eyes")
 
-[node name="ClubPivot" type="Node3D" parent="Body"]
+[node name="ClubPivot" type="Node3D" parent="Pivot/Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.45, 0)
 
-[node name="Club" type="MeshInstance3D" parent="Body/ClubPivot"]
+[node name="Club" type="MeshInstance3D" parent="Pivot/Visual/ClubPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
 mesh = SubResource("BoxMesh_club")
 
-[node name="AttackBox" type="Area3D" parent="Body"]
+[node name="AttackBox" type="Area3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="Shape" type="CollisionShape3D" parent="Body/AttackBox"]
+[node name="Shape" type="CollisionShape3D" parent="Pivot/AttackBox"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -1.2)
 shape = SubResource("BoxShape3D_attack")
 
