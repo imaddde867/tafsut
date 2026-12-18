@@ -11,7 +11,7 @@ extends CharacterBody3D
 
 enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, STAGGER, GROGGY, DOWN, DEAD }
 
-@export var max_health := 120
+@export var max_health := 200
 @export var move_speed := 4.2       ## Still a bit slower than the hero's 5 m/s run.
 @export var turn_speed := 6.0
 @export var aggro_range := 14.0
@@ -26,6 +26,8 @@ enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, STAGGER, GROGGY, DOWN, DEAD }
 @export var timing_jitter := 0.15   ## Windups vary +/- this fraction, so you can't count a rhythm.
 @export var follow_up_chance := 0.35 ## Chance to chain straight into another attack instead of recovering.
 @export var stalk_chance := 0.4     ## Chance to circle you for a moment after recovering.
+@export var retaliate_hits := 3     ## Take this many hits in quick succession while not attacking...
+@export var retaliate_window := 1.3 ## ...within this many seconds, and it snaps back with a fast jab.
 
 @export_group("Poise")
 @export var max_poise := 100.0
@@ -46,7 +48,7 @@ const ATTACKS := {
 		"weight": 35, "min_range": 0.0, "max_range": 2.0, "recover": 0.65, "unblockable": false,
 		"hits": [
 			{"windup": 0.5, "raise": Vector3(115, 0, 0), "strike": Vector3(-75, 0, 0),
-			 "active": 0.15, "damage": 15, "knockback": 6.0, "lunge": 0.0},
+			 "active": 0.15, "damage": 22, "knockback": 6.0, "lunge": 0.0},
 		],
 	},
 	# Same look as the slam, but it HOLDS the club up. Punishes panic-dodging and early guards.
@@ -54,7 +56,7 @@ const ATTACKS := {
 		"weight": 20, "min_range": 0.0, "max_range": 2.0, "recover": 0.8, "unblockable": false,
 		"hits": [
 			{"windup": 1.15, "windup_range": [0.85, 1.45], "raise": Vector3(125, 0, 0), "strike": Vector3(-75, 0, 0),
-			 "active": 0.15, "damage": 18, "knockback": 6.5, "lunge": 0.0, "raise_time": 0.35},
+			 "active": 0.15, "damage": 26, "knockback": 6.5, "lunge": 0.0, "raise_time": 0.35},
 		],
 	},
 	# Two horizontal swings that step forward: right-to-left, then back left-to-right.
@@ -62,9 +64,9 @@ const ATTACKS := {
 		"weight": 30, "min_range": 0.0, "max_range": 2.4, "recover": 0.6, "unblockable": false,
 		"hits": [
 			{"windup": 0.38, "raise": Vector3(0, -95, 0), "strike": Vector3(0, 85, 0),
-			 "active": 0.16, "damage": 10, "knockback": 3.5, "lunge": 3.0},
+			 "active": 0.16, "damage": 14, "knockback": 3.5, "lunge": 3.0},
 			{"windup": 0.25, "raise": Vector3(0, 95, 0), "strike": Vector3(0, -85, 0),
-			 "active": 0.16, "damage": 12, "knockback": 5.0, "lunge": 3.0},
+			 "active": 0.16, "damage": 16, "knockback": 5.0, "lunge": 3.0},
 		],
 	},
 	# Quick, short poke with a small step. Punishes greed after you finish a combo.
@@ -72,7 +74,7 @@ const ATTACKS := {
 		"weight": 25, "min_range": 0.0, "max_range": 2.3, "recover": 0.45, "unblockable": false,
 		"hits": [
 			{"windup": 0.28, "raise": Vector3(35, -20, 0), "strike": Vector3(-15, 5, 0),
-			 "active": 0.12, "damage": 8, "knockback": 4.0, "lunge": 4.0},
+			 "active": 0.12, "damage": 12, "knockback": 4.0, "lunge": 4.0},
 		],
 	},
 	# Red. Rushes forward with the club out. Guarding is useless: dodge sideways.
@@ -80,7 +82,7 @@ const ATTACKS := {
 		"weight": 0, "min_range": 3.5, "max_range": 6.0, "recover": 0.9, "unblockable": true,
 		"hits": [
 			{"windup": 0.6, "raise": Vector3(25, 0, 0), "strike": Vector3(0, 0, 0),
-			 "active": 0.45, "damage": 28, "knockback": 9.0, "lunge": 10.0},
+			 "active": 0.45, "damage": 35, "knockback": 9.0, "lunge": 10.0},
 		],
 	},
 }
@@ -110,6 +112,7 @@ var _decide_timer := 0.0
 var _windup_total := 1.0   ## This windup's actual length (after random jitter).
 var _stalk_timer := 0.0
 var _stalk_dir := 1.0
+var _recent_hits: Array[float] = []
 
 @onready var body: MeshInstance3D = $Body
 @onready var club_pivot: Node3D = $Body/ClubPivot
@@ -375,6 +378,20 @@ func take_hit(damage: int, knockback: Vector3, poise_damage := 10.0) -> void:
 	apply_poise(poise_damage)
 	if state == State.IDLE:
 		_enter(State.CHASE)
+	_maybe_retaliate()
+
+
+## Anti-mash: being chipped repeatedly while it isn't attacking triggers a fast jab that
+## cuts through its own recovery. Two or three clean hits are safe; greed is not.
+func _maybe_retaliate() -> void:
+	_recent_hits.append(_clock)
+	while not _recent_hits.is_empty() and _clock - _recent_hits[0] > retaliate_window:
+		_recent_hits.pop_front()
+	if _recent_hits.size() >= retaliate_hits and state in [State.CHASE, State.RECOVER, State.STAGGER]:
+		_recent_hits.clear()
+		_start_attack("jab")
+		_timer = 0.22  # faster than a normal jab windup
+		_windup_total = _timer
 
 
 ## Also called by the hero's perfect guard.

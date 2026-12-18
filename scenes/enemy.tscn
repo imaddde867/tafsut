@@ -66,4 +66,4 @@ billboard = 1
 no_depth_test = true
 font_size = 48
 outline_size = 12
-text = "120 / 120"
+text = "200 / 200"

@@ -41,12 +41,13 @@ extends CharacterBody3D
 @export var max_health := 100
 @export var invuln_time := 0.6     ## Seconds of invulnerability after being hit.
 @export var respawn_delay := 2.0
+@export var hit_stun := 0.4        ## Getting hit cancels your attack and locks you for this long.
 
 @export_group("Stamina")
 @export var max_stamina := 100.0
 @export var stamina_regen := 35.0   ## Per second, once the delay has passed.
 @export var regen_delay := 0.6      ## Seconds after spending before stamina refills.
-@export var attack_cost := 12.0
+@export var attack_cost := 16.0
 @export var dodge_cost := 20.0
 @export var jump_cost := 8.0
 
@@ -72,7 +73,7 @@ extends CharacterBody3D
 @export var guard_break_time := 0.8       ## Helpless seconds when stamina runs out while blocking.
 
 @export_group("Poise and fatal")
-@export var combo_poise: Array[float] = [12.0, 12.0, 25.0]  ## Poise damage of hit 1, 2, 3.
+@export var combo_poise: Array[float] = [7.0, 7.0, 14.0]  ## Poise damage of hit 1, 2, 3.
 @export var fatal_damage := 60
 @export var fatal_range := 3.0
 
@@ -446,6 +447,15 @@ func take_hit(damage: int, knockback: Vector3, attacker: Node = null, unblockabl
 		damage = int(damage * 0.6)
 	health = maxi(health - damage, 0)
 	_invuln = invuln_time
+	# Hit stun: a clean hit interrupts whatever you were doing. Trading hits is a losing game.
+	if _attacking:
+		_cancel_attack()
+	_end_guard()
+	_dodge_queued = false
+	_attack_after_dodge = false
+	if _broken_t <= 0.0:
+		_broken_t = hit_stun
+		body.rotation.z = 0.12
 	velocity.x = knockback.x
 	velocity.z = knockback.z
 	health_changed.emit(health, max_health)
