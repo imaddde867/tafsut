@@ -8,14 +8,22 @@ extends CharacterBody3D
 @export var deceleration := 80.0   ## How fast we stop when keys are released.
 @export var air_control := 0.3     ## Fraction of acceleration available mid-air.
 @export var turn_speed := 14.0     ## How fast the body turns to face movement.
-@export var jump_velocity := 6.5
+
+@export_group("Jump")
+@export var jump_height := 1.2         ## Apex height in meters (full press).
+@export var time_to_apex := 0.3        ## Seconds to reach the apex. Lower = snappier.
+@export var fall_multiplier := 1.8     ## Falling gravity vs rising gravity. >1 removes the "moon" float.
+@export var short_hop_multiplier := 3.0 ## Gravity while rising if jump is released early (short hops).
+@export var coyote_time := 0.1         ## Grace period to still jump just after walking off a ledge.
+@export var jump_buffer := 0.12        ## A jump pressed this long before landing still fires.
 
 @export_group("Camera")
 @export var mouse_sensitivity := 0.003
 @export var min_pitch_deg := -60.0
 @export var max_pitch_deg := 20.0
 
-var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _coyote_timer := 0.0
+var _buffer_timer := 0.0
 
 @onready var body: Node3D = $Body
 @onready var camera_arm: SpringArm3D = $CameraArm
@@ -39,10 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
-		velocity.y -= gravity * delta
-	elif Input.is_action_just_pressed("jump"):
-		velocity.y = jump_velocity
+	_apply_jump_and_gravity(delta)
 
 	# WASD as a 2D vector, turned into a 3D direction relative to the camera's facing.
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -61,3 +66,33 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.01:
 		var target_yaw := atan2(-direction.x, -direction.z)
 		body.rotation.y = lerp_angle(body.rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
+
+
+## Jump physics are derived from height and time, which are easier to reason about than raw
+## gravity numbers: gravity = 2h / t^2, launch speed = 2h / t.
+func _apply_jump_and_gravity(delta: float) -> void:
+	var rise_gravity := 2.0 * jump_height / (time_to_apex * time_to_apex)
+	var jump_speed := 2.0 * jump_height / time_to_apex
+
+	if is_on_floor():
+		_coyote_timer = coyote_time
+	else:
+		_coyote_timer -= delta
+	_buffer_timer -= delta
+	if Input.is_action_just_pressed("jump"):
+		_buffer_timer = jump_buffer
+
+	if _buffer_timer > 0.0 and _coyote_timer > 0.0:
+		velocity.y = jump_speed
+		_buffer_timer = 0.0
+		_coyote_timer = 0.0
+		return
+
+	if is_on_floor():
+		return
+	var g := rise_gravity
+	if velocity.y < 0.0:
+		g *= fall_multiplier
+	elif not Input.is_action_pressed("jump"):
+		g *= short_hop_multiplier
+	velocity.y -= g * delta
