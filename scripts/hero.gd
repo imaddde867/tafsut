@@ -424,10 +424,11 @@ func _impact(finisher: bool) -> void:
 
 ## Called by enemies. Knockback goes straight into velocity; normal acceleration then
 ## brakes it, so being hit pushes you without taking control away for long.
-func take_hit(damage: int, knockback: Vector3, attacker: Node = null) -> void:
+## unblockable (red attacks): guard and perfect guard do nothing, only dodging works.
+func take_hit(damage: int, knockback: Vector3, attacker: Node = null, unblockable := false) -> void:
 	if _dead or _invuln > 0.0 or is_in_iframes():
 		return
-	if _guarding and _is_facing_threat(knockback):
+	if _guarding and not unblockable and _is_facing_threat(knockback):
 		var held := Time.get_ticks_msec() / 1000.0 - _guard_started
 		if held <= perfect_window:
 			_perfect_guard(attacker)

@@ -1,10 +1,13 @@
 extends CharacterBody3D
-## Basic melee enemy: chases the hero, telegraphs an overhead slam, then is open to punishment.
-## Reading rule for the player: glowing orange + club raised = sidestep, roll, or perfect guard.
+## The Brute: melee enemy with a small moveset, Lies of P style.
 ##
-## Poise (Lies of P style): hits and perfect guards fill a poise meter (yellow bar). When it
-## fills, the enemy goes GROGGY for a few seconds and can take a Fatal Attack. Poise drains
-## back down if you stop pressuring it. Normal hits never interrupt its attacks.
+## Reading rules for the player:
+##   ORANGE glow = blockable. Guard it, perfect-guard it, or dodge it.
+##   RED glow    = unblockable. Guarding does nothing: dodge or get out of the way.
+##   The glow is brightest right before the hit lands, so watch the glow, not the club.
+##
+## Poise: hits and perfect guards fill a poise meter (yellow bar). When it fills, the brute
+## goes GROGGY and can take a Fatal Attack. Normal hits never interrupt its attacks.
 
 enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, STAGGER, GROGGY, DOWN, DEAD }
 
@@ -12,17 +15,12 @@ enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, STAGGER, GROGGY, DOWN, DEAD }
 @export var move_speed := 3.0       ## Slower than the hero's 5 m/s run, so you can always reposition.
 @export var turn_speed := 6.0
 @export var aggro_range := 14.0
-@export var attack_range := 2.0
-@export var windup_time := 0.65     ## Telegraph length: the hero's window to react.
 @export var windup_tracking := 0.25 ## How much it keeps turning toward you during windup (0..1).
-@export var active_time := 0.15
-@export var recover_time := 0.9     ## Punish window after the slam.
-@export var attack_damage := 15
-@export var attack_knockback := 6.0
 @export var stagger_time := 0.45
 @export var knockback_friction := 14.0
 @export var respawn_time := 3.0
 @export var gravity := 25.0
+@export var charge_cooldown := 6.0  ## Seconds between unblockable charges.
 
 @export_group("Poise")
 @export var max_poise := 100.0
@@ -32,8 +30,47 @@ enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, STAGGER, GROGGY, DOWN, DEAD }
 @export var down_time := 1.6           ## Time on the ground after a Fatal Attack.
 
 const CLUB_REST := Vector3(-30, 0, 0)
-const CLUB_RAISED := Vector3(115, 0, 0)
-const CLUB_SLAM := Vector3(-75, 0, 0)
+const ORANGE := Color(1.0, 0.45, 0.05)
+const RED := Color(1.0, 0.05, 0.02)
+
+## The moveset. Each attack is a list of hits; each hit has its own windup (telegraph),
+## active window, club poses, damage and forward lunge. "recover" is the punish window
+## after the last hit. min/max range decide when the brute may choose it.
+const ATTACKS := {
+	"slam": {
+		"weight": 40, "min_range": 0.0, "max_range": 2.0, "recover": 0.9, "unblockable": false,
+		"hits": [
+			{"windup": 0.65, "raise": Vector3(115, 0, 0), "strike": Vector3(-75, 0, 0),
+			 "active": 0.15, "damage": 15, "knockback": 6.0, "lunge": 0.0},
+		],
+	},
+	# Same look as the slam, but it HOLDS the club up. Punishes panic-dodging and early guards.
+	"delayed_slam": {
+		"weight": 25, "min_range": 0.0, "max_range": 2.0, "recover": 1.0, "unblockable": false,
+		"hits": [
+			{"windup": 1.2, "raise": Vector3(125, 0, 0), "strike": Vector3(-75, 0, 0),
+			 "active": 0.15, "damage": 18, "knockback": 6.5, "lunge": 0.0, "raise_time": 0.35},
+		],
+	},
+	# Two horizontal swings that step forward: right-to-left, then back left-to-right.
+	"sweep_combo": {
+		"weight": 35, "min_range": 0.0, "max_range": 2.4, "recover": 0.8, "unblockable": false,
+		"hits": [
+			{"windup": 0.45, "raise": Vector3(0, -95, 0), "strike": Vector3(0, 85, 0),
+			 "active": 0.16, "damage": 10, "knockback": 3.5, "lunge": 3.0},
+			{"windup": 0.32, "raise": Vector3(0, 95, 0), "strike": Vector3(0, -85, 0),
+			 "active": 0.16, "damage": 12, "knockback": 5.0, "lunge": 3.0},
+		],
+	},
+	# Red. Rushes forward with the club out. Guarding is useless: dodge sideways.
+	"charge": {
+		"weight": 0, "min_range": 3.5, "max_range": 6.0, "recover": 1.2, "unblockable": true,
+		"hits": [
+			{"windup": 0.8, "raise": Vector3(25, 0, 0), "strike": Vector3(0, 0, 0),
+			 "active": 0.45, "damage": 28, "knockback": 9.0, "lunge": 10.0},
+		],
+	},
+}
 
 var state := State.IDLE
 var health := 0
@@ -51,6 +88,13 @@ var _poise_fill: MeshInstance3D
 var _poise_bg: MeshInstance3D
 var _fatal_label: Label3D
 
+var _attack_name := ""
+var _hit_index := 0
+var _last_attack := ""
+var _charge_ready_at := 3.0   ## Seconds (game clock) when the charge is next allowed.
+var _clock := 0.0
+var _decide_timer := 0.0
+
 @onready var body: MeshInstance3D = $Body
 @onready var club_pivot: Node3D = $Body/ClubPivot
 @onready var attack_box: Area3D = $Body/AttackBox
@@ -63,7 +107,6 @@ func _ready() -> void:
 	_home = global_position
 	# Own copy of the material, so the telegraph glow doesn't light up every enemy at once.
 	_skin = (body.mesh.material as StandardMaterial3D).duplicate()
-	_skin.emission = Color(1.0, 0.45, 0.05)
 	body.material_override = _skin
 	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -74,6 +117,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_clock += delta
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	if _hero == null:
@@ -97,20 +141,32 @@ func _physics_process(delta: float) -> void:
 		State.CHASE:
 			if not hero_ok or dist > aggro_range * 1.5:
 				_enter(State.IDLE)
-			elif dist <= attack_range:
-				_enter(State.WINDUP)
 			else:
-				move = to_hero.normalized() * move_speed
 				_face(to_hero, delta, 1.0)
+				var choice := _choose_attack(dist, delta)
+				if choice != "":
+					_start_attack(choice)
+				else:
+					move = to_hero.normalized() * move_speed
 		State.WINDUP:
-			_face(to_hero, delta, windup_tracking)  # mostly committed: a sidestep beats it
-			_skin.emission_energy_multiplier = 4.0 * (1.0 - _timer / windup_time)
+			var hit := _current_hit()
+			# Mostly committed during windup; the charge stops tracking just before it goes.
+			var tracking := windup_tracking
+			if _attack_name == "charge":
+				tracking = 0.0 if _timer < 0.2 else 1.5  # aims at you, then locks direction
+			_face(to_hero, delta, tracking)
+			_skin.emission_energy_multiplier = 4.0 * clampf(1.0 - _timer / hit["windup"], 0.0, 1.0)
 			if _timer <= 0.0:
 				_enter(State.ATTACK)
 		State.ATTACK:
+			move = _facing() * float(_current_hit()["lunge"])
 			_check_attack_hit()
 			if _timer <= 0.0:
-				_enter(State.RECOVER)
+				_hit_index += 1
+				if _hit_index < ATTACKS[_attack_name]["hits"].size():
+					_enter(State.WINDUP)  # next hit of the combo
+				else:
+					_enter(State.RECOVER)
 		State.RECOVER, State.STAGGER:
 			if _timer <= 0.0:
 				_enter(State.CHASE)
@@ -130,23 +186,77 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+## Picks an attack that fits the distance. Close: weighted random among melee moves, never
+## the same one twice in a row. Mid range: sometimes the charge (on a cooldown).
+func _choose_attack(dist: float, delta: float) -> String:
+	_decide_timer -= delta
+	if dist > 2.0 and _decide_timer > 0.0:
+		return ""
+	if dist > 2.0:
+		_decide_timer = 0.5  # don't re-roll the charge every frame
+	var options: Array[String] = []
+	var weights: Array[float] = []
+	for key in ATTACKS:
+		var a: Dictionary = ATTACKS[key]
+		if dist < a["min_range"] or dist > a["max_range"]:
+			continue
+		if key == "charge":
+			if _clock < _charge_ready_at or randf() > 0.35:
+				continue
+			return "charge"
+		if dist > 2.0:
+			continue  # melee moves only once actually in reach
+		var w := float(a["weight"]) * (0.25 if key == _last_attack else 1.0)
+		options.append(key)
+		weights.append(w)
+	if options.is_empty():
+		return ""
+	var total := 0.0
+	for w in weights:
+		total += w
+	var roll := randf() * total
+	for i in options.size():
+		roll -= weights[i]
+		if roll <= 0.0:
+			return options[i]
+	return options[-1]
+
+
+func _start_attack(attack: String) -> void:
+	_attack_name = attack
+	_last_attack = attack
+	_hit_index = 0
+	if attack == "charge":
+		_charge_ready_at = _clock + charge_cooldown
+	_skin.emission = RED if ATTACKS[attack]["unblockable"] else ORANGE
+	_enter(State.WINDUP)
+
+
+func _current_hit() -> Dictionary:
+	return ATTACKS[_attack_name]["hits"][_hit_index]
+
+
 func _enter(new_state: State) -> void:
 	state = new_state
 	match new_state:
+		State.CHASE, State.IDLE:
+			_attack_name = ""
 		State.WINDUP:
-			_timer = windup_time
+			var hit := _current_hit()
+			_timer = hit["windup"]
 			_skin.emission_enabled = true
 			_skin.emission_energy_multiplier = 0.0
-			_move_club(CLUB_RAISED, windup_time * 0.8, Tween.TRANS_SINE)
+			_move_club(hit["raise"], hit.get("raise_time", hit["windup"] * 0.8), Tween.TRANS_SINE)
 		State.ATTACK:
-			_timer = active_time
+			var hit := _current_hit()
+			_timer = hit["active"]
 			_hit_hero = false
 			_skin.emission_energy_multiplier = 6.0
-			_move_club(CLUB_SLAM, 0.07, Tween.TRANS_QUAD)
+			_move_club(hit["strike"], minf(0.08, hit["active"]), Tween.TRANS_QUAD)
 		State.RECOVER:
-			_timer = recover_time
+			_timer = ATTACKS[_attack_name]["recover"]
 			_skin.emission_enabled = false
-			_move_club(CLUB_REST, recover_time * 0.8, Tween.TRANS_SINE)
+			_move_club(CLUB_REST, _timer * 0.8, Tween.TRANS_SINE)
 		State.STAGGER:
 			_timer = stagger_time
 			_skin.emission_enabled = false
@@ -171,21 +281,29 @@ func _move_club(pose: Vector3, time: float, trans: Tween.TransitionType) -> void
 
 
 func _face(dir: Vector3, delta: float, strength: float) -> void:
-	if dir.length() < 0.01:
+	if dir.length() < 0.01 or strength <= 0.0:
 		return
 	var yaw := atan2(-dir.x, -dir.z)
 	body.rotation.y = lerp_angle(body.rotation.y, yaw, 1.0 - exp(-turn_speed * strength * delta))
 
 
+func _facing() -> Vector3:
+	return -body.global_transform.basis.z
+
+
 func _check_attack_hit() -> void:
 	if _hit_hero:
 		return
+	var hit := _current_hit()
 	for target in attack_box.get_overlapping_bodies():
 		if target.is_in_group("player"):
 			_hit_hero = true
 			var push := target.global_position - global_position
 			push.y = 0.0
-			target.take_hit(attack_damage, push.normalized() * attack_knockback, self)
+			target.take_hit(hit["damage"], push.normalized() * float(hit["knockback"]), self,
+				ATTACKS[_attack_name]["unblockable"])
+			if _attack_name == "charge":
+				_timer = minf(_timer, 0.05)  # stop rushing once it connects
 
 
 func is_alive() -> bool:
