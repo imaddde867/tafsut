@@ -60,6 +60,8 @@ var _target_yaw := 0.0
 var _target_pitch := 0.0
 
 var _attacking := false
+var _combo_id := 0            ## Bumped to cancel the running combo (e.g. by jumping).
+var _swing_tween: Tween
 var _active := false
 var _queued := false
 var _combo_index := 0
@@ -178,10 +180,12 @@ func _apply_jump_and_gravity(delta: float) -> void:
 	else:
 		_coyote_timer -= delta
 	_buffer_timer -= delta
-	if Input.is_action_just_pressed("jump") and not _attacking:
+	if Input.is_action_just_pressed("jump"):
 		_buffer_timer = jump_buffer
 
 	if _buffer_timer > 0.0 and _coyote_timer > 0.0:
+		if _attacking:
+			_cancel_attack()  # jumping cancels the swing: movement always wins
 		velocity.y = jump_speed
 		_buffer_timer = 0.0
 		_coyote_timer = 0.0
@@ -206,12 +210,17 @@ func _apply_jump_and_gravity(delta: float) -> void:
 func _do_combo() -> void:
 	_attacking = true
 	_combo_index = 0
+	var my_id := _combo_id
 	var chained := false
 	while true:
 		_queued = false
 		await _swing(_combo_index, chained)
+		if my_id != _combo_id:
+			return  # cancelled; _cancel_attack already cleaned up
 		if not _queued:
 			_queued = await _recovery_wait()
+		if my_id != _combo_id:
+			return
 		if not _queued:
 			break
 		_combo_index = (_combo_index + 1) % SWING_POSES.size()
@@ -227,17 +236,33 @@ func _swing(i: int, chained: bool) -> void:
 	# Attacks go where the camera looks, not where you happen to be walking.
 	body.rotation.y = camera_arm.rotation.y
 
-	var t := create_tween()
-	t.tween_property(weapon_pivot, "rotation_degrees", SWING_POSES[i][0], chain_windup if chained else windup) \
+	var my_id := _combo_id
+	_swing_tween = create_tween()
+	_swing_tween.tween_property(weapon_pivot, "rotation_degrees", SWING_POSES[i][0], chain_windup if chained else windup) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	await t.finished
+	await _swing_tween.finished
+	if my_id != _combo_id:
+		return
 
 	_active = true
-	t = create_tween()
-	t.tween_property(weapon_pivot, "rotation_degrees", SWING_POSES[i][1], active_time) \
+	_swing_tween = create_tween()
+	_swing_tween.tween_property(weapon_pivot, "rotation_degrees", SWING_POSES[i][1], active_time) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	await t.finished
+	await _swing_tween.finished
 	_active = false
+
+
+## Stops the combo immediately (used by jump; later by dodge and stagger).
+func _cancel_attack() -> void:
+	_combo_id += 1
+	_attacking = false
+	_active = false
+	_queued = false
+	_combo_index = 0
+	if _swing_tween and _swing_tween.is_running():
+		_swing_tween.pause()
+		_swing_tween.custom_step(10.0)  # finish instantly so the awaiting swing returns
+	create_tween().tween_property(weapon_pivot, "rotation_degrees", WEAPON_REST, 0.12)
 
 
 ## Waits out the follow-through. Returns true if a click arrived (chain on), false if it
@@ -247,6 +272,8 @@ func _recovery_wait() -> bool:
 	while elapsed < recovery:
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
+		if not _attacking:
+			return false
 		if _queued:
 			return true
 		if elapsed >= move_cancel_after and _last_input_dir.length() > 0.01:
