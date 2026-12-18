@@ -27,9 +27,11 @@ extends CharacterBody3D
 @export_group("Combat")
 @export var combo_damage: Array[int] = [10, 10, 25]          ## Damage of hit 1, 2, 3.
 @export var combo_knockback: Array[float] = [2.5, 2.5, 7.0]  ## Push speed (m/s) of hit 1, 2, 3.
-@export var windup := 0.09         ## Seconds of anticipation before the blade moves.
-@export var active_time := 0.11    ## Seconds the swing can hit.
-@export var recovery := 0.22       ## Seconds after the swing before you can act freely.
+@export var windup := 0.06         ## Seconds of anticipation before the first swing.
+@export var chain_windup := 0.03   ## Shorter windup for hits 2 and 3, so the chain flows.
+@export var active_time := 0.1     ## Seconds the swing can hit.
+@export var recovery := 0.3        ## Follow-through if you stop attacking. A click cancels it instantly.
+@export var move_cancel_after := 0.1  ## Moving cancels recovery after this many seconds.
 @export var attack_move_factor := 0.15  ## Movement speed allowed while attacking.
 @export var lunge_speed := 3.5     ## Forward step during each swing.
 @export var hit_stop := 0.06       ## Real seconds the game freezes on impact (x1.6 for the finisher).
@@ -167,30 +169,36 @@ func _apply_jump_and_gravity(delta: float) -> void:
 
 # --- Combat -------------------------------------------------------------------------------
 
+## Combo flow: a click during a swing is buffered and fires the instant that swing's hit
+## window ends (no waiting for the follow-through). A click during the follow-through
+## cancels it immediately. Only if you stop clicking do you play out the recovery.
+## After the finisher the chain loops back to hit 1.
 func _do_combo() -> void:
 	_attacking = true
 	_combo_index = 0
+	var chained := false
 	while true:
 		_queued = false
-		await _swing(_combo_index)
-		if _queued and _combo_index < SWING_POSES.size() - 1:
-			_combo_index += 1
-			continue
-		break
+		await _swing(_combo_index, chained)
+		if not _queued:
+			_queued = await _recovery_wait()
+		if not _queued:
+			break
+		_combo_index = (_combo_index + 1) % SWING_POSES.size()
+		chained = true
 	_attacking = false
 	_combo_index = 0
-	create_tween().tween_property(weapon_pivot, "rotation_degrees", WEAPON_REST, 0.2)
+	create_tween().tween_property(weapon_pivot, "rotation_degrees", WEAPON_REST, 0.15)
 
 
-## One swing = windup (anticipation), active (can hit), recovery (vulnerable follow-through).
-func _swing(i: int) -> void:
+## One swing = windup (anticipation) then active (can hit).
+func _swing(i: int, chained: bool) -> void:
 	_hit_this_swing.clear()
-	# Snap to face the direction you're pushing, so you can aim each hit of the combo.
-	if _last_input_dir.length() > 0.01:
-		body.rotation.y = _yaw_of(_last_input_dir)
+	# Attacks go where the camera looks, not where you happen to be walking.
+	body.rotation.y = camera_arm.rotation.y
 
 	var t := create_tween()
-	t.tween_property(weapon_pivot, "rotation_degrees", SWING_POSES[i][0], windup) \
+	t.tween_property(weapon_pivot, "rotation_degrees", SWING_POSES[i][0], chain_windup if chained else windup) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await t.finished
 
@@ -201,7 +209,19 @@ func _swing(i: int) -> void:
 	await t.finished
 	_active = false
 
-	await get_tree().create_timer(recovery).timeout
+
+## Waits out the follow-through. Returns true if a click arrived (chain on), false if it
+## ran out or the player moved away (cancel).
+func _recovery_wait() -> bool:
+	var elapsed := 0.0
+	while elapsed < recovery:
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+		if _queued:
+			return true
+		if elapsed >= move_cancel_after and _last_input_dir.length() > 0.01:
+			return false
+	return false
 
 
 func _check_hits() -> void:
