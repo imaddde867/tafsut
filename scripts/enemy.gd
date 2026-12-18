@@ -15,7 +15,9 @@ enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, STAGGER, GROGGY, DOWN, DEAD }
 @export var move_speed := 3.0       ## Slower than the hero's 5 m/s run, so you can always reposition.
 @export var turn_speed := 6.0
 @export var aggro_range := 14.0
-@export var windup_tracking := 0.25 ## How much it keeps turning toward you during windup (0..1).
+@export var windup_tracking := 1.6  ## Turn strength while winding up: it follows you, a step aside is not enough.
+@export var commit_time := 0.15     ## Last seconds of a windup where it stops turning (your dodge/guard window).
+@export var strike_tracking := 0.35 ## Slight turning during the swing itself.
 @export var stagger_time := 0.45
 @export var knockback_friction := 14.0
 @export var respawn_time := 3.0
@@ -154,14 +156,17 @@ func _physics_process(delta: float) -> void:
 		State.WINDUP:
 			var hit := _current_hit()
 			# Mostly committed during windup; the charge stops tracking just before it goes.
-			var tracking := windup_tracking
-			if _attack_name == "charge":
-				tracking = 0.0 if _timer < 0.2 else 1.5  # aims at you, then locks direction
+			# Follows you through the windup, commits only at the very end: reading the glow and
+			# reacting at the right moment is what beats it, not drifting a step to the side.
+			var lock_at := 0.2 if _attack_name == "charge" else commit_time
+			var tracking := 0.0 if _timer < lock_at else windup_tracking
 			_face(to_hero, delta, tracking)
 			_skin.emission_energy_multiplier = 4.0 * clampf(1.0 - _timer / hit["windup"], 0.0, 1.0)
 			if _timer <= 0.0:
 				_enter(State.ATTACK)
 		State.ATTACK:
+			if _attack_name != "charge":
+				_face(to_hero, delta, strike_tracking)
 			move = _facing() * float(_current_hit()["lunge"])
 			_check_attack_hit()
 			if _timer <= 0.0:
