@@ -6,6 +6,8 @@ var _bar: ProgressBar
 var _message: Label
 var _stamina_bar: ProgressBar
 var _hero: Node
+var _popup: Label
+var _popup_tween: Tween
 
 
 func _ready() -> void:
@@ -44,12 +46,25 @@ func _ready() -> void:
 	_message.visible = false
 	add_child(_message)
 
+	_popup = Label.new()
+	_popup.add_theme_font_size_override("font_size", 40)
+	_popup.add_theme_constant_override("outline_size", 8)
+	_popup.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_popup.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_popup.offset_top = -220
+	_popup.offset_bottom = -160
+	_popup.offset_left = -300
+	_popup.offset_right = 300
+	_popup.modulate.a = 0.0
+	add_child(_popup)
+
 	var hero := get_tree().get_first_node_in_group("player")
 	_hero = hero
 	if hero:
 		hero.health_changed.connect(_on_health_changed)
 		hero.died.connect(func() -> void: _message.visible = true)
 		hero.respawned.connect(func() -> void: _message.visible = false)
+		hero.popup.connect(_on_popup)
 		_on_health_changed(hero.health, hero.max_health)
 
 
@@ -62,3 +77,14 @@ func _process(_delta: float) -> void:
 	if _hero:
 		_stamina_bar.max_value = _hero.max_stamina
 		_stamina_bar.value = _hero.stamina
+
+
+## Short feedback text (Perfect Guard, Guard Broken, Fatal Attack) that fades out.
+func _on_popup(text: String) -> void:
+	_popup.text = text
+	_popup.modulate = Color(1.0, 0.9, 0.6, 1.0) if text != "Guard Broken" else Color(1.0, 0.35, 0.25, 1.0)
+	if _popup_tween:
+		_popup_tween.kill()
+	_popup_tween = create_tween()
+	_popup_tween.tween_interval(0.5)
+	_popup_tween.tween_property(_popup, "modulate:a", 0.0, 0.4)

@@ -59,12 +59,30 @@ extends CharacterBody3D
 @export_group("Lock-on")
 @export var lock_range := 15.0
 @export var lock_break_range := 22.0
+@export var flick_threshold := 260.0  ## Mouse pixels of quick sideways flick to switch target.
+@export var flick_cooldown := 0.5     ## Seconds after a switch before another is allowed.
+
+@export_group("Guard")
+@export var guard_move_factor := 0.5      ## Fraction of run speed while guarding.
+@export var guard_damage_taken := 0.2     ## Fraction of damage that still gets through a block.
+@export var guard_stamina_mult := 1.5     ## Stamina lost per point of blocked damage.
+@export var guard_regen_factor := 0.35    ## Stamina regen speed while holding guard.
+@export var perfect_window := 0.15        ## Guard pressed this close before impact = perfect guard.
+@export var perfect_poise := 35.0         ## Poise damage a perfect guard deals to the attacker.
+@export var guard_break_time := 0.8       ## Helpless seconds when stamina runs out while blocking.
+
+@export_group("Poise and fatal")
+@export var combo_poise: Array[float] = [12.0, 12.0, 25.0]  ## Poise damage of hit 1, 2, 3.
+@export var fatal_damage := 60
+@export var fatal_range := 3.0
 
 signal health_changed(current: int, maximum: int)
+signal popup(text: String)
 signal died
 signal respawned
 
 const WEAPON_REST := Vector3(-50, 0, 0)
+const WEAPON_GUARD := Vector3(20, 75, 0)  ## Blade held across the front.
 ## Start and end pose (degrees) of each swing: right-to-left, left-to-right, overhead.
 const SWING_POSES := [
 	[Vector3(0, 85, 0), Vector3(0, -80, 0)],
@@ -103,6 +121,13 @@ var _attack_after_dodge := false
 var _lock_target: Node3D
 var _lock_marker: MeshInstance3D
 var _flick := 0.0
+var _flick_cooldown := 0.0
+
+var _guarding := false
+var _guard_started := 0.0   ## Real time (seconds) the guard went up, for perfect-guard timing.
+var _broken_t := 0.0        ## > 0 while guard-broken (helpless).
+var _weapon_tween: Tween
+var _in_fatal := false
 
 @onready var body: Node3D = $Body
 @onready var camera_arm: SpringArm3D = $CameraArm
@@ -131,6 +156,8 @@ func _process(delta: float) -> void:
 	var k := 1.0 - exp(-camera_smoothing * delta)
 	camera_arm.rotation.y = lerp_angle(camera_arm.rotation.y, _target_yaw, k)
 	camera_arm.rotation.x = lerpf(camera_arm.rotation.x, _target_pitch, k)
+	_flick = lerpf(_flick, 0.0, 1.0 - exp(-15.0 * delta))
+	_flick_cooldown -= delta
 
 	# Camera shake decays quickly after a hit.
 	if _shake > 0.001:
@@ -149,13 +176,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _lock_target == null:  # while locked on, the camera yaw follows the target
 			_target_yaw -= event.relative.x * mouse_sensitivity
 		else:
-			# A sideways mouse flick while locked switches to the next target on that side.
+			# Only a FAST sideways flick switches target: the accumulator leaks away quickly
+			# (see _process), so slow drift never adds up, and there's a cooldown after a switch.
 			_flick += event.relative.x
-			if absf(_flick) > 120.0:
-				var next := _find_side_target(signf(_flick))
-				if next:
-					_set_lock(next)
-				_flick = 0.0
+			if absf(_flick) > flick_threshold and _flick_cooldown <= 0.0:
+				_switch_target(signf(_flick))
 		_target_pitch = clampf(
 			_target_pitch - event.relative.y * mouse_sensitivity,
 			deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
@@ -165,8 +190,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED  # click to grab it again (does not attack)
 	elif _dead:
 		return
+	elif _broken_t > 0.0:
+		return  # guard broken: no actions until you recover
 	elif event.is_action_pressed("attack"):
-		if _dodging:
+		if _guarding:
+			_end_guard()  # attacking drops the guard
+		var groggy := _find_fatal_target()
+		if groggy and not _dodging and not _active and not _in_fatal:
+			if _attacking:
+				_cancel_attack()
+			_fatal_attack(groggy)
+		elif _dodging:
 			_attack_after_dodge = true  # buffered: swing the moment the roll ends
 		elif _attacking:
 			_queued = true  # buffered: the next combo hit fires when this swing ends
@@ -174,6 +208,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_do_combo()
 	elif event.is_action_pressed("dodge"):
 		_try_dodge()
+	elif event is InputEventMouseButton and event.pressed and _lock_target \
+			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_switch_target(1.0 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1.0)
 	elif event.is_action_pressed("lock_on"):
 		_set_lock(null if _lock_target else _find_lock_target())
 
@@ -195,6 +232,18 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	if _broken_t > 0.0:
+		_broken_t -= delta
+		_apply_jump_and_gravity(delta)
+		var slow := Vector3(velocity.x, 0.0, velocity.z).move_toward(Vector3.ZERO, deceleration * delta)
+		velocity.x = slow.x
+		velocity.z = slow.z
+		move_and_slide()
+		if _broken_t <= 0.0:
+			body.rotation.z = 0.0
+		return
+
+	_update_guard()
 	if _dodge_queued and not _active:
 		_try_dodge()
 	if _dodging:
@@ -205,6 +254,8 @@ func _physics_process(delta: float) -> void:
 
 	# Accelerate toward the target speed instead of snapping to it.
 	var target := direction * move_speed
+	if _guarding:
+		target *= guard_move_factor
 	if _attacking:
 		target *= attack_move_factor
 		if _active:
@@ -219,7 +270,10 @@ func _physics_process(delta: float) -> void:
 
 	# Turn only the visual body, so the camera stays independent. Locked on: always face the
 	# target and strafe around it. Free: face where we move.
-	if not _attacking:
+	if _guarding and not _lock_target:
+		# Guard faces where the camera looks, like attacks.
+		body.rotation.y = lerp_angle(body.rotation.y, camera_arm.rotation.y, 1.0 - exp(-turn_speed * 2.0 * delta))
+	elif not _attacking:
 		if _lock_target:
 			body.rotation.y = lerp_angle(body.rotation.y, _yaw_of(_to_target()), 1.0 - exp(-turn_speed * 1.5 * delta))
 		elif direction.length() > 0.01:
@@ -289,7 +343,7 @@ func _do_combo() -> void:
 		chained = true
 	_attacking = false
 	_combo_index = 0
-	create_tween().tween_property(weapon_pivot, "rotation_degrees", WEAPON_REST, 0.15)
+	_pose_weapon(WEAPON_REST, 0.15)
 
 
 ## One swing = windup (anticipation) then active (can hit).
@@ -324,7 +378,8 @@ func _cancel_attack() -> void:
 	if _swing_tween and _swing_tween.is_running():
 		_swing_tween.pause()
 		_swing_tween.custom_step(10.0)  # finish instantly so the awaiting swing returns
-	create_tween().tween_property(weapon_pivot, "rotation_degrees", WEAPON_REST, 0.12)
+	_in_fatal = false
+	_pose_weapon(WEAPON_REST, 0.12)
 
 
 ## Waits out the follow-through. Returns true if a click arrived (chain on), false if it
@@ -351,7 +406,8 @@ func _check_hits() -> void:
 		var push := target.global_position - global_position
 		push.y = 0.0
 		var finisher := _combo_index == SWING_POSES.size() - 1
-		target.take_hit(combo_damage[_combo_index], push.normalized() * combo_knockback[_combo_index])
+		target.take_hit(combo_damage[_combo_index], push.normalized() * combo_knockback[_combo_index],
+			combo_poise[_combo_index])
 		_impact(finisher)
 
 
@@ -368,9 +424,22 @@ func _impact(finisher: bool) -> void:
 
 ## Called by enemies. Knockback goes straight into velocity; normal acceleration then
 ## brakes it, so being hit pushes you without taking control away for long.
-func take_hit(damage: int, knockback: Vector3) -> void:
+func take_hit(damage: int, knockback: Vector3, attacker: Node = null) -> void:
 	if _dead or _invuln > 0.0 or is_in_iframes():
 		return
+	if _guarding and _is_facing_threat(knockback):
+		var held := Time.get_ticks_msec() / 1000.0 - _guard_started
+		if held <= perfect_window:
+			_perfect_guard(attacker)
+			return
+		var cost := damage * guard_stamina_mult
+		if stamina >= cost:
+			_blocked(damage, knockback)
+			return
+		# Not enough stamina: the guard breaks and the rest of the hit comes through.
+		stamina = 0.0
+		_guard_break()
+		damage = int(damage * 0.6)
 	health = maxi(health - damage, 0)
 	_invuln = invuln_time
 	velocity.x = knockback.x
@@ -396,6 +465,9 @@ func _hurt_flash() -> void:
 func _die() -> void:
 	_dead = true
 	_queued = false
+	_guarding = false
+	_broken_t = 0.0
+	body.rotation.z = 0.0
 	_set_lock(null)
 	_dodging = false
 	body.rotation.x = 0.0
@@ -428,7 +500,157 @@ func _spend(cost: float) -> bool:
 func _update_stamina(delta: float) -> void:
 	_regen_timer -= delta
 	if _regen_timer <= 0.0 and not _attacking and not _dodging:
-		stamina = minf(stamina + stamina_regen * delta, max_stamina)
+		var rate := stamina_regen * (guard_regen_factor if _guarding else 1.0)
+		stamina = minf(stamina + rate * delta, max_stamina)
+
+
+# --- Guard --------------------------------------------------------------------------------
+
+## Hold right mouse to guard. Raising it cancels attack windup/follow-through (not the hit
+## window itself). The guard's "age" decides perfect guards, so tapping it right before an
+## impact is the skill; turtling with it held just soaks hits for stamina.
+func _update_guard() -> void:
+	var want := Input.is_action_pressed("guard")
+	if want and not _guarding and not _dodging and not _active:
+		if _attacking:
+			_cancel_attack()
+		_guarding = true
+		_guard_started = Time.get_ticks_msec() / 1000.0
+		_pose_weapon(WEAPON_GUARD, 0.06)
+	elif _guarding and not want:
+		_end_guard()
+
+
+func _end_guard() -> void:
+	if not _guarding:
+		return
+	_guarding = false
+	_pose_weapon(WEAPON_REST, 0.12)
+
+
+func _pose_weapon(pose: Vector3, time: float) -> void:
+	if _weapon_tween:
+		_weapon_tween.kill()
+	_weapon_tween = create_tween()
+	_weapon_tween.tween_property(weapon_pivot, "rotation_degrees", pose, time)
+
+
+## The hit came from the front half (knockback points away from the attacker).
+func _is_facing_threat(knockback: Vector3) -> bool:
+	if knockback.length() < 0.01:
+		return true
+	return _facing().dot(-knockback.normalized()) > 0.0
+
+
+func _blocked(damage: int, knockback: Vector3) -> void:
+	_spend(damage * guard_stamina_mult)
+	health = maxi(health - int(ceil(damage * guard_damage_taken)), 0)
+	health_changed.emit(health, max_health)
+	velocity.x = knockback.x * 0.35
+	velocity.z = knockback.z * 0.35
+	_invuln = 0.2
+	_shake = shake_strength * 1.2
+	_spark(Color(1.0, 0.8, 0.5), 0.45)
+	if health == 0:
+		_die()
+
+
+func _perfect_guard(attacker: Node) -> void:
+	_invuln = 0.25
+	_regen_timer = 0.0
+	stamina = minf(stamina + 5.0, max_stamina)  # small reward on top of losing nothing
+	if attacker and attacker.has_method("apply_poise"):
+		attacker.apply_poise(perfect_poise)
+	_spark(Color(1.0, 1.0, 0.85), 0.9)
+	popup.emit("Perfect Guard")
+	_shake = shake_strength * 1.5
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(0.09, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+
+func _guard_break() -> void:
+	_end_guard()
+	_broken_t = guard_break_time
+	popup.emit("Guard Broken")
+	body.rotation.z = 0.25  # visibly off-balance
+	_pose_weapon(Vector3(-80, -30, 0), 0.1)
+	await get_tree().create_timer(guard_break_time).timeout
+	if not _guarding and not _attacking:
+		_pose_weapon(WEAPON_REST, 0.15)
+
+
+## Quick bright flash at the blade: our stand-in for sparks until we have real VFX.
+func _spark(color: Color, size: float) -> void:
+	var s := MeshInstance3D.new()
+	var m := SphereMesh.new()
+	m.radius = 0.5
+	m.height = 1.0
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = color
+	m.material = mat
+	s.mesh = m
+	s.top_level = true
+	add_child(s)
+	s.global_position = global_position + Vector3(0, 1.3, 0) + _facing() * 0.6
+	s.scale = Vector3.ONE * size * 0.2
+	var t := create_tween().set_parallel(true)
+	t.tween_property(s, "scale", Vector3.ONE * size, 0.12)
+	t.tween_property(mat, "albedo_color:a", 0.0, 0.15)
+	t.chain().tween_callback(s.queue_free)
+
+
+# --- Fatal attack -------------------------------------------------------------------------
+
+func _find_fatal_target() -> Node3D:
+	var candidates: Array = [_lock_target] if _lock_target else get_tree().get_nodes_in_group("enemy")
+	for e in candidates:
+		if not e.has_method("is_groggy") or not e.is_groggy():
+			continue
+		var d: Vector3 = e.global_position - global_position
+		d.y = 0.0
+		if d.length() <= fatal_range:
+			return e
+	return null
+
+
+## The payoff for breaking an enemy's poise: a big, slow, heavy blow with a long freeze.
+func _fatal_attack(target: Node3D) -> void:
+	_attacking = true
+	_in_fatal = true
+	velocity = Vector3.ZERO
+	var my_id := _combo_id
+	var d := target.global_position - global_position
+	d.y = 0.0
+	body.rotation.y = _yaw_of(d)
+	# Step in to striking distance.
+	var stand := target.global_position - d.normalized() * 1.3
+	stand.y = global_position.y
+	var step := create_tween()
+	step.tween_property(self, "global_position", stand, 0.12)
+	_pose_weapon(Vector3(110, 0, 0), 0.18)
+	await get_tree().create_timer(0.2).timeout
+	if my_id != _combo_id:
+		return
+	_pose_weapon(Vector3(-60, 0, 0), 0.07)
+	await get_tree().create_timer(0.07).timeout
+	if my_id != _combo_id or not is_instance_valid(target):
+		return
+	target.take_fatal(fatal_damage, d.normalized() * 8.0)
+	popup.emit("Fatal Attack")
+	_shake = shake_strength * 4.0
+	_spark(Color(1.0, 0.35, 0.2), 1.3)
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(0.25, true, false, true).timeout
+	Engine.time_scale = 1.0
+	await get_tree().create_timer(0.35).timeout
+	if my_id != _combo_id:
+		return
+	_attacking = false
+	_in_fatal = false
+	_pose_weapon(WEAPON_REST, 0.2)
 
 
 # --- Dodge --------------------------------------------------------------------------------
@@ -444,6 +666,7 @@ func _try_dodge() -> void:
 	_dodge_queued = false
 	if not is_on_floor() or not _spend(dodge_cost):
 		return
+	_end_guard()
 	if _attacking:
 		_cancel_attack()
 	var backstep := _last_input_dir.length() < 0.01
@@ -521,6 +744,14 @@ func _find_side_target(side: float) -> Node3D:
 			best_turn = turn
 			best = e
 	return best
+
+
+func _switch_target(side: float) -> void:
+	var next := _find_side_target(side)
+	if next:
+		_set_lock(next)
+		_flick_cooldown = flick_cooldown
+	_flick = 0.0
 
 
 func _set_lock(target: Node3D) -> void:

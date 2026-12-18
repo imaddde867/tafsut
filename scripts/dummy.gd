@@ -38,7 +38,7 @@ func is_alive() -> bool:
 	return health > 0
 
 
-func take_hit(damage: int, knockback: Vector3) -> void:
+func take_hit(damage: int, knockback: Vector3, _poise := 0.0) -> void:
 	if health <= 0:
 		return
 	health = maxi(health - damage, 0)
