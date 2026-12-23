@@ -224,7 +224,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Locked on, only a FAST sideways flick switches target: the accumulator leaks away
 		# quickly (see _process), so slow drift never adds up, and there's a cooldown.
 		if _lock_target and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			_flick += motion.relative.x
+			_flick += motion.screen_relative.x  # real mouse pixels, whatever the window size
 			if absf(_flick) > flick_threshold and _flick_cooldown <= 0.0:
 				_want_switch = signf(_flick)
 				_flick = 0.0
