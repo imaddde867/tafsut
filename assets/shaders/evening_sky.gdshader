@@ -9,7 +9,12 @@ uniform vec3 near_sun : source_color = vec3(1.0, 0.8, 0.47);
 uniform vec3 below : source_color = vec3(0.6, 0.45, 0.42);
 uniform vec3 cloud : source_color = vec3(1.0, 0.84, 0.72);
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) {  // whole-number hash: the usual sin() one tears along cell borders
+	uvec2 q = uvec2(ivec2(floor(p + 0.5)) + 32768);
+	uint n = q.x * 1597334677u ^ q.y * 3812015801u;
+	n = (n ^ (n >> 15u)) * 2246822519u;
+	return float((n ^ (n >> 13u)) & 0xffffu) / 65535.0;
+}
 float noise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);

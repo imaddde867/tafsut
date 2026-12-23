@@ -269,7 +269,15 @@ _H = None
 def heights():
     global _H
     if _H is None:
-        _H = np.round(land(GX, GZ), 3)
+        h = land(GX, GZ)
+        # No cliff steeper than about 50 degrees: this grid turns those into pleated curtains.
+        steep = CELL * (1.15 + 0.5 * vnoise(np.stack([GX, 0 * GX, GZ], -1) * 0.11, 405))
+        for _ in range(30):
+            q = np.pad(h, 1, mode="edge")
+            for dx, dz in ((0, 1), (2, 1), (1, 0), (1, 2), (0, 0), (0, 2), (2, 0), (2, 2)):
+                far = 1.0 if 1 in (dx, dz) else 1.414
+                h = np.minimum(h, q[dz:dz + N, dx:dx + N] + steep * far)
+        _H = np.round(h, 3)
     return _H
 
 
@@ -967,7 +975,9 @@ def build_people():
         at = np.array(at, float)
         b.blob(at, (0.115, 0.15, 0.125), skin, 1, 0.04)
         b.poly(at + np.array([(-0.022, 0.0, -0.115), (0.0, 0.03, -0.115), (0.022, 0.0, -0.115), (0, -0.015, -0.155)])[::-1], skin * 0.9)  # nose, faces -z
-        b.blob(at + [0, 0.045, 0.03], (0.135, 0.14, 0.13), hair, 1, 0.1, 3)
+        b.blob(at + [0, 0.062, 0.052], (0.13, 0.125, 0.12), hair, 1, 0.06, 3)
+        for ex in (-0.045, 0.045):
+            b.blob(at + [ex, 0.022, -0.097], (0.015, 0.013, 0.012), DARK, 1, 0)
         if beard:
             b.blob(at + [0, -0.1, -0.06], (0.085, 0.1, 0.07), hair, 1, 0.1, 5)
         if hood is not None:
@@ -1013,6 +1023,8 @@ def build_people():
     # Sitting on a log by the fire, wrapped in wool.
     b = Flat()
     b.tube([(-0.6, 0.2, 0.08), (0.6, 0.2, 0.08)], [0.2, 0.19], 8, WOOD, 0.1, rng)
+    for ex in (-0.6, 0.6):
+        b.blob((ex, 0.2, 0.08), (0.03, 0.19, 0.19), mix(WOOD, hexc("#e0b27c"), 0.6), 1, 0)
     robe(b, [(0.1, 1.05), (0.22, 0.97), (0.26, 0.7), (0.3, 0.42)], hexc("#efe2c8"), hexc("#b9533a"))
     b.solid(*_lap(), hexc("#efe2c8"), up=hexc("#fff4dd"))
     for s in (-0.12, 0.12):

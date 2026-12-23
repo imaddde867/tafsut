@@ -1,5 +1,61 @@
 # Levels
 
+## The first valley (`scenes/levels/first_valley.tscn`), the game starts here
+A small open valley in the north of today's Morocco, imagined around 300 BC: a village, a land to wander,
+and a ring of standing stones on the hill where the Brute waits. The era and this first place are proposals.
+
+**Why this shape:** the stones and their smoke stand on the skyline from the first step, so the player always
+knows where the story is and can take any way there. Three paths leave the village and meet at the ring:
+
+| Way | What is on it |
+|---|---|
+| East | Goat pen, stream, giant footprints, the falling water (heals, and becomes the place you wake up), ford to a stone that never arrived |
+| Middle | Short and direct |
+| West | Barley field, the climb to the lookout: elephants on the plain, the sea |
+
+**Story, in any order:** the shepherd misses a goat, something heavy walked after her. Beat the giant, call the goat,
+lead her home. Nothing is locked. Lines live in `scripts/levels/first_valley.gd`.
+
+### Rules to keep when changing it
+- The fighting ground inside the ring stays flat, bare and cool grey-violet. The rest of this world is warm, so this
+  is what keeps the orange and red warnings readable. Tonemapping stays on Filmic, glow off.
+- Who the hero is stays open: nobody in the valley names them or says where they come from.
+- Ground, paths, plants, colliders and the edge of the land come from `layout.json`, written by the Blender script.
+  People, props, sounds, sun, fog and story spots are placed in the scene. Nodes in the group `on_ground` are set down
+  on the ground when the level loads, so only their x and z matter.
+- After moving stones or hills, bake the Brute's walking map again (second command).
+
+### Rebuilding
+```
+"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python tools/blender/build_first_valley.py
+godot --headless --path . --script res://tools/bake_valley_navmesh.gd
+python tools/audio/build_valley_sounds.py
+```
+Parts of the first script can be built alone: `-- land stones village props plants people animals far`.
+Everything is generated here. No downloaded assets.
+
+### What is real and what is invented
+Documented:
+- **Mzora (Msoura)**, near Asilah: about 167 stones around a mound, most of them low, the tallest over 5 m and called
+  El Uted, "the peg", with the taller stones in the west. Usually dated to the 4th or 3rd century BC, not certain. A
+  legend makes it the tomb of the giant Antaeus. ([Msoura](https://en.wikipedia.org/wiki/Msoura),
+  [Wondermondo](https://www.wondermondo.com/msoura-stone-circle/))
+- **Round houses** of wattle and daub, probably with plant roofs, a square house on a stone base, barley, goats, sheep,
+  cattle, grinding stones and handmade pots: the settlement of Kach Kouch.
+  ([Antiquity, 2025](https://www.cambridge.org/core/journals/antiquity/article/rethinking-late-prehistoric-mediterranean-africa-architecture-farming-and-materiality-at-kach-kouch-morocco/62D5077593941A815BA6B1C14E9185BB))
+- **The long house like an upturned boat**: Sallust describes such houses, *mapalia*, for the Numidians.
+  ([Jugurtha 18](https://lexundria.com/sal_jug/18/r))
+- Wild olive, mastic and dwarf palm grow in this region. Pliny writes of elephants in Mauretania (*Natural History* 8).
+
+Stretched:
+- Kach Kouch was left around 600 BC and Sallust wrote in the 1st century BC about lands further east. Using both for
+  300 BC here is a guess.
+- Our ring is smaller than Mzora, with fewer stones, and its mound sits at the north end so there is room to fight.
+
+Invented, or without a source yet:
+- This valley, its people, everything they say, the giant, the goat, the footprints, the abandoned stone.
+- Clothes, hides on frames, asphodel and poppies, the snowy mountains so close by.
+
 ## Tamza's threshing floor (`scenes/levels/tamza_floor.tscn`)
 A round paved threshing floor high in the Atlas, abandoned since the ogress moved into the cave above it.
 

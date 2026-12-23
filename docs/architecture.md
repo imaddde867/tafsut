@@ -11,9 +11,11 @@ Written so a new session (or a new collaborator) can find things fast. Last upda
 | `scripts/enemies/`, `scenes/enemies/` | `EnemyBase` (shared enemy plumbing), `Brute`, `Dummy`, and the `AttackData` / `AttackHit` resource types |
 | `resources/attacks/<enemy>/` | Enemy moves as data (`.tres`), editable in the Inspector |
 | `scripts/ui/` | HUD |
-| `scenes/levels/`, `scripts/levels/` | Levels: `tamza_floor.tscn` (the game starts here, see `docs/levels.md`) and `arena.tscn` (grey-box training room with the dummy; the feel tests run in it) |
+| `scenes/levels/`, `scripts/levels/` | Levels: `first_valley.tscn` (the game starts here, see `docs/levels.md`), `tamza_floor.tscn` and `arena.tscn` (grey-box training room with the dummy; the feel tests run in it) |
 | `assets/models/<level>/`, `assets/materials/<level>/` | A level's models and the materials they use |
 | `tools/blender/` | Scripts that generate the models and textures |
+| `scripts/world/`, `scenes/world/` | Life in a level: things to talk to or use, villagers, goats, birds, fire, smoke, sound |
+| `tools/audio/` | Script that generates the sounds |
 | `tests/` | Headless test scripts (see below) |
 
 ## Rules that keep it scalable
@@ -42,11 +44,12 @@ godot --headless --fixed-fps 60 --path . --script res://tests/regressions.gd   #
 godot --headless --fixed-fps 60 --path . --script res://tests/feel_metrics.gd  # frame-exact feel numbers
 godot --headless --fixed-fps 60 --path . --script res://tests/balance_bots.gd  # masher must lose, skilled must win
 godot --headless --fixed-fps 60 --path . --script res://tests/tamza_floor.gd   # the level: no escapes, no stuck Brute, camera room, fights
+godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd  # the valley: paths, edges, giant, story, fights. Add `-- walk` (or edge, brute, story, fight) for one part
 ```
 Run all four after any change to combat or movement, and `tamza_floor` after any change to the level. `feel_metrics` hit frames, distances and camera
 positions must not change unless a feel change was intended. (Stamina values printed after a hit can
 wobble slightly between machines because hit-stop runs on real time.)
 
 ## Not built yet (planned)
-- Pathfinding (NavigationRegion3D + NavigationAgent3D) when real levels with obstacles arrive.
+- Pathfinding for more enemies. The Brute already walks around obstacles when a level has a NavigationRegion3D (the first valley does).
 - A level/encounter manager that sets spawn points and hands enemies their target (`Brute.set_target`).
