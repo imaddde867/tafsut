@@ -28,10 +28,10 @@
 
 ## Controls
 Keyboard/mouse: WASD move, Ctrl (hold; Option on a Mac) sprint, LMB attack, RMB guard, Shift dodge, Space jump, Q or MMB lock on,
-wheel or fast mouse flick switch target, Esc frees the mouse, F1 hides help, F11 fullscreen.
+wheel or fast mouse flick switch target, Esc pauses, F1 hides help, F11 fullscreen.
 The screen names the buttons of the device used last (`scripts/ui/controls.gd`).
 Gamepad (Xbox names): left stick move, left stick click sprint, right stick look, RB attack, LB guard, B dodge, A jump,
-R3 lock on, right stick flick switch target, Start frees the mouse, Back hides help.
+R3 lock on, right stick flick switch target, Start pauses, Back hides help.
 
 ## Balance check
 Bot fights (`tests/balance_bots.gd`): a masher must lose, a perfect-guard-and-punish player must win.
