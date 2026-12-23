@@ -13,10 +13,11 @@ var _bar_tween: Tween
 
 
 func _ready() -> void:
+	Controls.fit_to_system()
 	_bar = ProgressBar.new()
+	_bar.show_percentage = false  # before the size: a bar is never thinner than its text
 	_bar.position = Vector2(24, 24)
 	_bar.size = Vector2(320, 20)
-	_bar.show_percentage = false
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = Color(0.75, 0.15, 0.1)
 	var bg := StyleBoxFlat.new()
@@ -28,9 +29,9 @@ func _ready() -> void:
 	add_child(_bar)
 
 	_stamina_bar = ProgressBar.new()
+	_stamina_bar.show_percentage = false
 	_stamina_bar.position = Vector2(24, 50)
 	_stamina_bar.size = Vector2(260, 12)
-	_stamina_bar.show_percentage = false
 	var sfill := StyleBoxFlat.new()
 	sfill.bg_color = Color(0.55, 0.75, 0.25)
 	_stamina_bar.add_theme_stylebox_override("fill", sfill)
@@ -49,7 +50,7 @@ func _ready() -> void:
 	add_child(_message)
 
 	var help := Label.new()
-	help.text = "WASD move   |   Ctrl (hold) sprint   |   LMB attack   |   RMB guard (tap just before a hit = Perfect Guard)\nShift dodge   |   Space jump   |   Q / MMB lock on   |   Wheel or flick switch target   |   E talk / use   |   F1 hide   |   F2 bodies / capsules\nGamepad: RB attack   LB guard   B dodge   A jump   L3 (click) sprint   X talk / use   R3 lock on   right stick flick switch   Back hide"
+	help.text = Controls.help()
 	help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_constant_override("outline_size", 6)
 	help.modulate = Color(1, 1, 1, 0.8)
@@ -109,7 +110,16 @@ func _on_popup(text: String) -> void:
 	_popup_tween.tween_property(_popup, "modulate:a", 0.0, 0.4)
 
 
+func _input(event: InputEvent) -> void:
+	Controls.note(event)
+	(get_node("Help") as Label).text = Controls.help()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key and key.pressed and not key.echo and key.physical_keycode == KEY_F11:
+		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 	if event.is_action_pressed("toggle_help"):
 		var help := get_node("Help") as Label
 		help.visible = not help.visible

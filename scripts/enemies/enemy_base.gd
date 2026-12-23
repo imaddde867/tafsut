@@ -13,6 +13,7 @@ extends Combatant
 @export var knockback_friction := 14.0  ## How fast knockback slides to a stop (m/s per s).
 @export var respawns := true            ## Off = stays dead (story fights).
 @export var respawn_time := 3.0
+@export var show_numbers := true        ## Health in numbers over the head (training). Off = a health bar, nothing once dead.
 @export var gravity := 25.0
 @export var kill_height := -20.0        ## Falling below this teleports it home (safety net).
 @export var squash_amount := 0.12       ## How much the body squashes when hit.
@@ -34,6 +35,7 @@ var _flattened := false
 func _ready() -> void:
 	super()
 	_layer = collision_layer
+	label.visible = show_numbers
 	_home = global_position
 	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

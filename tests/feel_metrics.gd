@@ -145,6 +145,7 @@ func _run() -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var mm := InputEventMouseMotion.new()
 		mm.relative = Vector2(200, 50)
+		mm.screen_relative = mm.relative
 		Input.parse_input_event(mm)
 		await phys(30)
 		print("G cam look pos=", cam.global_position.snapped(Vector3.ONE * 0.001))

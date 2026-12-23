@@ -29,8 +29,9 @@
 - Windup jitter +/-15%, 35% follow-up chains, circles the hero sometimes, retaliating jab after 3 quick hits.
 
 ## Controls
-Keyboard/mouse: WASD move, Ctrl (hold) sprint, LMB attack, RMB guard, Shift dodge, Space jump, Q or MMB lock on,
-wheel or fast mouse flick switch target, Esc frees the mouse, F1 hides help.
+Keyboard/mouse: WASD move, Ctrl (hold; Option on a Mac) sprint, LMB attack, RMB guard, Shift dodge, Space jump, Q or MMB lock on,
+wheel or fast mouse flick switch target, Esc frees the mouse, F1 hides help, F11 fullscreen.
+The screen names the buttons of the device used last (`scripts/ui/controls.gd`).
 Gamepad (Xbox names): left stick move, left stick click sprint, right stick look, RB attack, LB guard, B dodge, A jump,
 R3 lock on, right stick flick switch target, Start frees the mouse, Back hides help.
 

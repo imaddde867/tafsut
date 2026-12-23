@@ -87,7 +87,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion:
 		if captured and not is_locked():  # while locked on, the camera aims itself at the target
-			_look(-motion.relative.x * mouse_sensitivity, -motion.relative.y * mouse_sensitivity)
+			# screen_relative: real mouse pixels, so the window size never changes the approved mouse feel.
+			_look(-motion.screen_relative.x * mouse_sensitivity, -motion.screen_relative.y * mouse_sensitivity)
 		return  # not handled: the hero also reads motion for lock-on flicks
 	if event.is_action_pressed("pause"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # Esc frees the mouse (pause menu goes here later)
