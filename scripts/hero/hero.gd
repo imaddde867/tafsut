@@ -372,6 +372,8 @@ func _set_state(new_state: State) -> void:
 		return
 	state = new_state
 	_sprinting = false
+	if new_state in [State.STUN, State.FATAL, State.DEAD]:
+		_dodge_queued = false  # a roll asked for before this must not happen by itself after it
 	match old:
 		State.ATTACK:
 			_queued = false
@@ -551,7 +553,7 @@ func _in_hit_window() -> bool:
 func _check_hits() -> void:
 	for body in hitbox.get_overlapping_bodies():
 		var target := body as Combatant
-		if target == null or target == self or target in _hit_this_swing:
+		if target == null or target == self or target in _hit_this_swing or is_walled_off_from(target):
 			continue
 		_hit_this_swing.append(target)
 		var push := target.global_position - global_position
@@ -788,7 +790,7 @@ func _find_fatal_target() -> Combatant:
 			continue
 		var d := e.global_position - global_position
 		d.y = 0.0
-		if d.length() <= fatal_range:
+		if d.length() <= fatal_range and not is_walled_off_from(e):
 			return e
 	return null
 
@@ -874,8 +876,8 @@ func _tick_dodge(delta: float) -> void:
 	if _dodge_t >= dodge_time:
 		var attack_next := _attack_after_dodge
 		_set_state(State.FREE)
-		if attack_next and stamina > 0.0:
-			_start_combo()
+		if attack_next:
+			_on_attack_pressed()  # the same choice as a normal press: Fatal Attack or combo
 
 
 # --- Lock-on ------------------------------------------------------------------------------
