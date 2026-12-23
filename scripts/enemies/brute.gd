@@ -46,6 +46,7 @@ enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, GROGGY, DOWN, DEAD }
 const CLUB_REST := Vector3(-30, 0, 0)
 const ORANGE := Color(1.0, 0.45, 0.05)
 const RED := Color(1.0, 0.05, 0.02)
+const PATH_KEEP := 1.0  ## Seconds a path is followed at most before looking for a new one.
 const CHEST := Vector3(0, 1.3, 0)
 
 var state := State.IDLE
@@ -73,7 +74,8 @@ var _windup_total := 1.0   ## This windup's actual length (after random jitter).
 var _stalk_timer := 0.0
 var _stalk_dir := 1.0
 var _recent_hits: Array[float] = []
-var _path_dir := Vector3.ZERO  ## Way around obstacles, refreshed a few times per second.
+var _path := PackedVector3Array()  ## Corners still to walk around on the way to _path_goal.
+var _path_goal := Vector3.INF
 var _path_timer := 0.0
 
 @onready var club_pivot: Node3D = $Pivot/Visual/ClubPivot
@@ -202,23 +204,30 @@ func _think(delta: float) -> Vector3:
 ## Direction to walk in to reach a place. Uses the level's navigation mesh to go around obstacles;
 ## with a clear line, or in a level without one, that is simply straight ahead.
 func _way_to(goal: Vector3, delta: float) -> Vector3:
-	var straight := goal - global_position
-	straight.y = 0.0
-	straight = straight.normalized()
 	_path_timer -= delta
-	if _path_timer <= 0.0:
-		_path_timer = 0.15
-		_path_dir = Vector3.ZERO
+	# A moving hero needs a fresh path several times per second. A goal that stays put does not, and
+	# asking again too soon lets him waver on the spot between two ways that are equally long.
+	if _path_timer <= 0.0 or (_path_timer <= PATH_KEEP - 0.15 and goal.distance_to(_path_goal) > 0.5):
+		_path_timer = PATH_KEEP
+		_path_goal = goal
+		_path.clear()
 		var map := get_world_3d().navigation_map
 		if not NavigationServer3D.map_get_regions(map).is_empty() and NavigationServer3D.map_get_iteration_id(map) > 0:
 			var path := NavigationServer3D.map_get_path(map, global_position, goal, true)
-			for i in range(1, path.size() - 1):  # the last leg is walked straight at the goal
-				var step := path[i] - global_position
-				step.y = 0.0
-				if step.length() > 0.5:
-					_path_dir = step.normalized()
-					break
-	return straight if _path_dir == Vector3.ZERO else _path_dir
+			_path = path.slice(1, -1)  # the last leg is walked straight at the goal
+		else:
+			_path_timer = 0.15  # the map may still be loading
+	var next := goal
+	while not _path.is_empty():
+		var step := _path[0] - global_position
+		step.y = 0.0
+		if step.length() > 0.5:
+			next = _path[0]
+			break
+		_path.remove_at(0)
+	var way := next - global_position
+	way.y = 0.0
+	return way.normalized()
 
 
 func _walk_home(delta: float) -> Vector3:
@@ -307,6 +316,7 @@ func _enter(new_state: State) -> void:
 	match new_state:
 		State.CHASE, State.IDLE:
 			_attack = null
+			_path_timer = 0.0  # he may stand somewhere else now
 		State.WINDUP:
 			var hit := _current_hit()
 			if hit.windup_max > 0.0:
