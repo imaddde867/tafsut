@@ -53,6 +53,7 @@ var poise := 0.0
 var _poise_timer := 0.0
 var _timer := 0.0
 var _hit_hero := false
+var _aim_lost := false     ## The hero rolled during a charge: it runs straight on from there.
 var _hero: Combatant
 var _club_tween: Tween
 var _skin: StandardMaterial3D
@@ -164,8 +165,10 @@ func _think(delta: float) -> Vector3:
 			if _timer <= 0.0:
 				_enter(State.ATTACK)
 		State.ATTACK:
-			if _attack.tracks_during_strike:
-				_face(to_hero, delta, strike_tracking)
+			if _attack.gap_closer and hero_ok and _hero.is_dodging():
+				_aim_lost = true
+			if _attack.tracks_during_strike and not _aim_lost:
+				_face(to_hero, delta, _attack.strike_turn if _attack.strike_turn >= 0.0 else strike_tracking)
 			move = _facing() * _current_hit().lunge
 			_check_attack_hit()
 			if _timer <= 0.0:
@@ -323,6 +326,7 @@ func _enter(new_state: State) -> void:
 			var hit := _current_hit()
 			_timer = hit.active
 			_hit_hero = false
+			_aim_lost = false
 			_skin.emission_energy_multiplier = 6.0
 			_move_club(hit.strike, minf(0.08, hit.active), Tween.TRANS_QUAD)
 		State.RECOVER:
