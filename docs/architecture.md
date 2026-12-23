@@ -56,7 +56,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/tamza_floor.gd   #
 godot --headless --fixed-fps 60 --path . --script res://tests/bodies.gd        # visible weapons, warnings and sounds agree with the real fight
 godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd  # the valley: paths, edges, giant, story, fights. Add `-- walk` (or edge, brute, story, fight) for one part
 ```
-Run all four after any change to combat or movement, and `tamza_floor` after any change to the level. `feel_metrics` hit frames, distances and camera
+Run all of them after any change to combat or movement, and the matching level test after any change to a level. `feel_metrics` hit frames, distances and camera
 positions must not change unless a feel change was intended. (Stamina values printed after a hit can
 wobble slightly between machines because hit-stop runs on real time.)
 
