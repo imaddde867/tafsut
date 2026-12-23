@@ -7,6 +7,8 @@
 [ext_resource type="Resource" path="res://resources/attacks/brute/jab.tres" id="5_jab"]
 [ext_resource type="Resource" path="res://resources/attacks/brute/charge.tres" id="6_charge"]
 [ext_resource type="Script" path="res://scripts/enemies/attack_data.gd" id="7_data"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/brute_body.tscn" id="body"]
+[ext_resource type="Script" path="res://scripts/characters/brute_sounds.gd" id="sounds"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_enemy"]
 albedo_color = Color(0.32, 0.28, 0.26, 1)
@@ -60,6 +62,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.45, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
 mesh = SubResource("BoxMesh_club")
 
+[node name="Body" parent="Pivot" instance=ExtResource("body")]
+
 [node name="AttackBox" type="Area3D" parent="Pivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 collision_layer = 0
@@ -81,3 +85,6 @@ no_depth_test = true
 font_size = 48
 outline_size = 12
 text = "200 / 200"
+
+[node name="Sounds" type="Node3D" parent="."]
+script = ExtResource("sounds")

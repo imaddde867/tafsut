@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/hero/hero.gd" id="1_hero"]
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="2_rig"]
+[ext_resource type="PackedScene" path="res://scenes/hero/hero_body.tscn" id="body"]
+[ext_resource type="Script" path="res://scripts/characters/hero_sounds.gd" id="sounds"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hbqj5"]
 albedo_color = Color(0.75, 0.35, 0.15, 1)
@@ -54,6 +56,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.35, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.55)
 mesh = SubResource("BoxMesh_blade")
 
+[node name="Body" parent="Pivot" instance=ExtResource("body")]
+
 [node name="Hitbox" type="Area3D" parent="Pivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 collision_layer = 0
@@ -69,3 +73,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_yvbpl")
 
 [node name="CameraRig" parent="." instance=ExtResource("2_rig")]
+
+[node name="Sounds" type="Node3D" parent="."]
+script = ExtResource("sounds")

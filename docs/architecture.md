@@ -33,6 +33,15 @@ Written so a new session (or a new collaborator) can find things fast. Last upda
 - Physics layers: 1 world, 2 hero, 3 enemy, 4 boundary (named in Project Settings). Boundary stops
   characters but not the camera.
 
+## Bodies and fight sounds
+Both only watch the fight. The fight code still moves its simple weapon pivot, and the body holds that weapon, so timings, reach and warnings cannot change because of an animation.
+
+- `scripts/characters/body_rig.gd` poses a model made of rigid parts (arms follow the weapon, feet follow the real movement). `hero_body.gd` and `brute_body.gd` say what each fighter is doing.
+- `scripts/characters/fight_sounds.gd`, `hero_sounds.gd`, `brute_sounds.gd` play the sounds.
+- **F2** in the game swaps bodies and capsules. To remove a body or its sounds for good, delete the `Pivot/Body` or `Sounds` node in `scenes/hero/hero.tscn` or `scenes/enemies/brute.tscn`.
+- **To replace the player's figure** (it is a neutral stand-in on purpose): make a model with the same part names as `assets/models/characters/wanderer.glb`, set it as `model` in `scenes/hero/hero_body.tscn`, and adjust the proportions there.
+- Rebuild the models: `blender -b --factory-startup --python tools/blender/build_characters.py -- wanderer giant`. Rebuild the sounds: `blender -b --factory-startup --python tools/audio/build_fight_sounds.py`.
+
 ## Adding a new enemy type
 1. Make `scenes/enemies/<name>.tscn` with the Pivot/Visual layout (copy `brute.tscn`).
 2. If it fights like the brute, reuse `brute.gd` and give it its own moveset: new `.tres` files in
@@ -44,9 +53,10 @@ godot --headless --fixed-fps 60 --path . --script res://tests/regressions.gd   #
 godot --headless --fixed-fps 60 --path . --script res://tests/feel_metrics.gd  # frame-exact feel numbers
 godot --headless --fixed-fps 60 --path . --script res://tests/balance_bots.gd  # masher must lose, skilled must win
 godot --headless --fixed-fps 60 --path . --script res://tests/tamza_floor.gd   # the level: no escapes, no stuck Brute, camera room, fights
+godot --headless --fixed-fps 60 --path . --script res://tests/bodies.gd        # visible weapons, warnings and sounds agree with the real fight
 godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd  # the valley: paths, edges, giant, story, fights. Add `-- walk` (or edge, brute, story, fight) for one part
 ```
-Run all four after any change to combat or movement, and `tamza_floor` after any change to the level. `feel_metrics` hit frames, distances and camera
+Run all of them after any change to combat or movement, and the matching level test after any change to a level. `feel_metrics` hit frames, distances and camera
 positions must not change unless a feel change was intended. (Stamina values printed after a hit can
 wobble slightly between machines because hit-stop runs on real time.)
 
