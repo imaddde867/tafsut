@@ -1,10 +1,11 @@
 extends SceneTree
 ## Checks the first valley: every path can be walked, nobody can leave the land, the giant finds
 ## the hero around the stones, the small story works in any order, and fights come out as intended.
-## Run:  godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd -- [walk edge brute story fight]
+## Run:  godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd -- [walk edge brute chase home story fight]
 ## The parts are independent, so they can run side by side. No names = all of them.
 
 const LEVEL := "res://scenes/levels/first_valley.tscn"
+const PLACES := [[1, 85], [4, 60], [-51, 18], [-3, 8], [40, 15], [60, 5], [-6, -45]]  ## Spread over the paths.
 const RING := Vector2(-6, -57.5)  ## Middle of the fighting ground.
 
 var level: Node
@@ -20,7 +21,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var parts := OS.get_cmdline_user_args()
-	for part: String in ["walk", "edge", "brute", "story", "fight"]:
+	for part: String in ["walk", "edge", "brute", "chase", "home", "story", "fight"]:
 		if parts.is_empty() or part in parts:
 			print("-- ", part)
 			await call("_" + part)
@@ -67,6 +68,14 @@ func fresh() -> void:
 	world = level.get_node("World")
 	hero = level.get_node("Hero")
 	brute = level.get_node("Brute")
+	# The giant's walking map is prepared in the background, in real time; tests run faster than that.
+	var map := brute.get_world_3d().navigation_map
+	for i in 1000:
+		if not NavigationServer3D.map_get_path(map, brute._home, brute._home + Vector3(0, 0, 8), true).is_empty():
+			return
+		OS.delay_msec(5)
+		await physics_frame
+	check("walking map is ready", false)
 
 
 func place(body: Node3D, p: Vector2) -> void:
@@ -256,6 +265,79 @@ func _brute() -> void:
 	await phys(60 * 16)
 	check("giant walks home and rests", flat(brute).distance_to(Vector2(brute._home.x, brute._home.z)) < 1.0 and brute.health == brute.max_health,
 		"at %s hp %d" % [flat(brute), brute.health])
+
+
+## Anywhere in the valley, not only at the ring: a hunting giant closes in.
+func _chase() -> void:
+	await fresh()
+	brute.moveset = [] as Array[AttackData]  # movement only
+	hero.set_physics_process(false)
+	var data: Dictionary = (load("res://assets/models/first_valley/layout.json") as JSON).data
+	var fence := PackedVector2Array(points(data["boundary"]))
+	var map := brute.get_world_3d().navigation_map
+	var bare := []
+	for p: Array in PLACES:
+		var at := Vector3(p[0], world.height(p[0], p[1]), p[1])
+		if NavigationServer3D.map_get_closest_point(map, at).distance_to(at) > 1.0:
+			bare.append(p)
+	check("walking map covers the valley", bare.is_empty(), str(bare))
+	# Something in the way that is easy to forget: villagers, and rocks too low to look like walls.
+	var stuck := []
+	for pair: Array in [[[2.7, 63], [2.7, 69.5]], [[-9.6, 70], [-9.6, 63.5]], [[20.8, 50], [20.8, 56.5]], [[-64.6, 2.5], [-64.6, -3.5]], [[4.8, 4.9], [10.8, 4.9]], [[7.8, 1.9], [7.8, 7.9]]]:
+		var from := Vector2(pair[0][0], pair[0][1])
+		var to := Vector2(pair[1][0], pair[1][1])
+		if not await _reaches(from, to):
+			stuck.append("%s to %s" % [from, to])
+	check("giant walks around people and low rocks", stuck.is_empty(), str(stuck))
+	seed(11)
+	var lost := []
+	var tried := 0
+	for attempt in 2000:
+		if tried == 60:
+			break
+		var from := Vector2(randf_range(-68, 85), randf_range(-40, 92))
+		var to := from + Vector2.from_angle(randf() * TAU) * 13.0
+		if not (Geometry2D.is_point_in_polygon(from, fence) and Geometry2D.is_point_in_polygon(to, fence)):
+			continue
+		var a := Vector3(from.x, world.height(from.x, from.y), from.y)
+		var b := Vector3(to.x, world.height(to.x, to.y), to.y)
+		# Skip spots nobody can stand on (inside a house, a rock, a tree) or that no path joins.
+		var path := NavigationServer3D.map_get_path(map, a, b, true)
+		if path.is_empty() or path[0].distance_to(a) > 0.6 or path[-1].distance_to(b) > 0.6:
+			continue
+		tried += 1
+		if not await _reaches(from, to):
+			lost.append("hero %s giant from %s now %s" % [to.snappedf(0.1), from.snappedf(0.1), flat(brute).snappedf(0.1)])
+	check("giant closes in anywhere in the valley", lost.is_empty() and tried == 60, "%d tried %s" % [tried, lost])
+
+
+func _reaches(from: Vector2, to: Vector2) -> bool:
+	place(hero, to)
+	place(brute, from)
+	brute._enter(Brute.State.CHASE)
+	for t in 60 * 20:
+		if flat(brute).distance_to(flat(hero)) < 1.7:
+			return true
+		await phys(1)
+	return false
+
+
+## And from anywhere he gives up, he finds the way back to the stones and rests.
+func _home() -> void:
+	var lost := []
+	for start: Vector2 in [Vector2(-3, 8), Vector2(2, 44), Vector2(4, 58), Vector2(40, 0), Vector2(-45, 5), Vector2(-28, 34), Vector2(22, 48),
+			Vector2(5.4, 80.4), Vector2(21.8, 62.3), Vector2(-66.5, 0.5), Vector2(-25.5, 65.8)]:
+		await fresh()
+		brute.aggro_range = 0.0
+		brute.health = 50
+		place(brute, start)
+		var t := 0
+		while t < 60 * 80 and brute.health < brute.max_health:
+			await phys(1)
+			t += 1
+		if brute.health < brute.max_health:
+			lost.append("from %s stuck at %s" % [start, flat(brute).snappedf(0.1)])
+	check("giant finds the way home from anywhere", lost.is_empty(), str(lost))
 
 
 func _story() -> void:

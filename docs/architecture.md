@@ -54,7 +54,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/feel_metrics.gd  #
 godot --headless --fixed-fps 60 --path . --script res://tests/balance_bots.gd  # masher must lose, skilled must win
 godot --headless --fixed-fps 60 --path . --script res://tests/tamza_floor.gd   # the level: no escapes, no stuck Brute, camera room, fights
 godot --headless --fixed-fps 60 --path . --script res://tests/bodies.gd        # visible weapons, warnings and sounds agree with the real fight
-godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd  # the valley: paths, edges, giant, story, fights. Add `-- walk` (or edge, brute, story, fight) for one part
+godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd  # the valley: paths, edges, giant, story, fights. Add `-- walk` (or edge, brute, chase, home, story, fight) for one part
 godot --headless --fixed-fps 60 --path . --script res://tests/sprint.gd        # sprint: speed, stamina, how it ends, no circling, level edges. Add `-- rules` (or strafe, valley, floor) for one part
 ```
 Run all of them after any change to combat or movement, and the matching level test after any change to a level. `feel_metrics` hit frames, distances and camera
