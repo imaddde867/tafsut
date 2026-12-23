@@ -19,6 +19,7 @@ enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, GROGGY, DOWN, DEAD }
 @export var turn_speed := 6.0
 @export var aggro_range := 14.0
 @export var leash_factor := 1.5     ## Gives up the chase beyond aggro_range * this.
+@export var returns_home := false   ## After giving up a chase it walks back to where it started, and heals.
 @export var melee_reach := 2.0      ## Normal moves are only picked inside this distance.
 @export var windup_tracking := 1.6  ## Turn strength while winding up: it follows you, a step aside is not enough.
 @export var commit_time := 0.15     ## Last seconds of a windup where it stops turning (your dodge/guard window).
@@ -69,6 +70,8 @@ var _windup_total := 1.0   ## This windup's actual length (after random jitter).
 var _stalk_timer := 0.0
 var _stalk_dir := 1.0
 var _recent_hits: Array[float] = []
+var _path_dir := Vector3.ZERO  ## Way around obstacles, refreshed a few times per second.
+var _path_timer := 0.0
 
 @onready var club_pivot: Node3D = $Pivot/Visual/ClubPivot
 @onready var attack_box: Area3D = $Pivot/AttackBox
@@ -128,6 +131,8 @@ func _think(delta: float) -> Vector3:
 		State.IDLE:
 			if hero_ok and dist < aggro_range:
 				_enter(State.CHASE)
+			elif returns_home:
+				move = _walk_home(delta)
 		State.CHASE:
 			if not hero_ok or dist > aggro_range * leash_factor:
 				_enter(State.IDLE)
@@ -144,7 +149,7 @@ func _think(delta: float) -> Vector3:
 					var keep := 0.0 if dist > 3.0 else -0.5
 					move = (side + to_hero.normalized() * keep).normalized() * move_speed * 0.6
 				else:
-					move = to_hero.normalized() * move_speed
+					move = _way_to(_hero.global_position, delta) * move_speed
 		State.WINDUP:
 			# Follows you through the windup, commits only at the very end: reading the glow and
 			# reacting at the right moment is what beats it, not drifting a step to the side.
@@ -185,6 +190,49 @@ func _think(delta: float) -> Vector3:
 	return move
 
 
+## Direction to walk in to reach a place. Uses the level's navigation mesh to go around obstacles;
+## with a clear line, or in a level without one, that is simply straight ahead.
+func _way_to(goal: Vector3, delta: float) -> Vector3:
+	var straight := goal - global_position
+	straight.y = 0.0
+	straight = straight.normalized()
+	_path_timer -= delta
+	if _path_timer <= 0.0:
+		_path_timer = 0.15
+		_path_dir = Vector3.ZERO
+		var map := get_world_3d().navigation_map
+		if not NavigationServer3D.map_get_regions(map).is_empty() and NavigationServer3D.map_get_iteration_id(map) > 0:
+			var path := NavigationServer3D.map_get_path(map, global_position, goal, true)
+			for i in range(1, path.size() - 1):  # the last leg is walked straight at the goal
+				var step := path[i] - global_position
+				step.y = 0.0
+				if step.length() > 0.5:
+					_path_dir = step.normalized()
+					break
+	return straight if _path_dir == Vector3.ZERO else _path_dir
+
+
+func _walk_home(delta: float) -> Vector3:
+	var to := _home - global_position
+	to.y = 0.0
+	if to.length() < 0.6:
+		if health < max_health:
+			health = max_health
+			poise = 0.0
+			_update_label()
+			health_changed.emit(health, max_health)
+		return Vector3.ZERO
+	var way := _way_to(_home, delta)
+	_face(way, delta, 0.6)
+	return way * move_speed * 0.5
+
+
+## True if a wall or stone stands between it and the hero: no point in charging.
+func _blocked_view() -> bool:
+	var q := PhysicsRayQueryParameters3D.create(global_position + CHEST, _hero.global_position + CHEST, 1)
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
 ## Picks an attack that fits the distance. Close: weighted random among melee moves, never
 ## the same one twice in a row. Mid range: sometimes a gap closer (on a cooldown).
 func _choose_attack(dist: float, delta: float) -> AttackData:
@@ -200,6 +248,8 @@ func _choose_attack(dist: float, delta: float) -> AttackData:
 			continue
 		if a.gap_closer:
 			if _clock < _ready_at.get(a, 0.0) or randf() > a.pick_chance:
+				continue
+			if _blocked_view():
 				continue
 			return a
 		if dist > melee_reach:
@@ -410,8 +460,11 @@ func _on_died() -> void:
 
 func _on_respawned() -> void:
 	_recent_hits.clear()
+	poise = 0.0
 	_poise_timer = 0.0
 	_stalk_timer = 0.0
+	_skin.emission_enabled = false
+	_move_club(CLUB_REST, 0.2, Tween.TRANS_SINE)
 	_enter(State.IDLE)
 
 

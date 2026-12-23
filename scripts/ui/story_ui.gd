@@ -1,0 +1,207 @@
+class_name StoryUI
+extends CanvasLayer
+## Prompts ("E  Talk"), spoken lines at the bottom of the screen, and place names.
+## It finds the nearest Interactable in reach; the level answers through `lines_for`.
+
+signal conversation_ended(id: StringName)
+
+const INK := Color(0.08, 0.05, 0.08, 0.82)
+const CREAM := Color(1.0, 0.94, 0.82)
+const GOLD := Color(0.97, 0.75, 0.42)
+
+## Set by the level: func(id: StringName) -> PackedStringArray. Empty result = use the node's own lines.
+var lines_for: Callable
+
+var _hero: Hero
+var _near: Interactable
+var _talking: Interactable
+var _lines: PackedStringArray
+var _line := 0
+var _want := false
+
+var _prompt: Label
+var _panel: PanelContainer
+var _speaker: Label
+var _text: Label
+var _more: Label
+var _place: Label
+var _place_tween: Tween
+var _text_tween: Tween
+
+
+func _ready() -> void:
+	_hero = get_tree().get_first_node_in_group("player") as Hero
+	_prompt = _label(22, CREAM)
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.visible = false
+	add_child(_prompt)
+
+	_panel = PanelContainer.new()
+	var box := StyleBoxFlat.new()
+	box.bg_color = INK
+	box.set_corner_radius_all(6)
+	box.content_margin_left = 34
+	box.content_margin_right = 34
+	box.content_margin_top = 20
+	box.content_margin_bottom = 18
+	_panel.add_theme_stylebox_override("panel", box)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_panel.offset_left = -430
+	_panel.offset_right = 430
+	_panel.offset_top = -270
+	_panel.offset_bottom = -110
+	_panel.visible = false
+	add_child(_panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	_panel.add_child(col)
+	_speaker = _label(18, GOLD)
+	col.add_child(_speaker)
+	_text = _label(24, CREAM)
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(_text)
+	_more = _label(15, Color(CREAM, 0.6))
+	_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	col.add_child(_more)
+
+	_place = _label(44, CREAM)
+	_place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_place.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_place.offset_left = -600
+	_place.offset_right = 600
+	_place.offset_top = 110
+	_place.offset_bottom = 180
+	_place.modulate.a = 0.0
+	add_child(_place)
+
+
+func _label(size: int, color: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.08, 0.85))
+	l.add_theme_constant_override("outline_size", 6)
+	return l
+
+
+## Shows a place name (or a short closing note) for a few seconds.
+func announce(text: String, hold := 2.2) -> void:
+	_place.text = text
+	if _place_tween:
+		_place_tween.kill()
+	_place_tween = create_tween()
+	_place_tween.tween_property(_place, "modulate:a", 1.0, 0.8)
+	_place_tween.tween_interval(hold)
+	_place_tween.tween_property(_place, "modulate:a", 0.0, 1.2)
+
+
+func is_talking() -> bool:
+	return _talking != null
+
+
+func current_text() -> String:
+	return _text.text if _talking else ""
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact"):
+		_want = true
+
+
+func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(_hero):
+		return
+	var want := _want
+	_want = false
+	if _talking:
+		var gone := not is_instance_valid(_talking) or _flat_distance(_talking) > _talking.reach + 2.5
+		if gone or _hero.is_dead() or _hero.state == Hero.State.STUN:
+			_close(false)
+		elif want:
+			_next()
+		return
+	_near = _find_nearest()
+	if want and _near:
+		_open(_near)
+
+
+func _process(_delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var spot := Vector3.ZERO
+	var show_it := _near != null and _talking == null and cam != null and is_instance_valid(_near)
+	if show_it:
+		spot = _near.global_position + Vector3(0, _near.marker_height, 0)
+		show_it = not cam.is_position_behind(spot)
+	_prompt.visible = show_it
+	if show_it:
+		_prompt.text = "E   " + _near.prompt
+		_prompt.reset_size()
+		var p := cam.unproject_position(spot) - _prompt.size * 0.5
+		var view := get_viewport().get_visible_rect().size
+		_prompt.position = p.clamp(Vector2(20, 90), view - _prompt.size - Vector2(20, 120))
+
+
+func _flat_distance(n: Node3D) -> float:
+	var d := n.global_position - _hero.global_position
+	return Vector2(d.x, d.z).length()
+
+
+## Nearest thing in reach. Nothing while fighting: a locked-on hero has other worries.
+func _find_nearest() -> Interactable:
+	if _hero.is_dead() or _hero.camera_rig.is_locked():
+		return null
+	var best: Interactable = null
+	var best_d := INF
+	for node in get_tree().get_nodes_in_group("interactable"):
+		var it := node as Interactable
+		var d := _flat_distance(it)
+		if it.enabled and d <= it.reach and d < best_d:
+			best = it
+			best_d = d
+	return best
+
+
+func _open(it: Interactable) -> void:
+	it.used.emit()
+	_lines = lines_for.call(it.id) if lines_for.is_valid() else PackedStringArray()
+	if _lines.is_empty():
+		_lines = it.lines
+	if _lines.is_empty():
+		return
+	_talking = it
+	_line = 0
+	_speaker.text = it.speaker
+	_speaker.visible = it.speaker != ""
+	_panel.visible = true
+	_show_line()
+
+
+func _show_line() -> void:
+	_text.text = _lines[_line]
+	_text.visible_ratio = 0.0
+	if _text_tween:
+		_text_tween.kill()
+	_text_tween = create_tween()
+	_text_tween.tween_property(_text, "visible_ratio", 1.0, _lines[_line].length() * 0.018)
+	_more.text = "E   next" if _line < _lines.size() - 1 else "E   close"
+
+
+func _next() -> void:
+	if _text.visible_ratio < 1.0:  # first press finishes the line, the second moves on
+		_text_tween.kill()
+		_text.visible_ratio = 1.0
+		return
+	_line += 1
+	if _line < _lines.size():
+		_show_line()
+	else:
+		_close(true)
+
+
+func _close(finished: bool) -> void:
+	var id: StringName = _talking.id if is_instance_valid(_talking) else &""
+	_talking = null
+	_panel.visible = false
+	if finished:
+		conversation_ended.emit(id)

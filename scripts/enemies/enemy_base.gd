@@ -11,6 +11,7 @@ extends Combatant
 ##     Collision, HealthLabel
 
 @export var knockback_friction := 14.0  ## How fast knockback slides to a stop (m/s per s).
+@export var respawns := true            ## Off = stays dead (story fights).
 @export var respawn_time := 3.0
 @export var gravity := 25.0
 @export var kill_height := -20.0        ## Falling below this teleports it home (safety net).
@@ -103,12 +104,19 @@ func _die() -> void:
 func _tick_death(delta: float) -> void:
 	if _death_t < 0.0:
 		return
+	if not respawns and _death_t > 0.25 + respawn_time:
+		return
 	_death_t += delta
 	if not _flattened and _death_t >= 0.25:
 		_flattened = true
 		create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(visual, "scale", Vector3(1.0, 0.05, 1.0), 0.3)
-	if _death_t >= 0.25 + respawn_time:
+	if respawns and _death_t >= 0.25 + respawn_time:
 		_respawn()
+
+
+## Back home at full health, as if the fight never happened (used when the hero falls).
+func reset_fight() -> void:
+	_respawn()
 
 
 func _respawn() -> void:
