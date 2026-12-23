@@ -18,6 +18,13 @@ func is_alive() -> bool:
 	return health > 0
 
 
+## True if a wall or stone stands between the two chests: no blow gets through.
+func is_walled_off_from(other: Node3D) -> bool:
+	var chest := Vector3(0, 1.3, 0)
+	var q := PhysicsRayQueryParameters3D.create(global_position + chest, other.global_position + chest, 1)
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
 func take_hit(_hit: HitData) -> void:
 	push_error("%s does not implement take_hit()" % name)
 

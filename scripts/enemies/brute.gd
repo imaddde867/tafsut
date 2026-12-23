@@ -240,12 +240,6 @@ func _walk_home(delta: float) -> Vector3:
 	return way * move_speed * 0.5
 
 
-## True if a wall or stone stands between it and the hero: no point in charging.
-func _blocked_view() -> bool:
-	var q := PhysicsRayQueryParameters3D.create(global_position + CHEST, _hero.global_position + CHEST, 1)
-	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
-
-
 ## Picks an attack that fits the distance. Close: weighted random among melee moves, never
 ## the same one twice in a row. Mid range: sometimes a gap closer (on a cooldown).
 func _choose_attack(dist: float, delta: float) -> AttackData:
@@ -254,6 +248,8 @@ func _choose_attack(dist: float, delta: float) -> AttackData:
 		return null
 	if dist > melee_reach:
 		_decide_timer = 0.5  # don't re-roll the gap closer every frame
+	if is_walled_off_from(_hero):
+		return null  # a swing would only hit the stone: walk around it first
 	var options: Array[AttackData] = []
 	var weights: Array[float] = []
 	for a in moveset:
@@ -261,8 +257,6 @@ func _choose_attack(dist: float, delta: float) -> AttackData:
 			continue
 		if a.gap_closer:
 			if _clock < _ready_at.get(a, 0.0) or randf() > a.pick_chance:
-				continue
-			if _blocked_view():
 				continue
 			return a
 		if dist > melee_reach:
@@ -380,7 +374,7 @@ func _check_attack_hit() -> void:
 	var hit := _current_hit()
 	for body in attack_box.get_overlapping_bodies():
 		var target := body as Combatant
-		if target == null or not target.is_in_group("player"):
+		if target == null or not target.is_in_group("player") or is_walled_off_from(target):
 			continue
 		_hit_hero = true
 		var push := target.global_position - global_position

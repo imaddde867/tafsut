@@ -1,4 +1,4 @@
-# Combat (Lies of P style), state as of 2026-12-18
+# Combat (Lies of P style), state as of 2026-12-23
 
 ## Hero (`scripts/hero/hero.gd`)
 - Movement: 5 m/s run, accel 22, decel 30, turn 8. Approved by Imad, don't change without asking.
@@ -16,6 +16,8 @@
 - Dodge (Shift): 3.8 m roll, i-frames 0.03-0.30 s; no input = backstep.
 - Stamina: 100 max, regen 35/s after 0.6 s. Costs: swing 16, dodge 20, jump 8.
 - Hit stun 0.4 s when hit (no jumping or dodging out of it). Fatal Attack (LMB within 3 m of a groggy enemy): 60 dmg.
+- Stones and walls taller than the chest stop every blow, both ways, and the giant walks around them instead of swinging at them.
+- An attack pressed during a roll comes out when the roll ends. Next to a groggy enemy it is a Fatal Attack.
 - Hit-stop freezes go through `HitStop.request(seconds)` (`scripts/core/hit_stop.gd`), never `Engine.time_scale` directly.
 
 ## Brute (`scripts/enemies/brute.gd`, scene `scenes/enemies/brute.tscn`)
