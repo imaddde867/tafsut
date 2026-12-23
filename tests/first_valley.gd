@@ -281,6 +281,14 @@ func _chase() -> void:
 		if NavigationServer3D.map_get_closest_point(map, at).distance_to(at) > 1.0:
 			bare.append(p)
 	check("walking map covers the valley", bare.is_empty(), str(bare))
+	# Something in the way that is easy to forget: villagers, and rocks too low to look like walls.
+	var stuck := []
+	for pair: Array in [[[2.7, 63], [2.7, 69.5]], [[-9.6, 70], [-9.6, 63.5]], [[20.8, 50], [20.8, 56.5]], [[-64.6, 2.5], [-64.6, -3.5]], [[4.8, 4.9], [10.8, 4.9]], [[7.8, 1.9], [7.8, 7.9]]]:
+		var from := Vector2(pair[0][0], pair[0][1])
+		var to := Vector2(pair[1][0], pair[1][1])
+		if not await _reaches(from, to):
+			stuck.append("%s to %s" % [from, to])
+	check("giant walks around people and low rocks", stuck.is_empty(), str(stuck))
 	seed(11)
 	var lost := []
 	var tried := 0
@@ -298,22 +306,27 @@ func _chase() -> void:
 		if path.is_empty() or path[0].distance_to(a) > 0.6 or path[-1].distance_to(b) > 0.6:
 			continue
 		tried += 1
-		place(hero, to)
-		place(brute, from)
-		brute._enter(Brute.State.CHASE)
-		var t := 0
-		while t < 60 * 20 and flat(brute).distance_to(flat(hero)) > 1.7:
-			await phys(1)
-			t += 1
-		if t >= 60 * 20:
+		if not await _reaches(from, to):
 			lost.append("hero %s giant from %s now %s" % [to.snappedf(0.1), from.snappedf(0.1), flat(brute).snappedf(0.1)])
 	check("giant closes in anywhere in the valley", lost.is_empty() and tried == 60, "%d tried %s" % [tried, lost])
+
+
+func _reaches(from: Vector2, to: Vector2) -> bool:
+	place(hero, to)
+	place(brute, from)
+	brute._enter(Brute.State.CHASE)
+	for t in 60 * 20:
+		if flat(brute).distance_to(flat(hero)) < 1.7:
+			return true
+		await phys(1)
+	return false
 
 
 ## And from anywhere he gives up, he finds the way back to the stones and rests.
 func _home() -> void:
 	var lost := []
-	for start: Vector2 in [Vector2(-3, 8), Vector2(2, 44), Vector2(4, 58), Vector2(40, 0), Vector2(-45, 5), Vector2(-28, 34), Vector2(22, 48)]:
+	for start: Vector2 in [Vector2(-3, 8), Vector2(2, 44), Vector2(4, 58), Vector2(40, 0), Vector2(-45, 5), Vector2(-28, 34), Vector2(22, 48),
+			Vector2(5.4, 80.4), Vector2(21.8, 62.3), Vector2(-66.5, 0.5), Vector2(-25.5, 65.8)]:
 		await fresh()
 		brute.aggro_range = 0.0
 		brute.health = 50

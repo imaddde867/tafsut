@@ -23,7 +23,7 @@ lead her home. Nothing is locked. Lines live in `scripts/levels/first_valley.gd`
 - Ground, paths, plants, colliders and the edge of the land come from `layout.json`, written by the Blender script.
   People, props, sounds, sun, fog and story spots are placed in the scene. Nodes in the group `on_ground` are set down
   on the ground when the level loads, so only their x and z matter.
-- After moving stones or hills, bake the Brute's walking map of the whole valley again (second command).
+- After moving stones, hills or villagers, bake the Brute's walking map of the whole valley again (second command).
 
 ### Rebuilding
 ```
