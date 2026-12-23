@@ -30,6 +30,12 @@ enum Phase { WINDUP, ACTIVE, RECOVERY }
 @export var turn_speed := 8.0      ## How fast the body turns to face movement.
 @export var kill_height := -20.0   ## Falling below this puts you back at the spawn point.
 
+@export_group("Sprint")
+@export var sprint_speed := 7.5        ## m/s. Movement, combat and camera are otherwise untouched.
+@export var sprint_drain := 14.0       ## Stamina per second, only while an enemy is after you. Exploring is free.
+@export var sprint_min_stamina := 15.0 ## Needed to start a sprint in a fight, so it can't stutter on the last drop.
+@export var sprint_clear_range := 4.0  ## This close to an enemy that is after you, you can only sprint AWAY from it.
+
 @export_group("Jump")
 @export var jump_height := 1.2         ## Apex height in meters (full press).
 @export var time_to_apex := 0.3        ## Seconds to reach the apex. Lower = snappier.
@@ -124,6 +130,7 @@ var spawn_point := Vector3.ZERO  ## Where you respawn. A level or checkpoint can
 var _want_attack := false
 var _want_dodge := false
 var _want_lock := false
+var _want_sprint_toggle := false
 var _want_switch := 0.0
 
 var _clock := 0.0            ## Game-time seconds (slowed by hit-stop), advanced every physics tick.
@@ -134,6 +141,11 @@ var _invuln := 0.0
 var _flash_t := 0.0
 var _regen_timer := 0.0
 var _hurt_material := StandardMaterial3D.new()
+
+# SPRINT (part of FREE: every other state ends it)
+var _sprinting := false
+var _sprint_latched := false  ## Gamepad: one click keeps you sprinting until the stick is let go.
+var _sprint_winded := false   ## Ran out of stamina: let go of the button before sprinting again.
 
 # ATTACK
 var _phase := Phase.WINDUP
@@ -200,6 +212,10 @@ func is_in_iframes() -> bool:
 	return state == State.DODGE and _dodge_t >= iframe_start and _dodge_t <= iframe_end
 
 
+func is_sprinting() -> bool:
+	return _sprinting
+
+
 # --- Input: record intent only ------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -223,6 +239,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_want_switch = -1.0
 	elif event.is_action_pressed("switch_target_right"):
 		_want_switch = 1.0
+	elif event is InputEventJoypadButton and event.is_action_pressed("sprint"):
+		_want_sprint_toggle = true  # holding a stick down while steering it is awkward: click instead
 
 
 func _process(delta: float) -> void:
@@ -269,10 +287,11 @@ func _physics_process(delta: float) -> void:
 		_tick_dodge(delta)
 		return
 
+	_update_sprint(direction, delta)
 	_apply_jump_and_gravity(delta)
 
 	# Accelerate toward the target speed instead of snapping to it.
-	var target := direction * move_speed
+	var target := direction * (sprint_speed if _sprinting else move_speed)
 	if state == State.GUARD:
 		target *= guard_move_factor
 	elif state == State.ATTACK:
@@ -288,11 +307,11 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	# Turn only the visual pivot, so the camera stays independent. Locked on: face the target
-	# and strafe around it. Free: face where we move. Guarding (not locked): face the camera.
+	# and strafe around it. Free or sprinting: face where we move. Guarding (not locked): face the camera.
 	if state == State.GUARD and not _lock_target:
 		pivot.rotation.y = lerp_angle(pivot.rotation.y, camera_rig.yaw(), 1.0 - exp(-turn_speed * 2.0 * delta))
 	elif state != State.ATTACK:
-		if _lock_target:
+		if _lock_target and not _sprinting:
 			pivot.rotation.y = lerp_angle(pivot.rotation.y, _yaw_of(_to_target()), 1.0 - exp(-turn_speed * 1.5 * delta))
 		elif direction.length() > 0.01:
 			pivot.rotation.y = lerp_angle(pivot.rotation.y, _yaw_of(direction), 1.0 - exp(-turn_speed * delta))
@@ -307,6 +326,9 @@ func _handle_intents() -> void:
 	var want_dodge := _want_dodge
 	var want_lock := _want_lock
 	var want_switch := _want_switch
+	if _want_sprint_toggle:
+		_sprint_latched = not _sprint_latched
+	_want_sprint_toggle = false
 	_want_attack = false
 	_want_dodge = false
 	_want_lock = false
@@ -349,6 +371,7 @@ func _set_state(new_state: State) -> void:
 	if old == new_state:
 		return
 	state = new_state
+	_sprinting = false
 	match old:
 		State.ATTACK:
 			_queued = false
@@ -375,6 +398,42 @@ func _set_state(new_state: State) -> void:
 			_fatal_target = null
 			if new_state != State.FREE:
 				_pose_weapon(WEAPON_REST, 0.12)
+
+
+# --- Sprint -------------------------------------------------------------------------------
+
+## Keyboard: hold. Gamepad: click the left stick once; letting the stick go (or clicking again)
+## stops. Attacking, guarding or being hit ends it; a roll does not. A jump keeps the speed.
+## Close to an enemy it only works for getting away: sprinting circles around the Brute dodged most
+## of its swings, and stepping aside must never be a safe answer. Up close, footwork is unchanged.
+func _update_sprint(direction: Vector3, delta: float) -> void:
+	var held := Input.is_action_pressed("sprint")
+	var steering := direction.length() >= 0.5
+	if not held:
+		_sprint_winded = false
+	if (not steering and not held) or state != State.FREE:
+		_sprint_latched = false
+	var hunted := false
+	var circling := false
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var e := node as Combatant
+		if e == null or not e.is_hunting():
+			continue
+		hunted = true
+		var away := global_position - e.global_position
+		away.y = 0.0
+		if away.length() < sprint_clear_range and direction.dot(away.normalized()) < 0.5 * direction.length():
+			circling = true
+	var able := is_on_floor() and (not hunted or stamina >= sprint_min_stamina)
+	_sprinting = state == State.FREE and steering and (held or _sprint_latched) and not _sprint_winded \
+		and not circling and (_sprinting or able)
+	if _sprinting and hunted:
+		stamina = maxf(stamina - sprint_drain * delta, 0.0)
+		_regen_timer = regen_delay
+		if stamina <= 0.0:
+			_sprinting = false
+			_sprint_latched = false
+			_sprint_winded = held
 
 
 ## Jump physics are derived from height and time, which are easier to reason about than raw

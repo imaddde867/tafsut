@@ -102,6 +102,10 @@ func is_alive() -> bool:
 	return state != State.DEAD
 
 
+func is_hunting() -> bool:
+	return state != State.IDLE and state != State.DEAD
+
+
 func is_groggy() -> bool:
 	return state == State.GROGGY
 

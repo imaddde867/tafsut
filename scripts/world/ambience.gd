@@ -78,7 +78,7 @@ func _physics_process(_delta: float) -> void:
 	if moved > 1.0 or not _hero.is_on_floor() or _hero.state == Hero.State.DODGE:
 		return
 	_walked += moved
-	if _walked > 1.9:
+	if _walked > (2.4 if _hero.is_sprinting() else 1.9):
 		_walked = 0.0
 		if best < 3.2 * 3.2:
 			_splash.play()

@@ -2,6 +2,10 @@
 
 ## Hero (`scripts/hero/hero.gd`)
 - Movement: 5 m/s run, accel 22, decel 30, turn 8. Approved by Imad, don't change without asking.
+- Sprint (hold Ctrl; gamepad: click the left stick once, let it go to stop): 7.5 m/s. Free while exploring, 14 stamina/s
+  while an enemy is after you (15 needed to start). Attack, guard and hits end it; a roll doesn't, a jump keeps the speed.
+  Within 4 m of a hunting enemy it only works for running away: sprinting circles dodged about 70% of the Brute's swings
+  (running: about 30%). Checked by `tests/sprint.gd`. Waiting for Imad's playtest.
 - Camera: `scenes/camera/camera_rig.tscn` (top-level Node3D, sphere-cast collision; see docs/scale.md), Lies of P framing: pivot 1.6 m, 2.8 m back, 0.15 m right, FOV 52; lock-on 3.4 m back, 0.85 m right. Mouse 0.0015, smoothing 12, lock smoothing 7.
   Lock-on (Q / MMB) drives camera yaw toward the target; wheel or fast flick switches target.
 - Attack (LMB): 3-hit looping combo, 10/10/25 dmg, 7/7/14 poise, 16 stamina per swing.
@@ -23,9 +27,9 @@
 - Windup jitter +/-15%, 35% follow-up chains, circles the hero sometimes, retaliating jab after 3 quick hits.
 
 ## Controls
-Keyboard/mouse: WASD move, LMB attack, RMB guard, Shift dodge, Space jump, Q or MMB lock on,
+Keyboard/mouse: WASD move, Ctrl (hold) sprint, LMB attack, RMB guard, Shift dodge, Space jump, Q or MMB lock on,
 wheel or fast mouse flick switch target, Esc frees the mouse, F1 hides help.
-Gamepad (Xbox names): left stick move, right stick look, RB attack, LB guard, B dodge, A jump,
+Gamepad (Xbox names): left stick move, left stick click sprint, right stick look, RB attack, LB guard, B dodge, A jump,
 R3 lock on, right stick flick switch target, Start frees the mouse, Back hides help.
 
 ## Balance check

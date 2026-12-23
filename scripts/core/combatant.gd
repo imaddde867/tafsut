@@ -27,6 +27,11 @@ func apply_poise(_amount: float) -> void:
 	pass
 
 
+## True while it is after the hero. Sprinting only costs stamina then.
+func is_hunting() -> bool:
+	return false
+
+
 ## True while a Fatal Attack is allowed on this combatant.
 func is_groggy() -> bool:
 	return false

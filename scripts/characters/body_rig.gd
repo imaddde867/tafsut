@@ -41,7 +41,7 @@ extends Node3D
 ## What the fighter is doing now, set by _read_state(). Everything is blended smoothly.
 var goal := {
 	"crouch": 0.0, "lean": 0.05, "twist_gain": 0.1, "lean_gain": 0.08, "roll": 0.0, "head": 0.0,
-	"stance": 0.0, "two_hands": 0.0, "push": 0.0, "tuck": 0.0, "limp": 0.0, "air": 0.0, "kneel": 0.0,
+	"stance": 0.0, "two_hands": 0.0, "push": 0.0, "tuck": 0.0, "limp": 0.0, "air": 0.0, "kneel": 0.0, "sprint": 0.0,
 }
 var now := {}
 var fall := 0.0            ## 0 standing, 1 lying dead.
@@ -154,13 +154,14 @@ func _pose(delta: float) -> void:
 	var speed := _move.length()
 	var run := clampf(speed / full_speed, 0.0, 1.0)
 	var walking: float = smoothstep(0.15, 1.2, speed) * (1.0 - now.tuck) * (1.0 - now.air)
-	var cycle := lerpf(stride.x, stride.y, run)
+	var sprint: float = now.sprint
+	var cycle := lerpf(stride.x, stride.y, run) * (1.0 + 0.35 * sprint)  # longer strides, not just faster ones
 	_phase = fposmod(_phase + speed * delta / cycle, 1.0)
 	var beat := _phase * TAU
 
 	# Torso: it winds up and unwinds with the weapon.
 	var twist: float = asin(clampf(-fwd.x, -1.0, 1.0)) * now.twist_gain - sin(beat) * 0.12 * walking * run
-	var lean: float = now.lean - fwd.y * now.lean_gain + run * 0.16 * clampf(-_move.z / maxf(speed, 0.1), -0.5, 1.0) + now.tuck * 1.0
+	var lean: float = now.lean - fwd.y * now.lean_gain + run * 0.16 * clampf(-_move.z / maxf(speed, 0.1), -0.5, 1.0) + sprint * 0.17 + now.tuck * 1.0
 	var breath: float = sin(_time * 1.9) * 0.012 * (1.0 - walking)
 	var ground := minf(_foot_y[0], _foot_y[1])
 	var hips := Vector3(0, hip_height - now.crouch - now.tuck * 0.32 - run * 0.05 * walking + ground * 0.9, 0)
@@ -192,7 +193,7 @@ func _pose(delta: float) -> void:
 	# Left arm: swings with the walk, or takes the weapon.
 	var root_l := chest + chest_basis * Vector3(-shoulder.x, shoulder.y, shoulder.z)
 	var length := arm.x + arm.y
-	var swing: float = sin(beat) * lerpf(0.12, 0.3, run) * walking
+	var swing: float = sin(beat) * (lerpf(0.12, 0.3, run) + 0.1 * sprint) * walking
 	var free := root_l + Vector3(-0.09 - 0.05 * now.stance, -length * lerpf(0.9, 0.72, maxf(run * walking, now.stance)), -0.08 - swing - 0.12 * now.stance)
 	free = free.lerp(root_l + Vector3(-length * 0.62, -length * 0.25, -0.12), now.air)
 	free = free.lerp(chest + chest_basis * Vector3(-0.16, 0.08, -0.38), now.tuck)
@@ -201,7 +202,7 @@ func _pose(delta: float) -> void:
 	_limb("UpperArmL", "ForearmL", root_l, free.lerp(on_weapon, both * (1.0 - limp)), arm.x, arm.y, chest_basis * Vector3(-0.7, -0.75, 0.5))
 
 	# Legs: a planted foot moves back exactly as fast as the body moves on, so feet don't slide.
-	var reach := lerpf(step_reach.x, step_reach.y, run)
+	var reach := lerpf(step_reach.x, step_reach.y, run) + 0.06 * sprint
 	var duty := clampf(2.0 * reach / cycle, 0.2, 0.62)
 	var dir := _move / maxf(speed, 0.01)
 	for i in 2:
