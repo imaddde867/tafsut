@@ -6,6 +6,7 @@
 |---|---|
 | Hero | 1.8 m tall, 0.6 m wide (capsule) |
 | Run speed | 5 m/s (action-adventure jog), ~0.25 s to full speed |
+| Sprint speed | 7.5 m/s |
 | Jump | 1.2 m apex (tap = ~0.6 m), ~0.55 s in the air |
 | Floor grid | thin line every 1 m, thick line every 5 m |
 | Tamza's floor | round, 23 m across, ring wall about 1 m high |

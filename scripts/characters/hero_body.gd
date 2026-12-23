@@ -18,6 +18,7 @@ func _read_state(delta: float) -> void:
 	g.lean_gain = 0.05
 	fall = move_toward(fall, 1.0 if _hero.state == Hero.State.DEAD else 0.0, delta * (1.7 if _hero.state == Hero.State.DEAD else 100.0))
 	g.air = 0.0 if _hero.is_on_floor() or _hero.state == Hero.State.DODGE else 1.0
+	g.sprint = 1.0 if _hero.is_sprinting() else 0.0
 	match _hero.state:
 		Hero.State.GUARD:
 			g.merge({"crouch": 0.09, "stance": 0.8, "two_hands": 1.0, "lean": 0.12, "twist_gain": -0.12}, true)
