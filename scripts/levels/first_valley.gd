@@ -21,7 +21,8 @@ var goat_home := false
 var drank := false
 
 var _place := ""
-var _met := {}  ## id -> true once talked to.
+var _met := {}  ## id -> true once someone was heard to the end.
+var _thanking := false  ## The shepherd's thanks are being spoken now.
 
 @onready var hero: Hero = $Hero
 @onready var brute: Brute = $Brute
@@ -33,6 +34,7 @@ var _met := {}  ## id -> true once talked to.
 
 func _ready() -> void:
 	ui.lines_for = _lines_for
+	ui.conversation_ended.connect(_on_conversation_ended)
 	hero.respawned.connect(_on_hero_respawned)
 	brute.health_changed.connect(_on_brute_health)
 	goat.mood = Goat.Mood.STAY
@@ -72,16 +74,22 @@ func _on_hero_respawned() -> void:
 		brute.reset_fight()
 
 
+## Only a talk heard to the end counts, so walking away early never loses a line of the story.
+func _on_conversation_ended(id: StringName) -> void:
+	_met[id] = true
+	if id == &"shepherd" and _thanking:
+		_met[&"thanked"] = true
+		ui.announce("That is all the land there is, for now. Keep wandering.", 4.5)
+
+
 func _lines_for(id: StringName) -> PackedStringArray:
 	var again: bool = _met.get(id, false)
-	_met[id] = true
+	_thanking = false
 	match id:
 		&"shepherd":
 			if goat_home:
 				if not _met.has(&"thanked"):
-					_met[&"thanked"] = true
-					ui.conversation_ended.connect(func(_id: StringName) -> void:
-						ui.announce("That is all the land there is, for now. Keep wandering.", 4.5), CONNECT_ONE_SHOT)
+					_thanking = true
 					return [
 						"There she is! Look at her, not even sorry.",
 						"You went up there for one goat. I will not forget that, and neither will the others.",

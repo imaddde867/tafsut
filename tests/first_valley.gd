@@ -273,6 +273,22 @@ func _story() -> void:
 				break
 		var said := await talk() if reached else ([] as Array[String])
 		check("%s speaks" % person, said.size() > 0, "reached=%s" % reached)
+	# A first talk cut short starts over; once heard, only the reminder is left.
+	await fresh()
+	life = level.get_node("Life")
+	var guide: Node3D = life.get_node("Shepherd")
+	var beside := Vector2(guide.global_position.x, guide.global_position.z) + Vector2(-1.7, 0)
+	place(hero, beside)
+	await phys(8)
+	await tap("interact")
+	place(hero, Vector2(1, 80))
+	await phys(5)
+	place(hero, beside)
+	await phys(8)
+	var full := await talk()
+	await phys(8)
+	var short := await talk()
+	check("a talk cut short starts over", full.size() == 3 and short.size() == 1, "%d %d" % [full.size(), short.size()])
 	# Walking away ends a conversation.
 	place(hero, Vector2(life.get_node("Elder").global_position.x, life.get_node("Elder").global_position.z) + Vector2(0, 1.7))
 	await phys(5)
@@ -314,8 +330,22 @@ func _story() -> void:
 	var shepherd: Node3D = life.get_node("Shepherd")
 	place(hero, Vector2(shepherd.global_position.x, shepherd.global_position.z) + Vector2(-1.7, 0))
 	await phys(8)
+	# Leaving in the middle of the thanks: they are said again, and the closing words wait for them.
+	await tap("interact")
+	place(hero, Vector2(1, 80))
+	await phys(5)
+	var elder: Node3D = life.get_node("Elder")
+	place(hero, Vector2(elder.global_position.x, elder.global_position.z) + Vector2(0, 1.7))
+	await phys(8)
+	var other := await talk()
+	check("closing words don't follow another talk", other.size() > 0 and not level.ui._place.text.begins_with("That is all"), str(level.ui._place.text))
+	place(hero, Vector2(shepherd.global_position.x, shepherd.global_position.z) + Vector2(-1.7, 0))
+	await phys(8)
 	var thanks := await talk()
 	check("shepherd gives thanks", thanks.size() == 3, str(thanks))
+	check("then the closing words", level.ui._place.text.begins_with("That is all"), str(level.ui._place.text))
+	await phys(8)
+	check("thanks are said once", (await talk()).size() == 1)
 
 
 func _fight() -> void:
