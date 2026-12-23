@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/brute_body.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/giant.glb" id="2"]
+
+[node name="Body" type="Node3D"]
+script = ExtResource("1")
+model = ExtResource("2")
+hip_height = 0.9
+hip_width = 0.19
+waist = 0.12
+shoulder = Vector3(0.42, 0.5, 0)
+neck = Vector3(0, 0.66, -0.2)
+arm = Vector2(0.4, 0.44)
+leg = Vector2(0.43, 0.4)
+ankle = 0.08
+thickness = 0.3
+grip = 0.42
+cross_push = 0.6
+left_hand_at = -0.24
+centre = 0.3
+full_speed = 4.2
+stride = Vector2(1.5, 2.3)
+step_reach = Vector2(0.3, 0.46)
+step_lift = Vector2(0.09, 0.17)
+bob = 0.045

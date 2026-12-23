@@ -49,7 +49,7 @@ func _ready() -> void:
 	add_child(_message)
 
 	var help := Label.new()
-	help.text = "WASD move   |   LMB attack   |   RMB guard (tap just before a hit = Perfect Guard)\nShift dodge   |   Space jump   |   Q / MMB lock on   |   Wheel or flick switch target   |   E talk / use   |   F1 hide\nGamepad: RB attack   LB guard   B dodge   A jump   X talk / use   R3 lock on   right stick flick switch   Back hide"
+	help.text = "WASD move   |   LMB attack   |   RMB guard (tap just before a hit = Perfect Guard)\nShift dodge   |   Space jump   |   Q / MMB lock on   |   Wheel or flick switch target   |   E talk / use   |   F1 hide   |   F2 bodies / capsules\nGamepad: RB attack   LB guard   B dodge   A jump   X talk / use   R3 lock on   right stick flick switch   Back hide"
 	help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_constant_override("outline_size", 6)
 	help.modulate = Color(1, 1, 1, 0.8)

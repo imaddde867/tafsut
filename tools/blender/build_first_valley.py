@@ -1179,11 +1179,12 @@ def build_far():
     export("far")
 
 
-for o in list(bpy.data.objects):
-    bpy.data.objects.remove(o)
-PARTS = {"land": build_land, "layout": build_layout, "stones": build_stones, "village": build_village, "props": build_props,
-         "plants": build_plants, "people": build_people, "animals": build_animals, "far": build_far}
-for part, fn in PARTS.items():
-    if part in ONLY or (not ONLY and part != "layout"):  # "land" writes the layout too
-        fn()
-print("VALLEY OK")
+if __name__ == "__main__":
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o)
+    PARTS = {"land": build_land, "layout": build_layout, "stones": build_stones, "village": build_village, "props": build_props,
+             "plants": build_plants, "people": build_people, "animals": build_animals, "far": build_far}
+    for part, fn in PARTS.items():
+        if part in ONLY or (not ONLY and part != "layout"):  # "land" writes the layout too
+            fn()
+    print("VALLEY OK")
