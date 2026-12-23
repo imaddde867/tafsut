@@ -208,6 +208,10 @@ func is_dead() -> bool:
 	return state == State.DEAD
 
 
+func is_dodging() -> bool:
+	return state == State.DODGE
+
+
 func is_in_iframes() -> bool:
 	return state == State.DODGE and _dodge_t >= iframe_start and _dodge_t <= iframe_end
 

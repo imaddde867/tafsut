@@ -25,7 +25,9 @@
 - Moves (data files in `resources/attacks/brute/`): slam 22, delayed slam 26 (0.85-1.45 s hold), sweep combo 14+16,
   jab 12, red unblockable charge 35 (3.5-6 m, 5 s cooldown).
 - States: IDLE, CHASE, WINDUP, ATTACK, RECOVER, GROGGY (Fatal prompt), DOWN (1.6 s after a Fatal), DEAD.
-- Orange glow = blockable, red = unblockable. Tracks the hero during windup, commits in the last 0.15 s (charge: 0.2 s).
+- Orange glow = blockable, red = unblockable. Tracks the hero during windup, commits in the last 0.15 s (charge: 0.2 s,
+  but it keeps turning toward you while it runs, so running aside is not enough. A roll makes it lose its aim. A sideways sprint
+  that starts early still gets clear, see the open issues).
 - Windup jitter +/-15%, 35% follow-up chains, circles the hero sometimes, retaliating jab after 3 quick hits.
 
 ## Controls

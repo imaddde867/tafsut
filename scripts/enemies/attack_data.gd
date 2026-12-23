@@ -12,6 +12,7 @@ extends Resource
 @export var unblockable := false      ## Red glow; guard does nothing.
 @export var lock_at := -1.0           ## Stop tracking this many seconds before the strike; < 0 = enemy default.
 @export var tracks_during_strike := true  ## Keeps turning slightly while swinging.
+@export var strike_turn := -1.0       ## How strongly it turns while swinging; < 0 = enemy default.
 @export var stops_on_connect := false     ## Rushing attacks stop moving once they hit.
 @export var chainable := true             ## May chain into / be picked as a follow-up.
 
