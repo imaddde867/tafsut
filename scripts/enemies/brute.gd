@@ -253,6 +253,8 @@ func _choose_attack(dist: float, delta: float) -> AttackData:
 		return null
 	if dist > melee_reach:
 		_decide_timer = 0.5  # don't re-roll the gap closer every frame
+	if is_walled_off_from(_hero):
+		return null  # a swing would only hit the stone: walk around it first
 	var options: Array[AttackData] = []
 	var weights: Array[float] = []
 	for a in moveset:
@@ -260,8 +262,6 @@ func _choose_attack(dist: float, delta: float) -> AttackData:
 			continue
 		if a.gap_closer:
 			if _clock < _ready_at.get(a, 0.0) or randf() > a.pick_chance:
-				continue
-			if is_walled_off_from(_hero):  # no point in charging
 				continue
 			return a
 		if dist > melee_reach:

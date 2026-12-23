@@ -156,13 +156,7 @@ func _run() -> void:
 			brute.pivot.rotation.y = PI
 			brute.reset_physics_interpolation()
 			if walled:
-				var wall := StaticBody3D.new()
-				var shape := CollisionShape3D.new()
-				shape.shape = BoxShape3D.new()
-				(shape.shape as BoxShape3D).size = Vector3(3, 3, 0.3)
-				wall.add_child(shape)
-				arena.add_child(wall)
-				wall.global_position = Vector3(0, 1.5, 10.2)
+				_add_wall()
 			await phys(5)
 			var before := brute.health if blow != "slam" else hero.health
 			if blow == "slam":
@@ -175,5 +169,30 @@ func _run() -> void:
 			var after := brute.health if blow != "slam" else hero.health
 			check("%s %s" % [blow, "stopped by a wall" if walled else "lands in the open"], (after == before) == walled, "%d -> %d" % [before, after])
 
+	# 10. The giant doesn't waste blows on a stone between him and the hero. He must walk around it instead.
+	for walled: bool in [false, true]:
+		await fresh()
+		hero.global_position = Vector3(0, 0, 11)
+		hero.reset_physics_interpolation()
+		brute.global_position = Vector3(0, 0, 9.3)
+		brute.reset_physics_interpolation()
+		if walled:
+			_add_wall()
+		var swung := false
+		for i in 60:
+			await phys(1)
+			swung = swung or brute.state == Brute.State.WINDUP
+		check("giant %s" % ("doesn't swing at a wall" if walled else "swings in the open"), swung != walled)
+
 	print("REGRESSIONS ", "OK" if fails == 0 else "%d FAILED" % fails)
 	quit(fails)
+
+
+func _add_wall() -> void:
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(3, 3, 0.3)
+	wall.add_child(shape)
+	arena.add_child(wall)
+	wall.global_position = Vector3(0, 1.5, 10.2)
