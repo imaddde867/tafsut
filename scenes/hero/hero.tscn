@@ -32,7 +32,7 @@ size = Vector3(0.2, 0.2, 0.3)
 
 [node name="Hero" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
-collision_mask = 5
+collision_mask = 13
 script = ExtResource("1_hero")
 
 [node name="Pivot" type="Node3D" parent="."]

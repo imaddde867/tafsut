@@ -33,4 +33,4 @@ Bot fights (`tests/balance_bots.gd`): a masher must lose, a perfect-guard-and-pu
 Last result (2026-12-18, after the structure refactor): masher 0/4, skilled 4/4.
 
 ## Collision layers
-1 world, 2 hero, 3 (value 4) enemies (named in Project Settings > Layer Names). Hero mask 5, enemy mask 3, hero hitbox mask 4, enemy attack box mask 2.
+1 world, 2 hero, 3 (value 4) enemies, 4 (value 8) arena boundary (named in Project Settings > Layer Names). Hero mask 13, Brute mask 11, camera mask 1, hero hitbox mask 4, enemy attack box mask 2.
