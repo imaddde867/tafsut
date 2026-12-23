@@ -14,6 +14,7 @@ var _bar_tween: Tween
 
 func _ready() -> void:
 	Controls.fit_to_system()
+	add_child(PauseMenu.new())
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false  # before the size: a bar is never thinner than its text
 	_bar.position = Vector2(24, 24)
@@ -116,10 +117,6 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key and key.pressed and not key.echo and key.physical_keycode == KEY_F11:
-		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 	if event.is_action_pressed("toggle_help"):
 		var help := get_node("Help") as Label
 		help.visible = not help.visible

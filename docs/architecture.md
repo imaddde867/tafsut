@@ -10,7 +10,7 @@ Written so a new session (or a new collaborator) can find things fast. Last upda
 | `scripts/camera/`, `scenes/camera/` | `CameraRig`, the Lies of P style third-person camera (a child of the hero, but independent code) |
 | `scripts/enemies/`, `scenes/enemies/` | `EnemyBase` (shared enemy plumbing), `Brute`, `Dummy`, and the `AttackData` / `AttackHit` resource types |
 | `resources/attacks/<enemy>/` | Enemy moves as data (`.tres`), editable in the Inspector |
-| `scripts/ui/` | HUD |
+| `scripts/ui/` | HUD, pause menu (added by the HUD), story prompts, button names (`Controls`) |
 | `scenes/levels/`, `scripts/levels/` | Levels: `first_valley.tscn` (the game starts here, see `docs/levels.md`), `tamza_floor.tscn` and `arena.tscn` (grey-box training room with the dummy; the feel tests run in it) |
 | `assets/models/<level>/`, `assets/materials/<level>/` | A level's models and the materials they use |
 | `tools/blender/` | Scripts that generate the models and textures |
@@ -58,6 +58,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/bodies.gd        #
 godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd  # the valley: paths, edges, giant, story, fights. Add `-- walk` (or edge, brute, chase, home, story, fight) for one part
 godot --headless --fixed-fps 60 --path . --script res://tests/sprint.gd        # sprint: speed, stamina, how it ends, no circling, level edges. Add `-- rules` (or strafe, valley, floor) for one part
 godot --headless --fixed-fps 60 --path . --script res://tests/screen.gd        # on-screen buttons, bars and enemy labels
+godot --headless --fixed-fps 60 --path . --script res://tests/pause.gd         # pausing freezes the fight, and menu presses never reach the hero
 ```
 Run all of them after any change to combat or movement, and the matching level test after any change to a level. `feel_metrics` hit frames, distances and camera
 positions must not change unless a feel change was intended. (Stamina values printed after a hit can
