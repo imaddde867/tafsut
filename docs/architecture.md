@@ -1,6 +1,6 @@
 # Architecture (how the code is organized)
 
-Written so a new session (or a new collaborator) can find things fast. Last updated 2026-12-18.
+Written so a new session (or a new collaborator) can find things fast. Last updated 2026-12-23.
 
 ## Folders
 | Folder | What lives there |
@@ -11,7 +11,9 @@ Written so a new session (or a new collaborator) can find things fast. Last upda
 | `scripts/enemies/`, `scenes/enemies/` | `EnemyBase` (shared enemy plumbing), `Brute`, `Dummy`, and the `AttackData` / `AttackHit` resource types |
 | `resources/attacks/<enemy>/` | Enemy moves as data (`.tres`), editable in the Inspector |
 | `scripts/ui/` | HUD |
-| `scenes/levels/` | Levels (currently the test arena) |
+| `scenes/levels/`, `scripts/levels/` | Levels: `tamza_floor.tscn` (the game starts here, see `docs/levels.md`) and `arena.tscn` (grey-box training room with the dummy; the feel tests run in it) |
+| `assets/models/<level>/`, `assets/materials/<level>/` | A level's models and the materials they use |
+| `tools/blender/` | Scripts that generate the models and textures |
 | `tests/` | Headless test scripts (see below) |
 
 ## Rules that keep it scalable
@@ -26,7 +28,8 @@ Written so a new session (or a new collaborator) can find things fast. Last upda
 - **Attack timing is data and timers, tweens only display it.** Swap tweens for animations freely.
 - **Freeze frames only via `HitStop.request()`.**
 - Groups: the hero is in `player`, enemies in `enemy` (set in the scene files).
-- Physics layers: 1 world, 2 hero, 3 enemy (named in Project Settings).
+- Physics layers: 1 world, 2 hero, 3 enemy, 4 boundary (named in Project Settings). Boundary stops
+  characters but not the camera.
 
 ## Adding a new enemy type
 1. Make `scenes/enemies/<name>.tscn` with the Pivot/Visual layout (copy `brute.tscn`).
@@ -38,8 +41,9 @@ Written so a new session (or a new collaborator) can find things fast. Last upda
 godot --headless --fixed-fps 60 --path . --script res://tests/regressions.gd   # bug regressions, PASS/FAIL
 godot --headless --fixed-fps 60 --path . --script res://tests/feel_metrics.gd  # frame-exact feel numbers
 godot --headless --fixed-fps 60 --path . --script res://tests/balance_bots.gd  # masher must lose, skilled must win
+godot --headless --fixed-fps 60 --path . --script res://tests/tamza_floor.gd   # the level: no escapes, no stuck Brute, camera room, fights
 ```
-Run all three after any change to combat or movement. `feel_metrics` hit frames, distances and camera
+Run all four after any change to combat or movement, and `tamza_floor` after any change to the level. `feel_metrics` hit frames, distances and camera
 positions must not change unless a feel change was intended. (Stamina values printed after a hit can
 wobble slightly between machines because hit-stop runs on real time.)
 

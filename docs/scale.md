@@ -8,7 +8,8 @@
 | Run speed | 5 m/s (action-adventure jog), ~0.25 s to full speed |
 | Jump | 1.2 m apex (tap = ~0.6 m), ~0.55 s in the air |
 | Floor grid | thin line every 1 m, thick line every 5 m |
-| Arena floor | 30 x 30 m |
+| Tamza's floor | round, 23 m across, ring wall about 1 m high |
+| Training room floor | 30 x 30 m |
 | Pillars | 4 m tall, on a 10 x 10 m square |
 | Crates | 1 m cubes |
 | Steps (east side) | 0.5 m, 1.0 m, 1.5 m (1.5 m is intentionally too high to jump) |

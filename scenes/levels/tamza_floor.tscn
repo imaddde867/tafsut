@@ -1,0 +1,196 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/hero/hero.tscn" id="hero"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="brute"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/levels/arena_boundary.gd" id="boundary"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/terrain.glb" id="terrain"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/paving.glb" id="paving"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/ring_wall.glb" id="ring_wall"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/cliff.glb" id="cliff"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/granary.glb" id="granary"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/juniper.glb" id="juniper"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/grass.glb" id="grass"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/jar.glb" id="jar"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/hand_mill.glb" id="hand_mill"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/bones.glb" id="bones"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/ram_skull.glb" id="ram_skull"]
+[ext_resource type="PackedScene" path="res://assets/models/tamza_floor/mountains.glb" id="mountains"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.27, 0.4, 0.58, 1)
+sky_horizon_color = Color(0.8, 0.77, 0.74, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.62, 0.66, 0.72, 1)
+ground_horizon_color = Color(0.8, 0.77, 0.74, 1)
+sun_angle_max = 18.0
+sun_curve = 0.08
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.75
+ambient_light_color = Color(0.55, 0.65, 0.85, 1)
+ambient_light_energy = 1.25
+tonemap_mode = 2
+ssao_enabled = true
+ssao_radius = 1.4
+ssao_intensity = 2.2
+fog_enabled = true
+fog_light_color = Color(0.66, 0.71, 0.8, 1)
+fog_sun_scatter = 0.12
+fog_density = 0.0022
+fog_sky_affect = 0.1
+fog_height = -14.0
+fog_height_density = 0.035
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.05
+
+[sub_resource type="CylinderShape3D" id="FloorShape"]
+height = 1.0
+radius = 14.0
+
+[sub_resource type="Gradient" id="DustFade"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 0.95, 0.85, 0, 1, 0.95, 0.85, 0.5, 1, 0.95, 0.85, 0.5, 1, 0.95, 0.85, 0)
+
+[sub_resource type="GradientTexture1D" id="DustRamp"]
+gradient = SubResource("DustFade")
+
+[sub_resource type="ParticleProcessMaterial" id="DustProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(13, 2.5, 13)
+direction = Vector3(1, 0.1, 0.5)
+spread = 25.0
+initial_velocity_min = 0.15
+initial_velocity_max = 0.5
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+scale_max = 1.3
+color_ramp = SubResource("DustRamp")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 3.0
+
+[sub_resource type="Gradient" id="DotFade"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Dot"]
+gradient = SubResource("DotFade")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="DustMat"]
+albedo_texture = SubResource("Dot")
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="DustMesh"]
+material = SubResource("DustMat")
+size = Vector2(0.022, 0.022)
+
+[node name="TamzaFloor" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.423, -0.353, 0.834, 0, 0.92, 0.39, -0.906, -0.165, 0.389, 0, 0, 0)
+light_color = Color(1, 0.91, 0.8, 1)
+light_energy = 1.55
+light_angular_distance = 0.6
+shadow_enabled = true
+shadow_blur = 1.2
+directional_shadow_max_distance = 70.0
+
+[node name="Gameplay" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="Gameplay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Gameplay/Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Boundary" type="StaticBody3D" parent="Gameplay"]
+script = ExtResource("boundary")
+
+[node name="Site" type="Node3D" parent="."]
+
+[node name="Terrain" parent="Site" instance=ExtResource("terrain")]
+
+[node name="Paving" parent="Site" instance=ExtResource("paving")]
+
+[node name="RingWall" parent="Site" instance=ExtResource("ring_wall")]
+
+[node name="Cliff" parent="Site" instance=ExtResource("cliff")]
+
+[node name="Granary" parent="Site" instance=ExtResource("granary")]
+transform = Transform3D(0.9689, 0, 0.2474, 0, 1, 0, -0.2474, 0, 0.9689, -19.8, 0.2, -1.5)
+
+[node name="Juniper" parent="Site" instance=ExtResource("juniper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, -0.3, 10.6)
+
+[node name="Grass" parent="Site" instance=ExtResource("grass")]
+
+[node name="Mountains" parent="Site" instance=ExtResource("mountains")]
+
+[node name="Props" type="Node3D" parent="Site"]
+
+[node name="HandMill" parent="Site/Props" instance=ExtResource("hand_mill")]
+transform = Transform3D(0.9, 0, 0.436, 0, 1, 0, -0.436, 0, 0.9, 4.6, 1.03, -14.9)
+
+[node name="BonesLedge" parent="Site/Props" instance=ExtResource("bones")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -2.6, 1.06, -15.4)
+
+[node name="SkullLedge" parent="Site/Props" instance=ExtResource("ram_skull")]
+transform = Transform3D(-1.5, 0, 0.5, 0, 1.58, 0, -0.5, 0, -1.5, 1.2, 1.28, -15.0)
+
+[node name="SkullGate" parent="Site/Props" instance=ExtResource("ram_skull")]
+transform = Transform3D(1.25, 0, 0.1, 0, 1.25, 0, -0.1, 0, 1.25, 1.75, 2.98, 16.1)
+
+[node name="Jar1" parent="Site/Props" instance=ExtResource("jar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9, 0.0, 3.6)
+
+[node name="Jar2" parent="Site/Props" instance=ExtResource("jar")]
+transform = Transform3D(0.6, 0, 0.6, 0, 0.85, 0, -0.6, 0, 0.6, -13.6, 0.0, 4.7)
+
+[node name="Jar3" parent="Site/Props" instance=ExtResource("jar")]
+transform = Transform3D(0.2, -0.93, 0.1, 0.02, 0.1, 0.95, -0.95, -0.2, 0.05, -5.0, 1.44, -14.2)
+
+[node name="Jar4" parent="Site/Props" instance=ExtResource("jar")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -6.0, 1.05, -14.6)
+
+[node name="CaveGlow" type="OmniLight3D" parent="Site"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.4, -21.5)
+light_color = Color(1, 0.62, 0.35, 1)
+light_energy = 1.1
+omni_range = 8.0
+
+[node name="Dust" type="GPUParticles3D" parent="Site"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+amount = 220
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-18, -5, -18, 36, 10, 36)
+process_material = SubResource("DustProcess")
+draw_pass_1 = SubResource("DustMesh")
+
+[node name="Hero" parent="." instance=ExtResource("hero")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.5)
+
+[node name="Brute" parent="." instance=ExtResource("brute")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("hud")

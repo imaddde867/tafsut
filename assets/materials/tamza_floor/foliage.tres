@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/plants.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/color_a = Color(0.17, 0.24, 0.17, 1)
+shader_parameter/color_b = Color(0.27, 0.33, 0.21, 1)
+shader_parameter/translucency = Color(0.08, 0.11, 0.04, 1)
+shader_parameter/wind_strength = 0.05

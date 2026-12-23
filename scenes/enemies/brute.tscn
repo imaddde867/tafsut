@@ -35,7 +35,7 @@ size = Vector3(2.0, 1.8, 1.8)
 
 [node name="Brute" type="CharacterBody3D" groups=["enemy"]]
 collision_layer = 4
-collision_mask = 3
+collision_mask = 11
 script = ExtResource("1_brute")
 max_health = 200
 moveset = Array[ExtResource("7_data")]([ExtResource("2_slam"), ExtResource("3_delayed"), ExtResource("4_sweep"), ExtResource("5_jab"), ExtResource("6_charge")])
