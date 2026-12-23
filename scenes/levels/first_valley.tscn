@@ -407,6 +407,7 @@ transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.4
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -7.00, 0.00, -61.00)
 returns_home = true
 respawns = false
+show_numbers = false
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("e38")

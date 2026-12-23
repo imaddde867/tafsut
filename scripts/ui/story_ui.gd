@@ -1,6 +1,6 @@
 class_name StoryUI
 extends CanvasLayer
-## Prompts ("E  Talk"), spoken lines at the bottom of the screen, and place names.
+## Prompts ("E  Talk", or the gamepad button), spoken lines at the bottom of the screen, and place names.
 ## It finds the nearest Interactable in reach; the level answers through `lines_for`.
 
 signal conversation_ended(id: StringName)
@@ -134,8 +134,10 @@ func _process(_delta: float) -> void:
 		spot = _near.global_position + Vector3(0, _near.marker_height, 0)
 		show_it = not cam.is_position_behind(spot)
 	_prompt.visible = show_it
+	if _talking:
+		_more.text = Controls.interact_name() + ("   next" if _line < _lines.size() - 1 else "   close")
 	if show_it:
-		_prompt.text = "E   " + _near.prompt
+		_prompt.text = Controls.interact_name() + "   " + _near.prompt
 		_prompt.reset_size()
 		var p := cam.unproject_position(spot) - _prompt.size * 0.5
 		var view := get_viewport().get_visible_rect().size
@@ -184,7 +186,6 @@ func _show_line() -> void:
 		_text_tween.kill()
 	_text_tween = create_tween()
 	_text_tween.tween_property(_text, "visible_ratio", 1.0, _lines[_line].length() * 0.018)
-	_more.text = "E   next" if _line < _lines.size() - 1 else "E   close"
 
 
 func _next() -> void:

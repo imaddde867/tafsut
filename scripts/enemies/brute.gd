@@ -58,6 +58,8 @@ var _club_tween: Tween
 var _skin: StandardMaterial3D
 var _poise_fill: MeshInstance3D
 var _poise_bg: MeshInstance3D
+var _health_fill: MeshInstance3D  ## Only when show_numbers is off.
+var _health_bg: MeshInstance3D
 var _fatal_label: Label3D
 
 var _attack: AttackData
@@ -449,6 +451,9 @@ func _update_poise(delta: float) -> void:
 	_poise_fill.scale.x = maxf(ratio, 0.001)
 	_poise_bg.visible = state != State.DEAD and (poise > 0.0 or state == State.GROGGY)
 	_poise_fill.visible = _poise_bg.visible
+	_health_fill.scale.x = maxf(float(health) / max_health, 0.001)
+	_health_bg.visible = not show_numbers and is_hunting()
+	_health_fill.visible = _health_bg.visible
 
 
 func _on_died() -> void:
@@ -470,6 +475,10 @@ func _on_respawned() -> void:
 func _build_poise_ui() -> void:
 	_poise_bg = _make_bar(Color(0, 0, 0, 0.6), 0)
 	_poise_fill = _make_bar(Color(1.0, 0.8, 0.15), 1)
+	_health_bg = _make_bar(Color(0, 0, 0, 0.6), 0)
+	_health_fill = _make_bar(Color(0.8, 0.15, 0.1), 1)
+	for bar: MeshInstance3D in [_health_bg, _health_fill]:
+		bar.position.y += 0.12
 	_fatal_label = Label3D.new()
 	_fatal_label.text = "FATAL"
 	_fatal_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
