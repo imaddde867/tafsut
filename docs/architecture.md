@@ -52,6 +52,7 @@ Both only watch the fight. The fight code still moves its simple weapon pivot, a
 godot --headless --fixed-fps 60 --path . --script res://tests/regressions.gd   # bug regressions, PASS/FAIL
 godot --headless --fixed-fps 60 --path . --script res://tests/feel_metrics.gd  # frame-exact feel numbers
 godot --headless --fixed-fps 60 --path . --script res://tests/balance_bots.gd  # masher must lose, skilled must win
+godot --headless --fixed-fps 60 --path . --script res://tests/charge.gd        # the red charge: running aside is hit, a timed roll escapes
 godot --headless --fixed-fps 60 --path . --script res://tests/tamza_floor.gd   # the level: no escapes, no stuck Brute, camera room, fights
 godot --headless --fixed-fps 60 --path . --script res://tests/bodies.gd        # visible weapons, warnings and sounds agree with the real fight
 godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd  # the valley: paths, edges, giant, story, fights. Add `-- walk` (or edge, brute, chase, home, story, fight) for one part

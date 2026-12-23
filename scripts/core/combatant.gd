@@ -39,6 +39,11 @@ func is_hunting() -> bool:
 	return false
 
 
+## True during a dodge. A charging enemy loses its aim then.
+func is_dodging() -> bool:
+	return false
+
+
 ## True while a Fatal Attack is allowed on this combatant.
 func is_groggy() -> bool:
 	return false
