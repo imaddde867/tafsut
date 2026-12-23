@@ -958,6 +958,8 @@ def build_textures():
     save_png("stone_normal", nn * 0.5 + 0.5)
 
 
+if __name__ != "__main__":
+    ONLY = ["(imported as a library: build nothing)"]
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
 PARTS = {"textures": build_textures, "terrain": build_terrain, "paving": build_paving, "ring_wall": build_ring_wall,

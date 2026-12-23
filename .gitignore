@@ -11,3 +11,4 @@ Thumbs.db
 
 # Blender backups
 *.blend1
+__pycache__/
