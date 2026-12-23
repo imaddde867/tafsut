@@ -341,6 +341,7 @@ func _story() -> void:
 	check("closing words don't follow another talk", other.size() > 0 and not level.ui._place.text.begins_with("That is all"), str(level.ui._place.text))
 	place(hero, Vector2(shepherd.global_position.x, shepherd.global_position.z) + Vector2(-1.7, 0))
 	await phys(8)
+	level.ui._place.text = ""
 	var thanks := await talk()
 	check("shepherd gives thanks", thanks.size() == 3, str(thanks))
 	check("then the closing words", level.ui._place.text.begins_with("That is all"), str(level.ui._place.text))
