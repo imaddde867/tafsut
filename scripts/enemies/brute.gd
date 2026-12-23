@@ -216,7 +216,7 @@ func _way_to(goal: Vector3, delta: float) -> Vector3:
 	while not _path.is_empty():
 		var step := _path[0] - global_position
 		step.y = 0.0
-		if step.length() > 0.5:
+		if step.length() > 0.3:  # closer than that he has rounded the corner
 			next = _path[0]
 			break
 		_path.remove_at(0)
