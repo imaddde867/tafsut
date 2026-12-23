@@ -23,12 +23,13 @@ void sky() {
 	vec3 low = mix(horizon, near_sun, pow(s, 3.0));
 	vec3 col = mix(low, middle, smoothstep(0.0, 0.26 + 0.08 * s, y));
 	col = mix(col, top, smoothstep(0.16, 0.75, y));
-	if (d.y > 0.015) {
-		vec2 p = d.xz / (d.y + 0.12);
-		p = vec2(p.x * 0.55 + p.y * 0.25, p.y * 1.5 - p.x * 0.4) + TIME * 0.003;
-		float n = noise(p) * 0.6 + noise(p * 2.3 + 7.0) * 0.28 + noise(p * 5.1) * 0.12;
-		float c = smoothstep(0.58, 0.63, n) * 0.4 + smoothstep(0.66, 0.7, n) * 0.35;
-		col = mix(col, mix(cloud, near_sun, 0.5 * s), c * smoothstep(0.02, 0.14, d.y) * 0.75);
+	if (d.y > 0.01) {  // long soft bands, low over the horizon
+		// A flat layer overhead, seen in perspective, stretched along the wind.
+		vec2 p = d.xz / (d.y + 0.22) * vec2(0.9, 2.3) + TIME * vec2(0.006, 0.0);
+		float n = noise(p) * 0.62 + noise(p * 2.7 + 11.0) * 0.26 + noise(p * 6.1 + 4.0) * 0.12;
+		float c = smoothstep(0.55, 0.62, n) * 0.45 + smoothstep(0.64, 0.7, n) * 0.4;
+		c *= smoothstep(0.02, 0.1, d.y) * smoothstep(0.75, 0.3, d.y);
+		col = mix(col, mix(cloud, near_sun, 0.5 * s), c * 0.8);
 	}
 	if (LIGHT0_ENABLED) {
 		float a = dot(d, LIGHT0_DIRECTION);

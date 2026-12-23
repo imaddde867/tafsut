@@ -12,6 +12,7 @@ uniform vec3 gold : source_color = vec3(0.82, 0.66, 0.34);
 uniform vec3 path : source_color = vec3(0.96, 0.84, 0.62);
 uniform vec3 wet : source_color = vec3(0.5, 0.42, 0.33);
 uniform vec3 field : source_color = vec3(0.62, 0.42, 0.27);
+uniform vec3 ash : source_color = vec3(0.56, 0.52, 0.5);  // where the mask is both path and field: inside the stones
 uniform vec3 rock : source_color = vec3(0.66, 0.5, 0.47);
 
 varying vec3 wpos;
@@ -34,6 +35,7 @@ void fragment() {
 	col = mix(col, field, smoothstep(0.4, 0.6, m.b));
 	col = mix(col, wet, smoothstep(0.4, 0.6, m.g));
 	col = mix(col, path, smoothstep(0.42, 0.56, m.r) * 0.92);
+	col = mix(col, ash, smoothstep(0.35, 0.65, min(m.r, m.b)));
 	ALBEDO = col * (0.95 + 0.1 * tint);
 	ROUGHNESS = 1.0;
 }

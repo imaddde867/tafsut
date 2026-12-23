@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://jm134gvay7q8"
+uid="uid://bt760x0og0flf"
 path="res://.godot/imported/oak_b.glb-c6fa80e4630d5e05fb71275a14c2c2f8.scn"
 
 [deps]
@@ -42,6 +42,11 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"blade": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/first_valley/blade.tres",
+"use_external/path": "res://assets/materials/first_valley/blade.tres"
+},
 "far": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/first_valley/far.tres",

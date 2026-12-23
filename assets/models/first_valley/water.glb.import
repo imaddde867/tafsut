@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cq3xje1uegevy"
+uid="uid://c7g6kdxjhlblh"
 path="res://.godot/imported/water.glb-296924f94f9180c9bdb0168b1af3514a.scn"
 
 [deps]
@@ -42,6 +42,11 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"blade": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/first_valley/blade.tres",
+"use_external/path": "res://assets/materials/first_valley/blade.tres"
+},
 "far": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/first_valley/far.tres",

@@ -122,10 +122,8 @@ class Flat(Builder):
 def export(name):
     kit.export(name)
     path = os.path.join(MODELS, name + ".glb.import")
-    if os.path.exists(path):
-        return
     subs = ",\n".join('"%s": {"use_external/enabled": true, "use_external/fallback_path": "%s%s.tres", "use_external/path": "%s%s.tres"}'
-                      % (m, MATERIALS, m, MATERIALS, m) for m in ("flat", "plant", "water", "far", "glow"))
+                      % (m, MATERIALS, m, MATERIALS, m) for m in ("flat", "plant", "blade", "water", "far", "glow"))
     with open(path, "w", newline="\n") as fh:
         fh.write('[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n[deps]\n\n'
                  'source_file="res://assets/models/first_valley/%s.glb"\n\n[params]\n\nmeshes/generate_lods=false\n'
@@ -157,8 +155,8 @@ FIGHT = (-6.0, -57.5)         # open ground in front of the mound
 SPRING = (57.0, -21.0)
 LOOKOUT = (-61.0, -3.0)
 
-EAST = curve([(0, 90), (1, 74), (5, 60), (18, 46), (33, 32), (40, 15), (41, -2), (43, -17), (34, -30), (18, -38), (3, -43), (-4, -50)])
-WEST = curve([(1, 74), (-8, 60), (-22, 48), (-38, 36), (-51, 18), (-57, -2), (-50, -22), (-36, -36), (-20, -40), (-7, -44), (-5, -50)])
+EAST = curve([(0, 90), (1, 74), (5, 60), (18, 46), (33, 32), (40, 15), (41, -2), (43, -17), (34, -30), (19, -36), (6, -35), (-3, -39), (-4, -50)])
+WEST = curve([(1, 74), (-8, 60), (-22, 48), (-38, 36), (-51, 18), (-57, -2), (-50, -22), (-36, -36), (-20, -37), (-9, -36), (-5, -40), (-5, -50)])
 MID = curve([(4, 60), (2, 44), (-6, 26), (-3, 8), (-9, -10), (-6, -28), (-5, -42)])
 FORD = curve([(40, 12), (49, 8), (60, 5), (72, -2)])
 TOSPRING = curve([(43, -17), (50, -19), (54, -20)])
@@ -244,6 +242,9 @@ def land(x, z):
     o = np.maximum(out, 0)
     h = h + (1 - down) * (0.34 * o + 1.2 * smooth(1, 6, o) * (1 + vnoise(p * 0.16, 403))) - down * 13.5 * smooth(0.5, 17, o)
     h = np.where(down > 0.5, np.maximum(h, -5.5 + 1.2 * fbm(p * 0.03, 3, 404)), h)
+    # The map ends behind the crest of the hills, never in a cut edge.
+    rim = smooth(109, 127, np.maximum(np.abs(x), np.abs(z)))
+    h = h * (1 - rim) - 9.0 * rim
     # Even out the paths, the village green and the ground inside the stones.
     flat_v, flat_r = bump(x, z, VILLAGE, 12, 24), bump(x, z, (RING[0], RING[1] + 3), 19, 30)
     h = h * (1 - flat_v) + 6.5 * flat_v
@@ -253,7 +254,7 @@ def land(x, z):
     lvl = water_level(js * 0.5 / STREAM_LEN)
     pool = bump(x, z, (55.5, -15.5), 2.0, 5.5)
     ds = ds - 2.2 * pool
-    bank = smooth(8.5, 2.6, ds)
+    bank = smooth(8.5, 2.6, ds) * (1 - rim)
     bed = lvl - 0.42 + 0.35 * smooth(1.2, 3.2, ds)
     h = h * (1 - bank) + np.minimum(bed, h) * bank
     return h - 0.06 * smooth(1.0, -0.6, dp) * (1 - bank)
@@ -302,12 +303,15 @@ def build_land():
     path = np.zeros_like(x)
     for line, w in PATHS:
         path = np.maximum(path, smooth(0.35, -0.35, dist_to(line, x, z)[0] - w + wob))
-    for c, r in (((0.5, 64), 8.5), ((FIGHT[0], FIGHT[1]), 9.0), (LOOKOUT, 3.0), ((PEN[0], PEN[1]), 4.6), ((71, -2), 3.5)):
+    for c, r in (((0.5, 64), 8.5), (LOOKOUT, 3.0), ((PEN[0], PEN[1]), 4.6), ((71, -2), 3.5)):
         path = np.maximum(path, smooth(0.6, -0.6, np.hypot(x - c[0], z - c[1]) - r + wob * 3.2))
     wet = smooth(0.6, -0.6, dist_to(STREAM, x, z)[0] - 4.3 + wob * 1.6 - 2.0 * bump(x, z, (55.5, -15.5), 2, 5.5))
     ca, sa = math.cos(FIELD[4]), math.sin(FIELD[4])
     fx, fz = (x - FIELD[0]) * ca + (z - FIELD[1]) * sa, -(x - FIELD[0]) * sa + (z - FIELD[1]) * ca
     field = smooth(0.3, -0.3, np.maximum(np.abs(fx) - FIELD[2], np.abs(fz) - FIELD[3]) + wob)
+    # Red and blue together = the cold trodden ground inside the stones.
+    ash = smooth(1.0, -1.0, np.hypot((x - FIGHT[0]) / 1.25, z - FIGHT[1] - 1.0) - 12.0 + wob * 5)
+    path, field = np.maximum(path * (1 - ash), ash), np.maximum(field, ash)
     kit.TEXTURES, keep = MODELS, kit.TEXTURES
     kit.save_png("ground_mask", np.stack([path * (1 - wet), wet, field], -1)[::-1])
     kit.TEXTURES = keep
@@ -318,7 +322,7 @@ def build_land():
     d = np.gradient(STREAM, axis=0)
     d /= np.linalg.norm(d, axis=1)[:, None]
     side = np.stack([-d[:, 1], d[:, 0]], 1)
-    lv = water_level(s * 0.5 / STREAM_LEN)
+    lv = water_level(s * 0.5 / STREAM_LEN) - 14 * smooth(112, 126, np.abs(STREAM[:, 0]))
     wide = 4.4 + 2.6 * np.exp(-((STREAM[:, 0] - 55.5) ** 2 + (STREAM[:, 1] + 15.5) ** 2) / 22)
     pts, cc = [], []
     fall = np.clip(np.abs(np.gradient(lv)) * 6, 0, 1)
@@ -511,7 +515,7 @@ def ring_stones():
         if min(deg, 360 - deg) < 8.5 or abs(deg - 272) < 8:
             continue
         gone = abs(deg - 98) < 9
-        h = float(np.clip(rng.normal(1.5, 0.33), 0.8, 2.6))
+        h = float(np.clip(rng.gamma(9, 0.17), 0.7, 2.9))
         yaw = math.radians(deg) + rng.normal(0, 0.09)
         if gone and rng.random() < 0.62:
             continue
@@ -525,13 +529,16 @@ def ring_stones():
 
 def build_stones():
     rng = np.random.default_rng(9)
-    var = rock_variants(rng, 24)
+    var = rock_variants(rng, 24, boxy=False)
     b = Flat()
 
     def stone(x, y, z, size, m):
         v, f = var[rng.integers(len(var))]
         v = v.copy()
-        v[:, [0, 2]] *= (1 - 0.22 * (v[:, 1:2] + 0.5))  # narrower toward the top
+        up = v[:, 1:2] + 0.5
+        v[:, [0, 2]] *= 1.12 - rng.uniform(0.15, 0.55) * up ** 1.6  # narrower toward the top
+        v[:, 0:1] += rng.normal(0, 0.12) * up ** 2                   # worn to one side
+        v[:, 1:2] += rng.normal(0, 0.22) * v[:, 0:1] * up             # slanted head
         v = (v * 1.12 * np.array(size)) @ m.T + np.array([x, y, z])
         tint = rng.uniform(0.88, 1.08)
         lichen = hexc("#c9a65a")
@@ -882,7 +889,7 @@ def build_plants():
             w = np.cross(d, up) * 0.035
             L = rng.uniform(0.38, 0.5)
             both(b, [hub, hub + d * L * 0.6 + w, hub + d * L + up * 0.04, hub + d * L * 0.6 - w], mix(hexc("#48683c"), hexc("#94a25a"), rng.random()))
-    b.put("palm", "plant")
+    b.put("palm", "blade")
     export("palm")
 
     def blades(b, n, h, w, spread, c0, c1):
@@ -895,7 +902,7 @@ def build_plants():
 
     b = Flat()
     blades(b, 9, 0.34, 0.022, 0.7, hexc("#6f8040"), hexc("#c2ae5a"))
-    b.put("grass", "plant")
+    b.put("grass", "blade")
     export("grass")
     b = Flat()
     blades(b, 8, 0.42, 0.02, 0.8, hexc("#5c7a48"), hexc("#86995a"))
@@ -908,7 +915,7 @@ def build_plants():
             for q in range(2):
                 e = rng.normal(0, 0.045, (3, 3))
                 both(b, list(p + e), hexc("#fbeee2") if rng.random() < 0.8 else hexc("#e3a99a"))
-    b.put("asphodel", "plant")
+    b.put("asphodel", "blade")
     export("asphodel")
     b = Flat()
     for k in range(4):
@@ -919,7 +926,7 @@ def build_plants():
         for q in range(3):
             a = q * 2.1
             both(b, [(x * 1.2, h, z * 1.2), (x * 1.2 + math.cos(a) * 0.06, h + 0.035, z * 1.2 + math.sin(a) * 0.06), (x * 1.2 + math.cos(a + 1.6) * 0.06, h + 0.035, z * 1.2 + math.sin(a + 1.6) * 0.06)], c)
-    b.put("flower", "plant")
+    b.put("flower", "blade")
     export("flower")
     b = Flat()
     for _ in range(7):
@@ -930,7 +937,7 @@ def build_plants():
         e = np.array([rng.normal(0, 0.05), 0.17, rng.normal(0, 0.05)])
         s = np.array([0.02, 0, 0.012])
         both(b, [t, t + e * 0.4 + s, t + e, t + e * 0.4 - s], hexc("#e9c765"))
-    b.put("barley", "plant")
+    b.put("barley", "blade")
     export("barley")
     b = Flat()
     blades(b, 12, 1.9, 0.028, 0.22, hexc("#7a8a48"), hexc("#b7a75c"))
@@ -939,7 +946,7 @@ def build_plants():
         h = rng.uniform(1.7, 2.2)
         b.beam([x, 0, z], [x * 1.4, h, z * 1.4], 0.016, hexc("#9b8f55"))
         b.beam([x * 1.4, h - 0.3, z * 1.4], [x * 1.42, h, z * 1.42], 0.06, hexc("#c99f6e"))
-    b.put("reed", "plant")
+    b.put("reed", "blade")
     export("reed")
 
     var = rock_variants(rng, 3, boxy=False)
@@ -1132,7 +1139,7 @@ def build_far():
     y = y * (1 - inner) + inner * -9.0
     y[:, -1] = y[:, 0]
     P = np.stack([x, y, z], -1)
-    C = [hexc(c) for c in ("#8f9350", "#b99f58", "#b98a6a", "#8f7087", "#fdf0e4")]
+    C = [hexc(c) for c in ("#87904e", "#a9955a", "#9c7568", "#74587a", "#fdf0e4")]
     for i in range(33):
         for j in range(n):
             q = [P[i, j], P[i, j + 1], P[i + 1, j], P[i + 1, j + 1]]
@@ -1147,7 +1154,7 @@ def build_far():
                 h = c[1] + rng.normal(0, 7)
                 k = np.interp(h, [-10, 25, 70, 130], [0, 1, 2, 3])
                 col = mix(C[int(k)], C[min(int(k) + 1, 3)], k % 1)
-                if h > 190 and nn[1] > 0.45 or h > 260:
+                if h > 165 and nn[1] > 0.42 or h > 230:
                     col = C[4]
                 b.add(t, [[0, 1, 2]], col * rng.uniform(0.94, 1.05))
     b.put("Hills", "far")
