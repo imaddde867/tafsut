@@ -62,7 +62,7 @@ func _on_brute_health(current: int, _maximum: int) -> void:
 	brute_beaten = true
 	goat_call.enabled = true
 	ring_smoke.emitting = false
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(2.0, false).timeout
 	ui.announce("The stones are quiet again", 3.0)
 
 

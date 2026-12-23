@@ -10,7 +10,8 @@ Last updated 2026-12-23. Read this first when picking the project up again, then
 
 ## Branches
 Everything is on `main` (merged 2026-12-23, in this order): Tamza's threshing floor, the first valley, moving bodies and
-fight sounds, the sprint. Start new work from `main`. Known problems are the open issues on GitHub.
+fight sounds, the sprint, then pull requests 20 to 25: the giant's paths, fight and story fixes, screen and controls, the
+steering red charge, the pause menu. Start new work from `main`. Known problems are the open issues on GitHub.
 
 ## Approved by Imad, do not change without asking
 - Movement, combat and camera feel. Numbers are in `combat.md`; `tests/feel_metrics.gd` checks them.
@@ -24,6 +25,8 @@ fight sounds, the sprint. Start new work from `main`. Known problems are the ope
 - The era (around 300 BC), the place, the lost-goat story and every spoken line.
 - The flat look as the final style, and the look of both bodies.
 - The sprint: its speed, its button, and that it can't be used to circle a nearby enemy.
+- The red charge: it now steers toward you while it runs, and a roll shakes it off.
+- The pause menu, and the health bar over the valley's giant instead of numbers.
 - Every sound. They were checked by measurement only; nobody has listened to them.
 - Tamza's threshing floor as a setting.
 

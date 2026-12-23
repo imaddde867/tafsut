@@ -102,6 +102,16 @@ func _run() -> void:
 	await key(KEY_ESCAPE)
 	await key(KEY_SPACE)
 	check("Space on Continue, no jump", not menu.is_open() and await hero_idle())
+	for code: Key in [KEY_SPACE, KEY_ENTER]:
+		await key(KEY_ESCAPE)
+		for pressed: bool in [true, false]:  # a tap so quick that both land in one tick
+			var e := InputEventKey.new()
+			e.physical_keycode = code
+			e.keycode = code
+			e.pressed = pressed
+			Input.parse_input_event(e)
+		await phys(2)
+		check("quick tap on Continue, no jump", not menu.is_open() and await hero_idle())
 	await key(KEY_ESCAPE)
 	await click(menu._continue.get_global_rect().get_center())
 	check("click on Continue, no attack", not menu.is_open() and await hero_idle())
@@ -113,6 +123,8 @@ func _run() -> void:
 	await pad(JOY_BUTTON_DPAD_DOWN)
 	await pad(JOY_BUTTON_A)
 	check("controls for the device in use", menu._note.text.contains("RB attack") and menu.is_open(), menu._note.text)
+	await key(KEY_SHIFT)
+	check("controls follow a change of device", menu._note.text.contains("WASD"), menu._note.text)
 	var quits := [0]
 	menu.quit_game = func() -> void: quits[0] += 1
 	await pad(JOY_BUTTON_DPAD_DOWN)
@@ -120,6 +132,12 @@ func _run() -> void:
 	var asked: bool = quits[0] == 0 and menu._note.text.contains("not saved")
 	await pad(JOY_BUTTON_A)
 	check("quit asks once", asked and quits[0] == 1, "%s" % quits[0])
+	await key(KEY_ESCAPE)
+	await key(KEY_ESCAPE)
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_A)
+	check("and asks again next time", quits[0] == 1 and menu._note.text.contains("not saved"), "%s" % quits[0])
 	await key(KEY_ESCAPE)
 
 	# Leaving the window.
