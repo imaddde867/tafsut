@@ -240,6 +240,7 @@ def land(x, z):
     # Cut the stream bed.
     lvl = water_level(js * 0.5 / STREAM_LEN)
     pool = bump(x, z, (55.5, -15.5), 2.0, 5.5)
+    ds = ds + (0.9 * vnoise(p * 0.30, 451) + 0.35 * vnoise(p * 0.9, 452)) * smooth(9, 6, ds)     # the banks bulge and give way
     ds = ds - 2.2 * pool
     # Toward the edge of the map the stream lies in a shallow valley of its own, that goes on outside.
     h = np.minimum(h, lvl + 0.5 + 0.38 * np.maximum(ds - 5, 0) + 60 * smooth(122, 92, np.abs(x)))

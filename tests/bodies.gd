@@ -90,7 +90,8 @@ func _run() -> void:
 			await process_frame
 			if brute.state == Brute.State.ATTACK:
 				best = maxf(best, reach(brute_body, 0.9))
-		check("%s: visible reach is honest" % attack.resource_path.get_file(), best > hits_to - 0.35 and best < hits_to + 0.7, "body %.2f m, hits up to %.2f m" % [best, hits_to])
+		# In a charge he covers 0.2 m per tick, so the hit comes at most three ticks before the body is seen to touch.
+		check("%s: visible reach is honest" % attack.resource_path.get_file(), best > hits_to - (0.7 if attack.hits[0].lunge > 8.0 else 0.35) and best < hits_to + 0.7, "body %.2f m, hits up to %.2f m" % [best, hits_to])
 
 	# F2 swaps to capsules and back.
 	var key := InputEventKey.new()

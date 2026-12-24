@@ -108,7 +108,8 @@ func _tour(shots: String, world: Node) -> void:
 func _save(file: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(file)
-	print("shot ", file, "  triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+	var shadows := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+	print("shot ", file, "  in shadows ", shadows, "  triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			"  draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 
 

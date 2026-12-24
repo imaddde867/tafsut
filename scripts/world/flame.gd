@@ -8,6 +8,7 @@ var _noise := FastNoiseLite.new()
 
 
 func _ready() -> void:
+	shadow_caster_mask = ~ValleyWorld.GRASS_SHADOW_LAYER
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_noise.frequency = 1.0
 	_noise.fractal_octaves = 2

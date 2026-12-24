@@ -17,22 +17,27 @@ knows where the story is and can take any way there. Three paths leave the villa
 lead her home. Nothing is locked. Lines live in `scripts/levels/first_valley.gd`.
 
 ### Rules to keep when changing it
-- The fighting ground inside the ring stays flat, bare and cool grey-violet. The rest of this world is warm, so this
-  is what keeps the orange and red warnings readable. Tonemapping stays on Filmic, glow off.
+- The ring is the scene of the approved pictures, piece by piece (`tools/look/ring_picture.npz`): stones, plants, path and
+  hills. Seen from the way in (camera at -6.2, -27.5, looking north) it must keep matching `docs/look/day.jpg` and `night.jpg`.
+- **The fight is at night.** By day and in the evening light the ring is empty and its fires are cold. Resting at the ashes
+  brings the night, the fires and the giant; resting at the village fire turns night to day and back. The giant is in the
+  group `enemy` only while he is there. Tests that need him set the hour to night first.
 - Who the hero is stays open: nobody in the valley names them or says where they come from.
-- Ground, paths, plants, colliders and the edge of the land come from `layout.json`, written by the Blender script.
+- Ground, paths, plants, colliders and the edge of the land come from `layout.json`, written by `tools/look/build_land.py`.
   People, props, sounds, sun, fog and story spots are placed in the scene. Nodes in the group `on_ground` are set down
   on the ground when the level loads, so only their x and z matter.
 - After moving stones, hills or villagers, bake the Brute's walking map of the whole valley again (second command).
 
 ### Rebuilding
 ```
-"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python tools/blender/build_first_valley.py
+python tools/look/build_land.py . [heights] [cover] [water] [far] [layout]
+python tools/look/build_grass.py
+godot --headless --path . --import
 godot --headless --path . --script res://tools/bake_valley_navmesh.gd
-python tools/audio/build_valley_sounds.py
 ```
-Parts of the first script can be built alone: `-- land stones village props plants people animals far`.
-Everything is generated here. No downloaded assets.
+The Python scripts need numpy, scipy and pillow; those that read models also need `bpy` (Blender as a Python package).
+The plan of the land is in `valley_plan.py`. `tools/shoot.gd` takes pictures without playing. Sources and licences:
+`visual_identity.md`.
 
 ### What is real and what is invented
 Documented:
@@ -50,7 +55,8 @@ Documented:
 Stretched:
 - Kach Kouch was left around 600 BC and Sallust wrote in the 1st century BC about lands further east. Using both for
   300 BC here is a guess.
-- Our ring is smaller than Mzora, with fewer stones, and its mound sits at the north end so there is room to fight.
+- Our ring has fewer stones than Mzora, and its mound is a low rise at the north end so there is room to fight.
+- The two great stones at the way in, with fires on both sides, are ours.
 
 Invented, or without a source yet:
 - This valley, its people, everything they say, the giant, the goat, the footprints, the abandoned stone.

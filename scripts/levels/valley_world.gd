@@ -17,6 +17,7 @@ const TEST_TEXTURES := "res://assets/textures/late_afternoon_test/"
 const WORLD_LAYER := 1
 const BOUNDARY_LAYER := 8     ## Stops walkers, not the camera (tree trunks, bushes, the edge).
 
+const GRASS_SHADOW_LAYER := 1 << 10   ## Shadows of grass come from the sun only, never from fires: that would cost too much.
 const GROUND_LAYER := 1 << 9  ## Picture layer of the ground alone, for footprints.
 const GROUND_PIECE := 32      ## The ground is drawn in squares of this many meters.
 const GRASS_SQUARE := 6.0
@@ -111,7 +112,7 @@ func set_quality(quality: int) -> void:
 		var node := w[0] as GeometryInstance3D
 		var reach: float = SWAP_SCALE[quality] * w[2]
 		node.visibility_range_begin = SWAPS[w[1] - 1] * reach if w[1] > 0 else 0.0
-		node.visibility_range_end = SWAPS[w[1]] * reach if w[1] < 3 else 0.0
+		node.visibility_range_end = SWAPS[maxi(w[1], 1) if w[1] != 0 else 0] * reach if w[1] < 3 else 0.0
 
 
 # --- Ground and water ---------------------------------------------------------------------
@@ -256,6 +257,7 @@ func _grow_grass() -> void:
 				node.multimesh = pattern
 				node.material_override = material
 				node.visible = false
+				node.layers = GRASS_SHADOW_LAYER if kind[6] else 1
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if kind[6] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(node)
 				entry.nodes.append(node)
@@ -370,6 +372,11 @@ func _plant_all(items: Dictionary) -> void:
 			for weight in 4:
 				var node := _add(_wood_mesh(kind, weight), where)
 				_woods.append([node, weight, float(it[4]) * (1.5 if kind == "olive" else 1.0)])
+				if weight < 2:   # the two heaviest cast no shadow of their own, a lighter twin does it for them
+					node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var twin := _add(_wood_mesh(kind, 2), where)
+			twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			_woods.append([twin, -1, float(it[4]) * (1.5 if kind == "olive" else 1.0)])
 
 
 ## Path stones carry the dust of the path.
@@ -430,7 +437,7 @@ func _wood_mesh(kind: String, weight: int) -> Mesh:
 func _foliage(kind: String, part: String) -> ShaderMaterial:
 	var key := kind + ":" + part
 	if not _meshes.has(key):
-		var tints := {"bush_0": Vector3(0.80, 0.86, 0.70), "bush_1": Vector3(1.05, 1.0, 0.75), "bush_2": Vector3(0.9, 1.0, 0.8), "olive": Vector3(1.0, 1.0, 0.92)}
+		var tints := {"bush_0": Vector3(0.60, 0.64, 0.46), "bush_1": Vector3(0.76, 0.72, 0.48), "bush_2": Vector3(0.74, 0.78, 0.55), "olive": Vector3(1.0, 1.0, 0.92)}
 		_meshes[key] = _material("foliage", {"albedo_texture": load(TEXTURES + part + "_albedo.jpg"), "normal_texture": load(TEXTURES + part + "_normal.jpg"),
 				"leaf_tint": tints[kind], "leaf_tint_2": tints[kind] * Vector3(1.3, 1.1, 0.7), "sway": 0.03 if kind == "olive" else 0.05})
 	return _meshes[key]

@@ -372,7 +372,7 @@ def layout():
             x, z = q[0] + math.cos(a) * r, q[1] + math.sin(a) * r
             if abs(x) < 110 and abs(z) < 100 and to_stream(x, z) > 4.2 and (line is WAYIN or not in_ring(x, z, -5)) and math.hypot(x - .5, z - 64) > 8:
                 put("pebble", x, z, float(np.clip(rng.lognormal(-0.95, .6), .16, 1.7)), sink=.01)
-    for _ in range(260):                      # and washed up by the stream
+    for _ in range(620):                      # and washed up by the stream
         q = STREAM[rng.integers(len(STREAM))]
         a = rng.uniform(0, 6.28)
         r = rng.uniform(2.6, 5.4)
@@ -382,7 +382,7 @@ def layout():
                 put("pebble", x, z, rng.uniform(.3, 1.4), sink=.02)
             else:
                 put("rock", x, z, rng.uniform(.14, .42), sink=.15)
-    for _ in range(95):                       # and standing in the current
+    for _ in range(210):                       # and standing in the current
         j = rng.integers(len(STREAM))
         a, r = rng.uniform(0, 6.28), rng.uniform(0, 2.7)
         x, z = STREAM[j, 0] + math.cos(a) * r, STREAM[j, 1] + math.sin(a) * r
