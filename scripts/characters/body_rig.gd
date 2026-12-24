@@ -36,6 +36,7 @@ extends Node3D
 @export var cross_push := 0.42         ## Hand moves forward this much when the weapon crosses the chest.
 @export var left_hand_at := 0.3        ## Where the left hand goes on the weapon (toward the tip) with two hands.
 @export var elbows := 0.65             ## How far out to the side the elbows point when the arms bend.
+@export var weapon_tint := Color.WHITE
 @export var centre := 0.0              ## With two hands, pulls the weapon this much toward the middle.
 
 @export_group("Walk")
@@ -324,6 +325,10 @@ func _adopt_skeleton(root: Node3D, skeleton: Skeleton3D) -> void:
 			_overlays[piece] = own
 		if piece.skin == null and piece.get_parent() is not BoneAttachment3D:
 			_parts[String(piece.name)] = piece
+		if look and piece.name == &"Weapon" and weapon_tint != Color.WHITE:
+			look = look.duplicate() as BaseMaterial3D
+			look.albedo_color = weapon_tint
+			piece.set_surface_override_material(0, look)
 	var place := global_transform.affine_inverse() * skeleton.global_transform
 	for bone in skeleton.get_bone_count():
 		var title := skeleton.get_bone_name(bone)

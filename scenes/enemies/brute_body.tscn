@@ -16,6 +16,7 @@ leg = Vector2(0.44, 0.348)
 ankle = 0.165
 thickness = 0.36
 grip = 0.42
+weapon_tint = Color(0.62, 0.55, 0.48, 1)
 cross_push = 0.6
 left_hand_at = -0.24
 centre = 0.3

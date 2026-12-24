@@ -27,6 +27,7 @@ func press(event: InputEvent) -> void:
 
 func _run() -> void:
 	var level := (load("res://scenes/levels/first_valley.tscn") as PackedScene).instantiate()
+	(level.get_node("Look") as ValleyLook).hour = ValleyLook.Hour.NIGHT   # the giant is only there at night
 	root.add_child(level)
 	await phys(5)
 	var hero: Hero = level.get_node("Hero")
