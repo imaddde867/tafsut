@@ -1,6 +1,6 @@
 # Where we are
 
-Last updated 2026-12-23. Read this first when picking the project up again, then `architecture.md`.
+Last updated 2026-12-24. Read this first when picking the project up again, then `architecture.md`.
 
 ## Setting up a new machine
 1. Install Godot 4.8 stable (the standard version, not .NET). Blender 5.3 is only needed to rebuild models or sounds.
@@ -20,10 +20,11 @@ steering red charge, the pause menu. Start new work from `main`. Known problems 
 - Lock-on must not switch targets on normal mouse movement.
 - Controls are always listed on screen.
 - The overall direction of the vision board.
+- The visual identity: stylized realism, as shown in `visual_identity.md`. The game does not look like this yet.
 
 ## Proposals, waiting for Imad's playtest
 - The era (around 300 BC), the place, the lost-goat story and every spoken line.
-- The flat look as the final style, and the look of both bodies.
+- The look of both bodies in the game now. They are stand-ins.
 - The sprint: its speed, its button, and that it can't be used to circle a nearby enemy.
 - The red charge: it now steers toward you while it runs, and a roll shakes it off.
 - The pause menu, and the health bar over the valley's giant instead of numbers.
