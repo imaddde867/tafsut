@@ -39,7 +39,7 @@ void fragment() {
 	vec3 a = noise(flow * vec2(2.3, 0.9) + TIME * 0.12);
 	vec3 b = noise(flow * vec2(5.3, 2.7) - TIME * 0.2);
 	vec3 c = noise(vec2(flow.x * 13.0, flow.y * 5.0 + TIME * 0.5));
-	vec2 slope = a.yz * 0.10 + b.yz * 0.10 + c.yz * 0.05;
+	vec2 slope = a.yz * 0.13 + b.yz * 0.15 + c.yz * 0.07;
 	slope *= mix(0.55, 2.2, fall) / (1.0 + length(VERTEX) * 0.03);
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(slope.x, 0.0, slope.y, 0.0)).xyz);
 
@@ -59,7 +59,7 @@ void fragment() {
 	float white = clamp(smoothstep(1.0 - COLOR.r * 0.95, 1.25 - COLOR.r * 0.75, froth) + shore * froth, 0.0, 1.0);
 	ALBEDO = mix(deep, vec3(0.78, 0.74, 0.68), white);
 	EMISSION = bed * clear * (1.0 - white);
-	ROUGHNESS = mix(0.07, 0.8, white);
-	SPECULAR = 0.5;
+	ROUGHNESS = mix(0.12, 0.8, white);
+	SPECULAR = 0.36;
 	ALPHA = smoothstep(0.0, 0.035, straight);
 }

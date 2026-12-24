@@ -5,9 +5,9 @@ extends CanvasLayer
 
 signal conversation_ended(id: StringName)
 
-const INK := Color(0.08, 0.05, 0.08, 0.82)
-const CREAM := Color(1.0, 0.94, 0.82)
-const GOLD := Color(0.97, 0.75, 0.42)
+const INK := Color(0.07, 0.05, 0.04, 0.82)
+const CREAM := Color(0.95, 0.89, 0.78)
+const GOLD := Color(0.86, 0.62, 0.30)
 
 ## Set by the level: func(id: StringName) -> PackedStringArray. Empty result = use the node's own lines.
 var lines_for: Callable
@@ -37,13 +37,25 @@ func _ready() -> void:
 	add_child(_prompt)
 
 	_panel = PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = INK
-	box.set_corner_radius_all(6)
+	# No box: the words stand on a shade that fades out to all sides.
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(INK, 0.72), Color(INK, 0.5), Color(INK, 0.0)])
+	fade.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	var shade := GradientTexture2D.new()
+	shade.gradient = fade
+	shade.fill = GradientTexture2D.FILL_RADIAL
+	shade.fill_from = Vector2(0.5, 0.5)
+	shade.fill_to = Vector2(1.0, 0.5)
+	var box := StyleBoxTexture.new()
+	box.texture = shade
+	box.expand_margin_left = 190
+	box.expand_margin_right = 190
+	box.expand_margin_top = 46
+	box.expand_margin_bottom = 46
 	box.content_margin_left = 34
 	box.content_margin_right = 34
-	box.content_margin_top = 20
-	box.content_margin_bottom = 18
+	box.content_margin_top = 14
+	box.content_margin_bottom = 12
 	_panel.add_theme_stylebox_override("panel", box)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_panel.offset_left = -430
@@ -55,17 +67,19 @@ func _ready() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	_panel.add_child(col)
-	_speaker = _label(18, GOLD)
+	_speaker = _label(20, GOLD)
+	_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_speaker)
-	_text = _label(24, CREAM)
+	_text = _label(27, CREAM)
+	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_text)
-	_more = _label(15, Color(CREAM, 0.6))
-	_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_more = _label(16, Color(CREAM, 0.6))
+	_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_more)
 
-	_place = _label(44, CREAM)
+	_place = _label(58, CREAM)
 	_place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_place.offset_left = -600
@@ -80,8 +94,10 @@ func _label(size: int, color: Color) -> Label:
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.08, 0.85))
-	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_shadow_color", Color(INK, 0.6))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.add_theme_constant_override("shadow_outline_size", 8)
 	return l
 
 

@@ -504,6 +504,11 @@ toggle_help={
 )]
 }
 
+[gui]
+
+theme/custom_font="res://assets/fonts/alegreya.ttf"
+theme/default_font_multichannel_signed_distance_field=false
+
 [layer_names]
 
 3d_physics/layer_1="world"

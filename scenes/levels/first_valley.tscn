@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="r34"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="r35"]
 [ext_resource type="Script" path="res://scripts/ui/story_ui.gd" id="r36"]
+[ext_resource type="PackedScene" path="res://scenes/world/lost_stone.tscn" id="lost"]
 
 [sub_resource type="CapsuleShape3D" id="Person"]
 radius = 0.35
@@ -59,6 +60,9 @@ navigation_mesh = ExtResource("r5")
 [node name="Site" type="Node3D" parent="."]
 
 [node name="Village" parent="Site" instance=ExtResource("r6")]
+
+[node name="LostStone" parent="Site" groups=["on_ground"] instance=ExtResource("lost")]
+transform = Transform3D(0.8776, 0, 0.4794, 0, 1, 0, -0.4794, 0, 0.8776, 71.5, 0, -2.5)
 
 [node name="Life" type="Node3D" parent="."]
 

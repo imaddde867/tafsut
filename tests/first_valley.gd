@@ -328,6 +328,8 @@ func _home() -> void:
 	for start: Vector2 in [Vector2(-3, 8), Vector2(2, 44), Vector2(4, 58), Vector2(40, 0), Vector2(-45, 5), Vector2(-28, 34), Vector2(22, 48),
 			Vector2(5.4, 80.4), Vector2(21.8, 62.3), Vector2(-66.5, 0.5), Vector2(-25.5, 65.8)]:
 		await fresh()
+		for still: String in ["Life", "Hero"]:   # nobody else matters here, and the walks are long
+			level.get_node(still).process_mode = Node.PROCESS_MODE_DISABLED
 		brute.aggro_range = 0.0
 		brute.health = 50
 		place(brute, start)

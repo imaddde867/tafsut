@@ -359,6 +359,12 @@ def layout():
                 put("pebble", x, z, rng.uniform(.3, 1.4), sink=.02)
             else:
                 put("rock", x, z, rng.uniform(.14, .42), sink=.15)
+    for _ in range(95):                       # and standing in the current
+        j = rng.integers(len(STREAM))
+        a, r = rng.uniform(0, 6.28), rng.uniform(0, 2.7)
+        x, z = STREAM[j, 0] + math.cos(a) * r, STREAM[j, 1] + math.sin(a) * r
+        if abs(x) < 112 and float(np.hypot(FORD[:, 0] - x, FORD[:, 1] - z).min()) > 1.2:
+            put("rock", x, z, rng.uniform(.16, .5), sink=.1)
     k = 0
     while k < 900:                            # reeds, leaving gaps at the ford, the pool and along the path
         k += 1

@@ -50,7 +50,8 @@ func _ready() -> void:
 	add_to_group("valley_look")
 	_build()
 	set_hour(hour)
-	set_quality(quality)
+	PlayerSettings.read()
+	set_quality(PlayerSettings.quality)
 
 
 ## Gusts travel over the whole valley at once: grass, trees and the sound of the wind follow this.

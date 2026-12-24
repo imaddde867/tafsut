@@ -88,7 +88,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if motion:
 		if captured and not is_locked():  # while locked on, the camera aims itself at the target
 			# screen_relative: real mouse pixels, so the window size never changes the approved mouse feel.
-			_look(-motion.screen_relative.x * mouse_sensitivity, -motion.screen_relative.y * mouse_sensitivity)
+			var speed := mouse_sensitivity * PlayerSettings.mouse / 100.0
+			_look(-motion.screen_relative.x * speed, -motion.screen_relative.y * speed)
 		return  # not handled: the hero also reads motion for lock-on flicks
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and not captured:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

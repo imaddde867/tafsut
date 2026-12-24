@@ -17,6 +17,7 @@ const TEST_TEXTURES := "res://assets/textures/late_afternoon_test/"
 const WORLD_LAYER := 1
 const BOUNDARY_LAYER := 8     ## Stops walkers, not the camera (tree trunks, bushes, the edge).
 
+const GROUND_LAYER := 1 << 9  ## Picture layer of the ground alone, for footprints.
 const GROUND_PIECE := 32      ## The ground is drawn in squares of this many meters.
 const GRASS_SQUARE := 12.0
 const PLANT_SQUARE := 32.0
@@ -186,6 +187,7 @@ func _build_ground(material: Material) -> void:
 	for mesh in body_mesh:
 		var view := _add(mesh, Transform3D.IDENTITY)
 		view.name = "Ground"
+		view.layers |= GROUND_LAYER
 		view.material_override = material
 
 
@@ -405,8 +407,23 @@ func _plant_far(places: Array) -> void:
 		add_child(node)
 
 
-func _press_footprints(_places: Array) -> void:
-	pass
+## Huge bare feet in the dust of the path. They lie only on the ground, not on whoever walks there.
+func _press_footprints(places: Array) -> void:
+	for p: Array in places:
+		var print_mark := Decal.new()
+		print_mark.texture_albedo = load(TEXTURES + "footprint.png")
+		print_mark.texture_normal = load(TEXTURES + "footprint_normal.png")
+		print_mark.size = Vector3(0.36, 0.8, 0.72)
+		print_mark.cull_mask = GROUND_LAYER
+		print_mark.albedo_mix = 0.75
+		print_mark.position = Vector3(p[0], height(p[0], p[1]), p[1])
+		print_mark.rotation.y = p[2]
+		if p[3] < 0:   # the left foot is the right one mirrored
+			print_mark.scale.x = -1.0
+		print_mark.distance_fade_enabled = true
+		print_mark.distance_fade_begin = 28.0
+		print_mark.distance_fade_length = 8.0
+		add_child(print_mark)
 
 
 # --- Small helpers ------------------------------------------------------------------------
