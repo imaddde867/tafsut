@@ -58,7 +58,7 @@ func _run() -> void:
 		root.add_child(camera)
 		camera.look_at_from_position(eye, target)
 		camera.make_current()
-	if _env("HUD", "1") == "0":
+	if world and _env("HUD", "1") == "0":
 		for layer: String in ["HUD", "StoryUI"]:
 			(root.get_node("FirstValley/" + layer) as CanvasLayer).visible = false
 	if not _env("SHOTS", "").is_empty():

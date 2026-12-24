@@ -13,4 +13,5 @@ neck = Vector3(0, 0.482, -0.021)
 arm = Vector2(0.248, 0.335)
 leg = Vector2(0.412, 0.444)
 ankle = 0.082
+elbows = 0.15
 left_hand_at = -0.075

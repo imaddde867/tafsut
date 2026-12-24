@@ -522,7 +522,7 @@ class Maker:
             n1 = skin.Noise(5)
             worn = n1(v * 1000 + 400, 260, 3)
             col = (.42 + .58 * skin.sm(.05, .75, light))[:, None] * np.ones(3)
-            dust = np.clip(skin.sm(.55, .02, v[:, 2]) * .55 * worn * 1.6 + skin.sm(.62, .8, worn) * .25, 0, .8) * look.get("dust", .6)
+            dust = np.clip(skin.sm(.55, .02, v[:, 2]) * .55 * worn * 1.6 + skin.sm(.62, .8, worn) * look.get("patches", .25), 0, .8) * look.get("dust", .6)
             col = np.stack([col[:, 0], dust, worn, sway], 1)          # the wool shader reads these as numbers, not a color
             o = self.add(name.capitalize(), v, f, uv, look["wool"], w, col, uv2=np.stack([edge[f], uvv[:, 1][f] * 0], -1).reshape(-1, 2))
             target = look.get("tris", 4800)

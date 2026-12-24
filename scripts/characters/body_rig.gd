@@ -35,6 +35,7 @@ extends Node3D
 @export var grip := 0.38               ## The hand holds the weapon this far out from the weapon pivot.
 @export var cross_push := 0.42         ## Hand moves forward this much when the weapon crosses the chest.
 @export var left_hand_at := 0.3        ## Where the left hand goes on the weapon (toward the tip) with two hands.
+@export var elbows := 0.65             ## How far out to the side the elbows point when the arms bend.
 @export var centre := 0.0              ## With two hands, pulls the weapon this much toward the middle.
 
 @export_group("Walk")
@@ -206,7 +207,7 @@ func _pose(delta: float) -> void:
 	_place("Head", neck_at, look)
 
 	# Right arm and weapon: the hand goes to the weapon; if that is out of reach the weapon comes along.
-	var out_r := chest_basis * Vector3(0.6, -0.8, 0.55)
+	var out_r := chest_basis * Vector3(elbows * 0.92, -0.8, 0.55)
 	var limp: float = now.limp
 	var root_r := chest + chest_basis * shoulder
 	hand = hand.lerp(root_r + Vector3(0.1, -_arm_length("R") * 0.93, -0.12), limp)
@@ -222,12 +223,12 @@ func _pose(delta: float) -> void:
 	var root_l := chest + chest_basis * Vector3(-shoulder.x, shoulder.y, shoulder.z)
 	var length := _arm_length("L")
 	var swing: float = sin(beat) * (lerpf(0.12, 0.3, run) + 0.1 * sprint) * walking
-	var free := root_l + Vector3(-0.09 - 0.05 * now.stance, -length * lerpf(0.9, 0.72, maxf(run * walking, now.stance)), -0.08 - swing - 0.12 * now.stance)
+	var free := root_l + Vector3(-0.138 * elbows - 0.05 * now.stance, -length * lerpf(0.9, 0.72, maxf(run * walking, now.stance)), -0.08 - swing - 0.12 * now.stance)
 	free = free.lerp(root_l + Vector3(-length * 0.62, -length * 0.25, -0.12), now.air)
 	free = free.lerp(chest + chest_basis * Vector3(-0.16, 0.08, -0.38), now.tuck)
 	free = free.lerp(root_l + Vector3(-0.08, -length * 0.95, -0.1), limp)
 	var on_weapon := hand - aim.z * left_hand_at
-	_arm("L", root_l, free.lerp(on_weapon, both * (1.0 - limp)), chest_basis * Vector3(-0.7, -0.75, 0.5), aim, both * (1.0 - limp))
+	_arm("L", root_l, free.lerp(on_weapon, both * (1.0 - limp)), chest_basis * Vector3(-elbows * 1.08, -0.75, 0.5), aim, both * (1.0 - limp))
 
 	# Legs: a planted foot moves back exactly as fast as the body moves on, so feet don't slide.
 	var reach := lerpf(step_reach.x, step_reach.y, run) + 0.06 * sprint

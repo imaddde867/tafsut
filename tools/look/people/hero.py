@@ -1,9 +1,9 @@
-"""The player's stand-in: a hooded figure in a heavy blue cloak, nobody in particular.
+"""The player's stand-in: the hooded figure of the approved pictures, nobody in particular.
 
   python hero.py MAKEHUMAN_DATA DRESSED_DIR GAME_DIR [--no-skin]      (after: dress.py ... wanderer)
 
 Bones carry the names scripts/characters/body_rig.gd poses. The cloak hangs on a grid of its own bones,
-Cloak_<column>_<row>, which scripts/characters/cloak.gd moves as a small cloth.
+Cloak_<column>_<row>, which scripts/characters/cloak.gd hangs from the shoulders.
 """
 import os
 import sys
@@ -13,13 +13,14 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bl
+import cloak as C
 import finish
 import hair as H
 import looks
 import mh
 import skin
 
-COLUMNS, ROWS = 13, 7
+COLUMNS, ROWS = 13, 5
 
 B = [("Hips", None, ["root", "spine05", "pelvis"]), ("Chest", "Hips", ["spine04", "spine03", "spine02", "spine01", "breast.L", "breast.R", "clavicle", "shoulder01", "neck01"]),
      ("Head", "Chest", ["neck02", "neck03", "head"])]
@@ -159,60 +160,76 @@ def limb_faces(m, bones, least=.6):
     return m.faces[(k[m.faces] > least).all(1)]
 
 
-def shoes(m):
+def hang(m):
+    """The approved cloak and hood on this body. The arms stay under it, close to the sides."""
+    low, high = m.v[m.skin_ids][:, 2].min(), m.v[m.skin_ids][:, 2].max()
+    k = (high - low) / 1.76
+    arms = m.w[:, [finish.BONE_ID[x + S] for x in ("UpperArm", "Forearm", "Hand", "Fingers", "Thumb") for S in "LR"]].sum(1)
+    t = m.cloth["tunic"]["v"]                               # a narrower skirt, or the cloak could not be slim
+    hip = m.b.world("upperleg01.L", M=m.M)[2]
+    t[:, :2] = t[:, :2] * (1 - .13 * skin.sm(hip + .12, hip - .25, t[:, 2]))[:, None]
+    for S in "LR":                                          # and sleeves that lie on the arm
+        a, b = m.b.world("upperarm01." + S, M=m.M), m.b.world("lowerarm01." + S, M=m.M)
+        d = (b - a) / np.linalg.norm(b - a)
+        along = (t - a) @ d
+        off = t - a - along[:, None] * d
+        far = np.linalg.norm(off, axis=1)
+        on = skin.sm(.06, .14, along) * (far < .25) * (np.sign(a[0]) * t[:, 0] > .19) * (t[:, 2] > hip)
+        t -= off * (on * np.maximum(0, 1 - .058 / np.maximum(far, .001)) * .85)[:, None]
+    solids = [m.v[m.skin_ids][arms[m.skin_ids] < .3], t[(np.abs(t[:, 0]) < .21) | (t[:, 2] < hip)]]
+    neck = m.b.world("neck02", M=m.M)
+    v, f, uv, m.cloak_row, m.cloak_col = C.cloak(solids, low + 1.525 * k, k, (0, neck[1] + .01))
+    m.cloth["cloak"] = dict(v=v, faces=f, uv=uv)
+    head = m.b.world("head", M=m.M)
+    v, f, uv = C.hood(np.array([0, head[1] + .015, high - .108 * k]), k)
+    m.cloth["hood"] = dict(v=v, faces=f, uv=uv)
+    print("cloak wide", np.ptp(m.cloth["cloak"]["v"], 0).round(2), "tall", round(high - low, 2), "hem", round(m.cloth["cloak"]["v"][:, 2].min() - low, 2))
+
+
+def boots(m):
+    """Tall laced leather boots; the leg inside them is not drawn."""
+    pair = C.boots(os.path.join(m.out, "assets/models/late_afternoon_test/traveller_body.glb"))
+    low = m.v[m.skin_ids][:, 2].min()
+    I = finish.BONE_ID
     for S in "LR":
-        ank = m.b.world("foot." + S, M=m.M)
-        f = limb_faces(m, ["Foot" + S, "Shin" + S], .5)
-        f = f[m.v[f].mean(1)[:, 2] < ank[2] + .055]
-        used, inv = np.unique(f, return_inverse=True)
-        o = bl.mesh("shoe", m.v[used], inv.reshape(f.shape))
-        import bmesh
-        bm = bmesh.new()
-        bm.from_mesh(o.data)
-        bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
-        bm.to_mesh(o.data)
-        bm.free()
-        for kind, k in (("DISPLACE", dict(strength=.0075, mid_level=0)), ("REMESH", dict(mode="VOXEL", voxel_size=.0075)), ("SMOOTH", dict(factor=.5, iterations=14)),
-                        ("DECIMATE", dict(ratio=.22))):
-            x = o.modifiers.new(kind, kind)
-            for a, b in k.items():
-                setattr(x, a, b)
-            finish.apply(o)
-        v = bl.coords(o)
-        faces = [tuple(p.vertices) for p in o.data.polygons]
-        bpy.data.objects.remove(o)
-        low = m.v[used][:, 2].min()
-        v[:, 2] = np.maximum(v[:, 2], low - .001)
-        uv = [((v[i][0] + v[i][2]) * 3.5, v[i][1] * 3.5) for q in faces for i in q]
-        n = np.repeat(np.array([[.105, .06, .035]]), len(v), 0) * (.7 + .3 * skin.sm(low, low + .05, v[:, 2]))[:, None]
-        m.add("Shoe" + S, v, faces, uv, "leather", m.near_weights(v, 6, .015), n)
-        # thongs over the instep
-        toe = m.b.world("toe3-1." + S, M=m.M)
-        fwd = toe - ank
-        fwd[2] = 0
-        L = np.linalg.norm(fwd)
-        fwd /= L
-        tri = np.array([(q[0], q[1], q[2], q[2]) if len(q) == 3 else q[:4] for q in faces])
-        pile, W = H.Pile(), []
-        for along, up_, tilt in ((.70, 0, .35), (.42, .0, .75), (.12, .02, 1.6)):
-            nn = fwd + np.array([0, 0, tilt])
-            nn /= np.linalg.norm(nn)
-            loop, out = finish.slice_loop(v, tri, ank + fwd * L * along + [0, 0, up_ - .01], nn, 20, within=.10)
-            if loop is None:
-                continue
-            a, b, uu = finish.ribbon(loop, out, .011, .003, up=nn)
-            a[:, 2] = np.maximum(a[:, 2], low - .002)
-            pile.add(a, b, uu, np.tile([.06, .034, .02], (len(a), 1)))
-            W.append(m.near_weights(a, 6, .015))
-        a, b, uu, cc, _ = pile.done()
-        m.add("Thongs" + S, a, b, uu, "leather", np.concatenate(W), cc)
-    m.sandals(sole=.011, color=(.055, .033, .02), straps=False)
+        v, f, uv = pair[S]
+        ank, knee = m.b.world("foot." + S, M=m.M), m.b.world("lowerleg01." + S, M=m.M)
+        at = lambda z: v[np.abs(v[:, 2] - z) < .03][:, :2].mean(0)
+        a, b = at(.17), at(.40)
+        g = v.copy()
+        g[:, :2] -= a
+        lean = (knee - ank)[:2] / (knee - ank)[2] - (b - a) / .23
+        g[:, :2] += lean * np.maximum(0, g[:, 2:3] - .12)
+        toe = m.b.world("toe3-1." + S, M=m.M) - ank
+        own = g[g[:, 2] < .06]
+        own = own[np.argsort(-np.linalg.norm(own[:, :2], axis=1))[:20], :2].mean(0)
+        turn = np.arctan2(toe[1], toe[0]) - np.arctan2(own[1], own[0])
+        c, s = np.cos(turn), np.sin(turn)
+        g[:, :2] = g[:, :2] @ np.array([[c, s], [-s, c]])
+        k = .97
+        g = g * k
+        g[:, :2] += ank[:2] + (knee - ank)[:2] * .08
+        g[:, 2] += low - g[:, 2].min()
+        w = np.zeros((len(g), len(B)))
+        up = skin.sm(ank[2] - .03, ank[2] + .06, g[:, 2])
+        w[:, I["Shin" + S]], w[:, I["Foot" + S]] = up, 1 - up
+        m.add("Boot" + S, g, f, uv, "boots", w)
+        m.boot_top = g[:, 2].max()
+    import bmesh
+    t = m.cloth["tunic"]["v"]
+    hem, belt = t[:, 2].min(), m.b.world("upperleg01.L", M=m.M)[2]      # nor what the skirt always covers
+    hand = m.b.world("wrist.R", M=m.M)
+    reach = abs(hand[0]) + abs(m.b.world("upperleg01.R", M=m.M)[0])
+    o, I2 = m.skin_o, m.boot_top - .05
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[x for x in bm.verts if x.co.z < I2 or hem + .12 < x.co.z < belt and abs(x.co.x) < .5 * reach], context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
 
 
 def wraps(m):
     for S in "LR":
-        ank, knee = m.b.world("foot." + S, M=m.M), m.b.world("lowerleg01." + S, M=m.M)
-        wrap(m, "Wrap" + S, limb_faces(m, ["Foot" + S, "Shin" + S, "Thigh" + S], .5), ank + (knee - ank) * .03, ank + (knee - ank) * .86, 34, ["Shin" + S])
         el, wr = m.b.world("lowerarm01." + S, M=m.M), m.b.world("wrist." + S, M=m.M)
         wrap(m, "Cuff" + S, limb_faces(m, ["Forearm" + S, "UpperArm" + S, "Hand" + S], .5), wr + (el - wr) * .06, wr + (el - wr) * .72, 22, ["Forearm" + S], pitch=.034, thick=.003, points=16)
 
@@ -278,16 +295,15 @@ looks.LOOK["wanderer"] = dict(seed=83, eye="eye_dark", influences=8, thin=.86,
     tips={"Hips": "spine04"},
     joints={"Hips": lambda m: hip(m), "Chest": lambda m: hip(m) + [0, 0, .08], "Head": lambda m: m.b.world("neck02", M=m.M)},
     cloth=dict(tunic=dict(wool="wool_hero_tunic", smooth=30, tris=5600, dust=.6, weights=tunic_weights),
-               cloak=dict(wool="wool_hero_cloak", tris=9000, dust=.32, weights=cloak_weights),
-               hood=dict(wool="wool_hero_cloak", tris=3400, dust=.1, weights=hood_weights)),
-    extra=[looks.cloak_pin, lambda m: m.belt(color=(.10, .055, .03), knot=True, tail=.16), wraps, shoes, sword])
+               cloak=dict(wool="wool_hero_cloak", tris=99000, dust=.4, patches=0, weights=cloak_weights),
+               hood=dict(wool="wool_hero_cloak", tris=99000, dust=.1, patches=0, weights=hood_weights)),
+    extra=[lambda m: m.belt(color=(.10, .055, .03), knot=True, tail=.16), wraps, boots, sword])
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     base = mh.Base(args[0])
     m = finish.Maker(base, "wanderer", args[1], args[2])
-    z = np.load(os.path.join(args[1], "wanderer_worn.npz"), allow_pickle=True)
-    m.cloak_row, m.cloak_col = z["cloak/row"].astype(float), z["cloak/col"]
+    hang(m)
     m.body()
     if "--no-skin" not in sys.argv:
         m.paint()
