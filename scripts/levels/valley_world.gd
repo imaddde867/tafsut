@@ -46,7 +46,7 @@ const PLANTS := {
 	"barley": {"shapes": ["barley_0", "barley_1"], "from": NATURE, "a": Vector3(0.55, 0.42, 0.16), "b": Vector3(0.66, 0.50, 0.20), "tip": Vector3(0.78, 0.60, 0.28), "ear": Vector3(0.80, 0.58, 0.27), "bend": 0.20, "far": 90.0},
 }
 ## Scanned stones and wood lying about: the file, and how far they are drawn.
-const SCATTER := {"rock": ["rocks", 0.0], "pebble": ["pebbles_a", 38.0], "grit": ["pebbles_b", 38.0], "branch": ["branches", 60.0]}
+const SCATTER := {"rock": ["rocks", 0.0], "pebble": ["pebbles_a", 60.0], "grit": ["pebbles_b", 60.0], "branch": ["branches", 60.0]}
 
 var _size := 0
 var _cell := 1.0
@@ -205,7 +205,7 @@ func _set_stones(data: Dictionary) -> void:
 	for s: Array in data.stones:
 		var t := Transform3D(Vector3(s[1], s[5], s[9]), Vector3(s[2], s[6], s[10]), Vector3(s[3], s[7], s[11]), Vector3(s[4], s[8], s[12]))
 		var stone := _add(_mesh(SCANS + s[0] + ".glb"), t)
-		if t.basis.y.length() > 3.4:   # the great ones are of redder rock
+		if t.basis.y.length() > 3.4 and s[4] < -4.0:   # the great ones on the left of the way in are of redder rock
 			stone.material_override = _red_rock(stone.mesh)
 	for c: Array in data.cliffs:
 		var cliff := _add(_mesh(NATURE + c[0] + ".glb"), Transform3D(Basis(Vector3.UP, c[4]).scaled(Vector3.ONE * float(c[5])), Vector3(c[1], c[2], c[3])))
@@ -215,7 +215,7 @@ func _set_stones(data: Dictionary) -> void:
 func _red_rock(mesh: Mesh) -> Material:
 	if not _meshes.has(mesh):
 		var m := mesh.surface_get_material(0).duplicate() as BaseMaterial3D
-		m.albedo_color = Color(0.97, 0.85, 0.74)
+		m.albedo_color = Color(1.0, 0.92, 0.86)
 		_meshes[mesh] = m
 	return _meshes[mesh]
 
@@ -382,7 +382,7 @@ func _plant_all(items: Dictionary) -> void:
 ## Path stones carry the dust of the path.
 func _dusty(mesh: Mesh) -> Material:
 	var material := mesh.surface_get_material(0).duplicate() as StandardMaterial3D
-	material.albedo_color = Color(0.80, 0.82, 0.80)
+	material.albedo_color = Color(1.0, 0.97, 0.93)
 	return material
 
 
@@ -415,6 +415,7 @@ func _batches(mesh: Mesh, places: Array[Transform3D], far: float, material: Mate
 		for i in list.size():
 			node.multimesh.set_instance_transform(i, list[i].translated(-node.position))
 		node.material_override = material
+		node.lod_bias = 6.0   # the engine thins small stones down to nothing far too early
 		if far > 0.0:
 			node.visibility_range_end = far + PLANT_SQUARE * 0.6
 		if mesh.get_aabb().size.y < 0.2:
@@ -437,7 +438,7 @@ func _wood_mesh(kind: String, weight: int) -> Mesh:
 func _foliage(kind: String, part: String) -> ShaderMaterial:
 	var key := kind + ":" + part
 	if not _meshes.has(key):
-		var tints := {"bush_0": Vector3(0.60, 0.64, 0.46), "bush_1": Vector3(0.76, 0.72, 0.48), "bush_2": Vector3(0.74, 0.78, 0.55), "olive": Vector3(1.0, 1.0, 0.92)}
+		var tints := {"bush_0": Vector3(0.44, 0.49, 0.38), "bush_1": Vector3(0.56, 0.55, 0.40), "bush_2": Vector3(0.54, 0.59, 0.45), "olive": Vector3(0.72, 0.75, 0.70)}
 		_meshes[key] = _material("foliage", {"albedo_texture": load(TEXTURES + part + "_albedo.jpg"), "normal_texture": load(TEXTURES + part + "_normal.jpg"),
 				"leaf_tint": tints[kind], "leaf_tint_2": tints[kind] * Vector3(1.3, 1.1, 0.7), "sway": 0.03 if kind == "olive" else 0.05})
 	return _meshes[key]

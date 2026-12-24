@@ -10,12 +10,12 @@ uniform bool tall = true;
 uniform bool ears = false;             // vertex red = 1 on ears of grain and reed plumes
 uniform sampler2D heights : filter_nearest, repeat_disable;
 uniform sampler2D ground_cover : filter_linear, repeat_disable;
-uniform vec3 color_a = vec3(0.47, 0.36, 0.16);
-uniform vec3 color_b = vec3(0.62, 0.49, 0.25);
-uniform vec3 color_tip = vec3(0.78, 0.63, 0.37);
+uniform vec3 color_a = vec3(0.55, 0.42, 0.22);
+uniform vec3 color_b = vec3(0.68, 0.52, 0.27);
+uniform vec3 color_tip = vec3(0.84, 0.65, 0.37);
 uniform vec3 color_ear = vec3(0.72, 0.52, 0.24);
 uniform vec3 color_green = vec3(0.20, 0.24, 0.065);
-uniform vec3 color_straw = vec3(0.72, 0.60, 0.36);
+uniform vec3 color_straw = vec3(0.80, 0.64, 0.38);
 uniform float see_through = 0.5;
 uniform float bend = 0.22;             // meters a blade one meter tall leans in a gust
 uniform float starts = 0.0;            // meters from the camera: where these tufts take over from finer ones
@@ -114,7 +114,7 @@ void vertex() {
 	float lever = height * height * (1.0 / (0.35 + height));
 	push += vec3(lean.x, -dot(lean, lean) * 0.6 - near * 0.25, lean.y) * lever * keep;
 	VERTEX = VERTEX * keep + (transpose(turn) * push) / size2;
-	NORMAL = normalize(mix(NORMAL, transpose(turn) * vec3(0.0, 1.0, 0.0), 0.6));
+	NORMAL = normalize(mix(NORMAL, transpose(turn) * vec3(0.0, 1.0, 0.0), 0.85));
 }
 
 void fragment() {
