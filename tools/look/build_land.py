@@ -85,17 +85,19 @@ def save(name, a):
 def water():
     """A ribbon along the stream. Colour r = foam, g = steepness (0 calm, 1 falling), b = 0 middle, 1 edge.
     Texture coordinates run with the water, in meters."""
-    d = np.gradient(STREAM, axis=0)
+    line = np.concatenate([UPSTREAM[:0:-1], STREAM, DOWNSTREAM[1:]])
+    before, after = len(UPSTREAM) - 1, len(DOWNSTREAM) - 1
+    t = (np.arange(len(line)) - before) * 0.5 / STREAM_LEN
+    lv = water_level(np.clip(t, 0, 1)) + 0.05 * 0.5 * np.maximum(before - np.arange(len(line)), 0) - 0.012 * 0.5 * np.maximum(np.arange(len(line)) - before - len(STREAM), 0)
+    d = np.gradient(line, axis=0)
     d /= np.linalg.norm(d, axis=1)[:, None]
     side = np.stack([-d[:, 1], d[:, 0]], 1)
-    t = np.arange(len(STREAM)) * 0.5 / STREAM_LEN
-    lv = water_level(t) - 14 * smooth(114, 130, np.abs(STREAM[:, 0]))
-    wide = 4.4 + 2.6 * np.exp(-((STREAM[:, 0] - 55.5) ** 2 + (STREAM[:, 1] + 15.5) ** 2) / 22)
-    steep = np.clip(np.abs(np.gradient(lv)) * 5, 0, 1)
+    wide = 4.4 + 2.6 * np.exp(-((line[:, 0] - 55.5) ** 2 + (line[:, 1] + 15.5) ** 2) / 22)
+    steep = np.clip(np.abs(np.gradient(lv)) * 5 - 0.12, 0, 1)
     foam = np.clip(steep + np.exp(-np.abs(t - 0.361) * 70) * 0.9, 0, 1)
     ks = np.linspace(-1, 1, 15)
-    v = np.stack([np.stack([STREAM[:, 0] + side[:, 0] * k * wide, lv + 0.05 * steep * vnoise(np.stack([np.full(len(t), k * 4.0), t * 0, t * 900], 1), 71),
-                            STREAM[:, 1] + side[:, 1] * k * wide], 1) for k in ks], 1)
+    v = np.stack([np.stack([line[:, 0] + side[:, 0] * k * wide, lv + 0.05 * steep * vnoise(np.stack([np.full(len(t), k * 4.0), t * 0, t * 900], 1), 71),
+                            line[:, 1] + side[:, 1] * k * wide], 1) for k in ks], 1)
     uv = np.stack([np.stack([k * wide, np.arange(len(t)) * 0.5], 1) for k in ks], 1)
     c = np.stack([np.stack([foam, steep, np.full(len(t), abs(k))], 1) for k in ks], 1)
     n = np.zeros_like(v)
@@ -260,6 +262,16 @@ def layout():
             ("stone_menhir", -54.0, -27.0, .6, 1.2, 2.6, .6, (.05, -.05)), ("stone_1", 36.0, 3.0, .2, 1.3, 2.2, 1.0, (0, .09))):
         scan(kind, x, z, yaw, w, h, d, t, sink=.35)
         taken.append((x, z, 1.6))
+    # --- The fall runs between boulders.
+    i = int(0.348 * len(STREAM))
+    q, along = STREAM[i], STREAM[i + 3] - STREAM[i - 3]
+    along /= np.linalg.norm(along)
+    across = np.array([-along[1], along[0]])
+    for k, off, h, sink in ((-3.7, .2, 2.3, .8), (-2.5, .9, 1.35, .6), (-1.0, .3, 1.7, 1.0), (.5, 1.1, 1.0, .6), (1.75, .1, 1.95, .9), (2.8, 1.0, 1.2, .5), (3.9, -.1, 2.5, .8), (-.4, 2.6, .7, .3), (2.2, 3.3, .8, .4), (-2.4, 3.4, .75, .3)):
+        x, z = q + across * k + along * off
+        kind = ["stone_3", "stone_6", "stone_4"][rng.integers(3)]
+        aw, ad = SCANS[kind]
+        scan(kind, x, z, rng.uniform(0, 6.28), aw * h * .8, h, ad * h * .8, sink=sink)
     # --- Boulders and outcrops.
     for kind, x, z, s in (("stone_3", -66, 7, 1.3), ("stone_6", -64.5, -14, 1.6), ("stone_6", 53.5, -24.5, 2.0), ("stone_3", 62, -17, 1.4), ("stone_4", 60.5, -27.5, 2.6),
                           ("stone_4", 77, -7, 3.1), ("stone_3", 79, 2, 1.9), ("stone_6", 75, 7, 1.7), ("stone_3", -14, 14, 1.15), ("stone_6", -17, 11, 1.1), ("stone_4", 12, 0, 2.0)):

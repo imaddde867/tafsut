@@ -11,6 +11,7 @@ Coordinates are Godot's (x east, y up, -z north), 1 unit = 1 m:
 import math
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 
 def _hash(ix, iy, iz, seed):
@@ -93,6 +94,8 @@ WAYOUT = curve([(0, 88), (-2, 100), (-8, 126)])
 PATHS = [(EAST, 1.7), (WEST, 1.6), (MID, 0.75), (FORD, 1.1), (TOSPRING, 1.0), (WAYOUT, 1.6)]
 STREAM = curve([(140, -66), (112, -56), (88, -46), (70, -32), (58, -20), (52, -6), (50, 8), (47, 24), (45, 38), (54, 54), (74, 66), (100, 78), (140, 92)])
 STREAM_LEN = len(STREAM) * 0.5
+UPSTREAM = curve([(140, -66), (175, -80), (215, -90), (262, -118), (330, -150)])     # beyond the valley, only seen from afar
+DOWNSTREAM = curve([(140, 92), (180, 105), (218, 128), (262, 140), (330, 172)])
 FIELD = (-37.0, 57.0, 8.0, 6.0, 0.25)  # barley: center, half size, turn
 
 # Where the walls of the world are (invisible, dressed with rocks and thicket). Counter-clockwise from the south.
@@ -107,19 +110,15 @@ BOAT = (-29.0, 71.0, 0.35)    # long house like an upturned hull
 PEN = (28.0, 54.0, 5.2)       # thorn fence
 
 
+_trees = {}
+
+
 def dist_to(line, x, z):
     """Distance to a sampled line, and which sample is nearest."""
-    x, z = np.asarray(x, float), np.asarray(z, float)
-    shp = x.shape
-    q = np.stack([x.ravel(), z.ravel()], 1)
-    best, idx = np.full(len(q), 1e9), np.zeros(len(q), int)
-    for k in range(0, len(line), 256):
-        d = np.linalg.norm(q[:, None] - line[None, k:k + 256], axis=2)
-        j = d.argmin(1)
-        m = d[np.arange(len(q)), j]
-        idx = np.where(m < best, j + k, idx)
-        best = np.minimum(best, m)
-    return best.reshape(shp), idx.reshape(shp)
+    x, z = np.broadcast_arrays(np.asarray(x, float), np.asarray(z, float))
+    tree = _trees.setdefault(id(line), None) or cKDTree(line)
+    _trees[id(line)] = tree
+    return tree.query(np.stack([x, z], -1))
 
 
 def bump(x, z, c, r0, r1):
@@ -206,7 +205,12 @@ def land(x, z):
     lvl = water_level(js * 0.5 / STREAM_LEN)
     pool = bump(x, z, (55.5, -15.5), 2.0, 5.5)
     ds = ds - 2.2 * pool
-    bank = smooth(8.5, 2.6, ds) * (1 - rim)
+    # Toward the edge of the map the stream lies in a shallow valley of its own, that goes on outside.
+    h = np.minimum(h, lvl + 0.5 + 0.38 * np.maximum(ds - 5, 0) + 60 * smooth(122, 92, np.abs(x)))
+    for line, start, rise in ((UPSTREAM, water_level(0.0), 0.05), (DOWNSTREAM, water_level(1.0), -0.012)):
+        d, j = dist_to(line, x, z)
+        h = np.minimum(h, start + rise * 0.5 * j - 0.5 + 0.34 * np.maximum(d - 3.5, 0))
+    bank = smooth(8.5, 2.6, ds)
     bed = lvl - 0.42 + 0.35 * smooth(1.2, 3.2, ds)
     h = h * (1 - bank) + np.minimum(bed, h) * bank
     return h - 0.06 * smooth(1.0, -0.6, dp) * (1 - bank)
