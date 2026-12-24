@@ -466,10 +466,12 @@ func _hang(down: Vector3) -> Basis:
 func _ground_under(foot: Vector3) -> float:
 	if not fighter.is_on_floor() or now.tuck > 0.3 or fall > 0.0:
 		return 0.0
-	var at := (get_parent() as Node3D).get_global_transform_interpolated() * Vector3(foot.x, 0.0, foot.z)
-	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.5, 0), at - Vector3(0, 0.45, 0), 1)
+	var frame := (get_parent() as Node3D).get_global_transform_interpolated()
+	var size := frame.basis.get_scale().y
+	var at := frame * Vector3(foot.x, 0.0, foot.z)
+	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.5 * size, 0), at - Vector3(0, 0.45 * size, 0), 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	return clampf(hit.position.y - at.y, -0.35, 0.35) if hit else 0.0
+	return clampf((hit.position.y - at.y) / size, -0.35, 0.35) if hit else 0.0
 
 
 ## Copies the capsule's hit flash. Subclasses add their own signals.

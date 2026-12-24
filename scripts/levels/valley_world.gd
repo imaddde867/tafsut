@@ -19,16 +19,21 @@ const BOUNDARY_LAYER := 8     ## Stops walkers, not the camera (tree trunks, bus
 
 const GROUND_LAYER := 1 << 9  ## Picture layer of the ground alone, for footprints.
 const GROUND_PIECE := 32      ## The ground is drawn in squares of this many meters.
-const GRASS_SQUARE := 12.0
+const GRASS_SQUARE := 6.0
 const PLANT_SQUARE := 32.0
-## Tufts per square meter where the grass is thickest, and how far each kind reaches, by quality.
-const TALL_GRASS := 13.0
-const SHORT_GRASS := 15.0
-const FULL_GRASS := [6.5, 12.0, 19.0]       ## Up to here every blade is drawn, then light tufts take over.
-const LIGHT_GRASS := [32.0, 46.0, 62.0]
-const SPARSE_GRASS := [85.0, 125.0, 170.0]  ## A sixth of the tufts, larger, for the look over the land.
-const SHORT_GRASS_END := [18.0, 26.0, 36.0]
-const GRASS_SHADOWS := [0.0, 20.0, 34.0]
+## The kinds of grass tufts, from tools/look/build_grass.py. Around the camera every blade is drawn, then
+## light tufts take over in the same places, then wide ones that stand for many.
+## files, tall?, tufts per square meter, side of a square, from and to in meters by quality, only a shadow?
+const GRASS := [
+	[["grass_0_near", "grass_1_near", "grass_2_near"], true, 27.0, GRASS_SQUARE, [0, 0, 0], [4.5, 7.0, 10.5], false],
+	[["grass_0_light", "grass_1_light", "grass_2_light"], true, 27.0, GRASS_SQUARE, [4.5, 7.0, 10.5], [18.0, 25.0, 34.0], false],
+	[["grass_far"], true, 7.0, GRASS_SQUARE, [0, 0, 0], [0, 15.0, 26.0], true],
+	[["grass_short_near"], false, 18.0, GRASS_SQUARE, [0, 0, 0], [4.5, 7.0, 10.0], false],
+	[["grass_short_light"], false, 18.0, GRASS_SQUARE, [4.5, 7.0, 10.0], [15.0, 22.0, 30.0], false],
+	[["grass_far"], true, 7.0, 12.0, [18.0, 25.0, 34.0], [38.0, 52.0, 72.0], false],
+	[["grass_sparse"], true, 1.6, 12.0, [38.0, 52.0, 72.0], [90.0, 130.0, 180.0], false],
+]
+const GRASS_SHARE := [0.5, 0.75, 1.0]   ## How many of the tufts are there, by quality.
 ## Bushes and trees come in four weights. Each stops here (meters, for a plant of size 1) and the next takes over.
 const SWAPS := [9.0, 26.0, 75.0]
 const SWAP_SCALE := [0.6, 1.0, 1.5]
@@ -49,9 +54,10 @@ var _height_texture: ImageTexture
 var _cover: Image
 var _mask: Image
 var _meshes := {}
-var _grass: Array[Array] = []     ## [node, where it starts by quality, where it ends by quality]
+var _grass: Array[Dictionary] = []     ## One per file in GRASS: its nodes, squares and numbers by quality.
+var _grass_boxes := {}                ## The space the grass of a square fills, by square. Null where nothing grows.
+var _grass_at := Vector2i(9999, 9999) ## The square the camera was in when the grass was last laid out.
 var _woods: Array[Array] = []     ## [node, weight 0-3, size]
-var _fading: Array[Array] = []    ## [grass material, where it ends by quality]
 
 
 func _ready() -> void:
@@ -95,11 +101,12 @@ func surface(x: float, z: float) -> StringName:
 
 func set_quality(quality: int) -> void:
 	for g in _grass:
-		var node := g[0] as GeometryInstance3D
-		node.visibility_range_begin = g[1][quality]
-		node.visibility_range_end = maxf(g[2][quality], 0.01)
-	for f in _fading:
-		(f[0] as ShaderMaterial).set_shader_parameter("fade_out", f[1][quality])
+		g.pattern.visible_instance_count = int(g.pattern.instance_count * GRASS_SHARE[quality])
+		g.material.set_shader_parameter("starts", g.starts[quality])
+		g.material.set_shader_parameter("ends", g.ends[quality])
+		g.reach = g.ends[quality] * 1.15
+		g.from = g.starts[quality] * 0.7 - g.side
+	_grass_at = Vector2i(9999, 9999)
 	for w in _woods:
 		var node := w[0] as GeometryInstance3D
 		var reach: float = SWAP_SCALE[quality] * w[2]
@@ -196,10 +203,20 @@ func _build_ground(material: Material) -> void:
 func _set_stones(data: Dictionary) -> void:
 	for s: Array in data.stones:
 		var t := Transform3D(Vector3(s[1], s[5], s[9]), Vector3(s[2], s[6], s[10]), Vector3(s[3], s[7], s[11]), Vector3(s[4], s[8], s[12]))
-		_add(_mesh(SCANS + s[0] + ".glb"), t)
+		var stone := _add(_mesh(SCANS + s[0] + ".glb"), t)
+		if t.basis.y.length() > 3.4:   # the great ones are of redder rock
+			stone.material_override = _red_rock(stone.mesh)
 	for c: Array in data.cliffs:
 		var cliff := _add(_mesh(NATURE + c[0] + ".glb"), Transform3D(Basis(Vector3.UP, c[4]).scaled(Vector3.ONE * float(c[5])), Vector3(c[1], c[2], c[3])))
 		cliff.material_override = _cliff_material(c[0])
+
+
+func _red_rock(mesh: Mesh) -> Material:
+	if not _meshes.has(mesh):
+		var m := mesh.surface_get_material(0).duplicate() as BaseMaterial3D
+		m.albedo_color = Color(0.92, 0.74, 0.60)
+		_meshes[mesh] = m
+	return _meshes[mesh]
 
 
 func _cliff_material(kind: String) -> StandardMaterial3D:
@@ -215,77 +232,110 @@ func _cliff_material(kind: String) -> StandardMaterial3D:
 
 # --- Grass --------------------------------------------------------------------------------
 
-## The same random square of tufts is laid all over the land. The shader sets each tuft on the ground
-## and drops those standing on paths, rock or water, so nothing has to be stored per tuft.
+## The same random square of tufts is laid around the camera again and again. The shader sets each tuft
+## on the ground and drops those standing on paths, rock or water, so nothing has to be stored per tuft.
+## Only as many squares exist as can be seen; those left behind are laid down again in front. Since all
+## squares are alike, nobody can tell.
 func _grow_grass() -> void:
-	var tall := _square_of_tufts(TALL_GRASS, 3, 1.05, 1.7)
-	var short := _square_of_tufts(SHORT_GRASS, 1, 0.8, 1.35)
-	var sparse := _square_of_tufts(TALL_GRASS / 6.0, 1, 1.9, 2.8)
-	var kinds := [
-		# tall?, file, transforms, starts, ends, only a shadow?
-		[true, "grass0_0", tall[0], [0, 0, 0], FULL_GRASS, false],
-		[true, "grass1_1", tall[1], [0, 0, 0], FULL_GRASS, false],
-		[true, "grass0_2", tall[2], [0, 0, 0], FULL_GRASS, false],
-		[true, "grass0_far", tall[0], FULL_GRASS, LIGHT_GRASS, false],
-		[true, "grass1_far", tall[1], FULL_GRASS, LIGHT_GRASS, false],
-		[true, "grass0_far", tall[2], FULL_GRASS, LIGHT_GRASS, false],
-		[true, "grass0_far", sparse[0], LIGHT_GRASS, SPARSE_GRASS, false],
-		[true, "grass0_far", tall[0], [0, 0, 0], GRASS_SHADOWS, true],
-		[true, "grass1_far", tall[1], [0, 0, 0], GRASS_SHADOWS, true],
-		[false, "grass2_0", short[0], [0, 0, 0], FULL_GRASS, false],
-		[false, "grass2_far", short[0], FULL_GRASS, SHORT_GRASS_END, false],
-	]
-	var squares: Array[Vector3] = []   # x, z, 1 = tall + 2 = short
-	var half := floori(126.0 / GRASS_SQUARE)
-	for j in range(-half, half):
-		for i in range(-half, half):
-			var best := Color(0, 0, 0)
-			for v in 13:
-				for u in 13:
-					var c := _cover.get_pixel(clampi(int((i + u / 12.0) * GRASS_SQUARE * 4.0) + 512, 0, 1023), clampi(int((j + v / 12.0) * GRASS_SQUARE * 4.0) + 512, 0, 1023))
-					best = Color(maxf(best.r, c.r), maxf(best.g, c.g), 0)
-			squares.append(Vector3(i, j, (1 if best.r > 0.03 else 0) + (2 if best.g > 0.03 else 0)))
-	for k: Array in kinds:
-		var pattern := MultiMesh.new()
-		pattern.transform_format = MultiMesh.TRANSFORM_3D
-		pattern.mesh = _mesh(SCANS + k[1] + ".glb")
-		var list: Array[Transform3D] = k[2]
-		pattern.instance_count = list.size()
-		for i in list.size():
-			pattern.set_instance_transform(i, list[i])
-		var material := _material("grass", {"tall": k[0], "heights": _height_texture, "ground_cover": load(LAND + "ground_cover.png"),
-				"color_a": Vector3(0.46, 0.33, 0.10), "color_b": Vector3(0.60, 0.44, 0.16), "color_tip": Vector3(0.70, 0.50, 0.20)})
-		var last: bool = k[4] == SPARSE_GRASS or k[4] == SHORT_GRASS_END or k[5]
-		if last:
-			_fading.append([material, k[4]])
-		for s in squares:
-			if int(s.z) & (1 if k[0] else 2) == 0:
-				continue
-			var node := MultiMeshInstance3D.new()
-			node.multimesh = pattern
-			node.material_override = material
-			node.position = Vector3((s.x + 0.5) * GRASS_SQUARE, 0, (s.y + 0.5) * GRASS_SQUARE)
-			node.custom_aabb = _box_of(node.position, GRASS_SQUARE)
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if k[5] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(node)
-			_grass.append([node, k[3], k[4]])
+	for kind: Array in GRASS:
+		var lists := _square_of_tufts(kind[3], kind[2], kind[0].size())
+		var around := ceili(maxf(kind[5][2], 1.0) * 1.15 / kind[3])
+		for i in lists.size():
+			var pattern := MultiMesh.new()
+			pattern.transform_format = MultiMesh.TRANSFORM_3D
+			pattern.mesh = _mesh(NATURE + kind[0][i] + ".glb")
+			pattern.instance_count = lists[i].size()
+			for k in pattern.instance_count:
+				pattern.set_instance_transform(k, lists[i][k])
+			var material := _material("grass", {"tall": kind[1], "heights": _height_texture, "ground_cover": load(LAND + "ground_cover.png"),
+					"own_place": kind[3] == GRASS_SQUARE})
+			var entry := {"pattern": pattern, "material": material, "tall": kind[1], "side": kind[3], "starts": kind[4], "ends": kind[5],
+					"count": around * 2 + 1, "nodes": [] as Array[MultiMeshInstance3D], "reach": 0.0, "from": 0.0}
+			for n in entry.count * entry.count:
+				var node := MultiMeshInstance3D.new()
+				node.multimesh = pattern
+				node.material_override = material
+				node.visible = false
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if kind[6] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(node)
+				entry.nodes.append(node)
+			_grass.append(entry)
 
 
-## Evenly spread but never in rows: one tuft somewhere in each little cell. -> one list per shape
-func _square_of_tufts(per_meter: float, shapes: int, smallest: float, largest: float) -> Array:
+func _process(_delta: float) -> void:
+	if _grass.is_empty():
+		return
+	var camera := get_viewport().get_camera_3d()
+	if Engine.is_editor_hint():
+		camera = Engine.get_singleton("EditorInterface").get_editor_viewport_3d(0).get_camera_3d()
+	if camera == null:
+		return
+	var eye := Vector2(camera.global_position.x, camera.global_position.z)
+	var at := Vector2i((eye / (GRASS_SQUARE * 0.5)).floor())
+	if at != _grass_at:
+		_grass_at = at
+		_lay_grass(eye)
+
+
+func _lay_grass(eye: Vector2) -> void:
+	for g in _grass:
+		var side: float = g.side
+		var count: int = g.count
+		var first := Vector2i((eye / side).floor()) - Vector2i.ONE * (count / 2)
+		for j in count:
+			for i in count:
+				var square := first + Vector2i(i, j)
+				var node: MultiMeshInstance3D = g.nodes[posmod(square.y, count) * count + posmod(square.x, count)]
+				var middle := (Vector2(square) + Vector2(0.5, 0.5)) * side
+				var away := (middle - eye).abs()
+				var nearest := (away - Vector2.ONE * (side + GRASS_SQUARE) * 0.5).max(Vector2.ZERO).length()
+				var show_it: bool = nearest < g.reach and (away + Vector2.ONE * side * 0.5).length() > g.from
+				var box: Variant = _grass_box(square, side, g.tall) if show_it else null
+				node.visible = box != null
+				if box != null:
+					node.position = Vector3(middle.x, 0, middle.y)
+					node.custom_aabb = box
+
+
+## The space the grass of one square needs, or null when none grows there.
+func _grass_box(square: Vector2i, side: float, tall: bool) -> Variant:
+	var key := Vector4(square.x, square.y, side, 1.0 if tall else 0.0)
+	if not _grass_boxes.has(key):
+		var best := 0.0
+		for v in 9:
+			for u in 9:
+				var x := (square.x + u / 8.0) * side
+				var z := (square.y + v / 8.0) * side
+				if maxf(absf(x), absf(z)) < 126.0:
+					var c := _cover.get_pixel(int((x + 128.0) * 4.0), int((z + 128.0) * 4.0))
+					best = maxf(best, c.r if tall else c.g)
+		_grass_boxes[key] = _box_of(Vector3((square.x + 0.5) * side, 0, (square.y + 0.5) * side), side) if best > 0.02 else null
+	return _grass_boxes[key]
+
+
+## Evenly spread but never in rows: one tuft somewhere in each little cell, in random order, so that
+## leaving out the last ones thins the grass evenly. -> one list per shape
+func _square_of_tufts(side: float, per_meter: float, shapes: int) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
+	var all: Array[Transform3D] = []
+	var n := roundi(side * sqrt(per_meter))
+	var step := side / n
+	for j in n:
+		for i in n:
+			var at := Vector3((i + rng.randf()) * step - side * 0.5, 0, (j + rng.randf()) * step - side * 0.5)
+			# all lean a little the same way, as the wind has combed them
+			all.append(Transform3D(Basis(Vector3.UP, rng.randfn(0.0, 0.7)).scaled(Vector3.ONE * rng.randf_range(0.8, 1.25)), at))
+	for i in range(all.size() - 1, 0, -1):
+		var other := rng.randi() % (i + 1)
+		var kept := all[i]
+		all[i] = all[other]
+		all[other] = kept
 	var lists := []
 	for i in shapes:
 		lists.append([] as Array[Transform3D])
-	var n := roundi(GRASS_SQUARE * sqrt(per_meter))
-	var step := GRASS_SQUARE / n
-	for j in n:
-		for i in n:
-			var at := Vector3((i + rng.randf()) * step - GRASS_SQUARE * 0.5, 0, (j + rng.randf()) * step - GRASS_SQUARE * 0.5)
-			# all lean a little the same way, as the wind has combed them
-			var turn := Basis(Vector3.UP, 0.24 + rng.randfn(0.0, 0.9)).scaled(Vector3.ONE * rng.randf_range(smallest, largest))
-			lists[rng.randi() % shapes].append(Transform3D(turn, at))
+	for i in all.size():
+		lists[i % shapes].append(all[i])
 	return lists
 
 

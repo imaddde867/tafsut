@@ -17,20 +17,24 @@ enum State { IDLE, CHASE, WINDUP, ATTACK, RECOVER, GROGGY, DOWN, DEAD }
 
 @export var move_speed := 4.2       ## Still a bit slower than the hero's 5 m/s run.
 @export var turn_speed := 6.0
-@export var aggro_range := 14.0
+@export var aggro_range := 16.0
 @export var leash_factor := 1.5     ## Gives up the chase beyond aggro_range * this.
 @export var returns_home := false   ## After giving up a chase it walks back to where it started, and heals.
-@export var melee_reach := 2.0      ## Normal moves are only picked inside this distance.
+@export var melee_reach := 3.4      ## Normal moves are only picked inside this distance.
 @export var windup_tracking := 1.6  ## Turn strength while winding up: it follows you, a step aside is not enough.
 @export var commit_time := 0.15     ## Last seconds of a windup where it stops turning (your dodge/guard window).
 @export var strike_tracking := 0.35 ## Slight turning during the swing itself.
 @export var timing_jitter := 0.15   ## Windups vary +/- this fraction, so you can't count a rhythm.
 @export var follow_up_chance := 0.35 ## Chance to chain straight into another attack instead of recovering.
-@export var follow_up_range := 2.3   ## Only chains if the hero is still this close.
+@export var follow_up_range := 3.8   ## Only chains if the hero is still this close.
 @export var stalk_chance := 0.4     ## Chance to circle you for a moment after recovering.
+@export var stalk_from := 2.3       ## While circling you it still strikes when you come closer than this.
+@export var stalk_keep := 4.2       ## Circling distance.
 @export var retaliate_hits := 3     ## Take this many hits in quick succession while not attacking...
 @export var retaliate_window := 1.3 ## ...within this many seconds, and it snaps back with a fast jab.
 @export var retaliate_windup := 0.22
+
+@export var signs_height := 5.7     ## Where the bars float when there is room.
 
 @export_group("Moveset")
 @export var moveset: Array[AttackData] = []
@@ -47,7 +51,6 @@ const CLUB_REST := Vector3(-30, 0, 0)
 const ORANGE := Color(1.0, 0.45, 0.05)
 const RED := Color(1.0, 0.05, 0.02)
 const PATH_KEEP := 1.0  ## Seconds a path is followed at most before looking for a new one.
-const CHEST := Vector3(0, 1.3, 0)
 
 var state := State.IDLE
 var poise := 0.0
@@ -63,6 +66,7 @@ var _poise_bg: MeshInstance3D
 var _health_fill: MeshInstance3D  ## Only when show_numbers is off.
 var _health_bg: MeshInstance3D
 var _fatal_label: Label3D
+var _signs := Node3D.new()        ## Bars and prompt. Over his head, or lower when the head is out of the picture.
 
 var _attack: AttackData
 var _hit_index := 0
@@ -88,10 +92,26 @@ func _ready() -> void:
 	_skin = (mesh.mesh.material as StandardMaterial3D).duplicate()
 	mesh.material_override = _skin
 	club_pivot.rotation_degrees = CLUB_REST
+	attack_box.scale = Vector3.ONE / size   # its shape is in real metres
 	_build_poise_ui()
 	for a in moveset:
 		if a.cooldown > 0.0:
 			_ready_at[a] = a.first_use_delay
+
+
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or not is_hunting():
+		return
+	var at := get_global_transform_interpolated().origin
+	var high := signs_height
+	if not camera.is_position_behind(at + Vector3.UP * 1.5):
+		var edge := get_viewport().get_visible_rect().size.y * 0.09
+		while high > 1.5 and camera.unproject_position(at + Vector3.UP * (high + 0.5)).y < edge:
+			high -= 0.1
+	var far := camera.global_position.distance_to(at + Vector3.UP * high)
+	_signs.position = Vector3.UP * high
+	_signs.scale = Vector3.ONE * clampf(far / 4.5, 0.8, 2.5)
 
 
 ## Seconds until the current windup strikes (0 outside a windup). Used by tests and bots.
@@ -148,14 +168,14 @@ func _think(delta: float) -> Vector3:
 			else:
 				_face(to_hero, delta, 1.0)
 				_stalk_timer -= delta
-				var choice: AttackData = null if (_stalk_timer > 0.0 and dist > 1.6) else _choose_attack(dist, delta)
+				var choice: AttackData = null if (_stalk_timer > 0.0 and dist > stalk_from) else _choose_attack(dist, delta)
 				if choice:
 					_stalk_timer = 0.0
 					_start_attack(choice)
 				elif _stalk_timer > 0.0:
 					# Circle the hero at a menacing distance, then come in when you least expect it.
 					var side := to_hero.normalized().cross(Vector3.UP) * _stalk_dir
-					var keep := 0.0 if dist > 3.0 else -0.5
+					var keep := 0.0 if dist > stalk_keep else -0.5
 					move = (side + to_hero.normalized() * keep).normalized() * move_speed * 0.6
 				else:
 					move = _way_to(_hero.global_position, delta) * move_speed
@@ -371,7 +391,7 @@ func _face(dir: Vector3, delta: float, strength: float) -> void:
 
 
 func _facing() -> Vector3:
-	return -pivot.global_transform.basis.z
+	return -pivot.global_transform.basis.z.normalized()
 
 
 func _check_attack_hit() -> void:
@@ -487,6 +507,7 @@ func _on_respawned() -> void:
 
 ## Poise bar (yellow, under the HP numbers) and the FATAL prompt, built in code.
 func _build_poise_ui() -> void:
+	add_child(_signs)
 	_poise_bg = _make_bar(Color(0, 0, 0, 0.6), 0)
 	_poise_fill = _make_bar(Color(1.0, 0.8, 0.15), 1)
 	_health_bg = _make_bar(Color(0, 0, 0, 0.6), 0)
@@ -500,9 +521,9 @@ func _build_poise_ui() -> void:
 	_fatal_label.font_size = 64
 	_fatal_label.outline_size = 14
 	_fatal_label.modulate = Color(1.0, 0.25, 0.15)
-	_fatal_label.position = Vector3(0, 2.95, 0)
+	_fatal_label.position = Vector3(0, 0.7, 0)
 	_fatal_label.visible = false
-	add_child(_fatal_label)
+	_signs.add_child(_fatal_label)
 
 
 func _make_bar(color: Color, priority: int) -> MeshInstance3D:
@@ -519,7 +540,7 @@ func _make_bar(color: Color, priority: int) -> MeshInstance3D:
 	q.material = m
 	var mi := MeshInstance3D.new()
 	mi.mesh = q
-	mi.position = Vector3(0, 2.25, 0)
+	mi.position = Vector3.ZERO
 	mi.visible = false
-	add_child(mi)
+	_signs.add_child(mi)
 	return mi

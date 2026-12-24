@@ -82,10 +82,12 @@ RING = (-6.0, -64.0)          # center of the ring of stones
 RING_AX = (22.0, 24.0)        # its half axes
 MOUND = (-6.0, -76.0)
 FIGHT = (-6.0, -57.5)         # open ground in front of the mound
+GATE_FIRES = [(-9.9, -38.3), (-1.7, -39.8)]   # burning on both sides of the way into the ring
+GATE = [(-13.4, -41.6), (3.2, -41.4)]         # the two great stones
 SPRING = (57.0, -21.0)
 LOOKOUT = (-61.0, -3.0)
 
-EAST = curve([(0, 90), (1, 74), (5, 60), (18, 46), (33, 32), (40, 15), (41, -2), (43, -17), (34, -30), (19, -36), (6, -35), (-3, -39), (-4, -50)])
+EAST = curve([(0, 90), (1, 74), (5, 60), (18, 46), (33, 32), (40, 15), (41, -2), (43, -17), (34, -30), (19, -36), (7, -34), (-2.5, -36), (-4.6, -41), (-4.5, -50)])
 WEST = curve([(1, 74), (-8, 60), (-22, 48), (-38, 36), (-51, 18), (-57, -2), (-50, -22), (-36, -36), (-20, -37), (-9, -36), (-5, -40), (-5, -50)])
 MID = curve([(4, 60), (2, 44), (-6, 26), (-3, 8), (-9, -10), (-6, -28), (-5, -42)])
 FORD = curve([(40, 12), (49, 8), (60, 5), (72, -2)])
@@ -200,6 +202,8 @@ def land(x, z):
     flat_v, flat_r = bump(x, z, VILLAGE, 12, 24), bump(x, z, (RING[0], RING[1] + 3), 19, 30)
     h = h * (1 - flat_v) + 6.5 * flat_v
     h = h * (1 - flat_r) + 12.6 * flat_r
+    way_in = bump(x, z, (-6, -35.5), 9.5, 31)          # level before the great stones, so the whole ring lies open to the eye
+    h = h * (1 - way_in) + 12.6 * way_in
     h = h + 2.9 * smooth(10.5, 1.5, np.hypot(x - MOUND[0], z - MOUND[1]))
     # Cut the stream bed.
     lvl = water_level(js * 0.5 / STREAM_LEN)
@@ -271,5 +275,6 @@ def ring_stones():
         out.append([x, z, yaw, w, h * (1.25 if fallen else 1), rng.uniform(0.45, 0.7), fallen])
     # The tall ones on the west side, by the opening. The real tallest is called El Uted, "the peg".
     out += [[-28.6, -60.2, 1.5, 1.15, 5.4, 0.85, False], [-28.9, -68.4, 1.62, 1.05, 4.1, 0.8, False],
-            [-11.2, -39.4, 0.15, 0.95, 3.0, 0.7, False], [-0.6, -39.3, -0.1, 1.0, 3.3, 0.75, False]]
-    return out
+            [-16.9, -43.0, 0.4, 2.1, 4.6, 1.4, False], [6.6, -43.6, 2.4, 1.8, 3.9, 1.3, False]]
+    # The entrance of the approved pictures: two great stones, placed in build_land.py, and nothing small beside them.
+    return [s for s in out if s[4] > 3.8 or min(math.hypot(s[0] - g[0], s[1] - g[1]) for g in GATE + [(-16.9, -43.0), (6.6, -43.6)]) > 2.3]

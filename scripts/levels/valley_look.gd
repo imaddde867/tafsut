@@ -58,7 +58,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_blown += delta
 	RenderingServer.global_shader_parameter_set("wind_gust", Vector4(0.97, -0.24, 1.0, _blown))
-	for who: Array in [["player", "walker", 1.0], ["enemy", "walker_2", 1.8]]:
+	for who: Array in [["player", "walker", 1.0], ["enemy", "walker_2", 2.6]]:
 		var node := get_tree().get_first_node_in_group(who[0]) as Node3D
 		if node:
 			var p := node.global_position
@@ -106,10 +106,11 @@ func set_quality(new_quality: Quality) -> void:
 	quality = new_quality
 	var low := quality == Quality.LOW
 	var view := get_viewport()
-	view.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
-	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if low else Viewport.SCREEN_SPACE_AA_DISABLED
-	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if low else Viewport.SCALING_3D_MODE_BILINEAR
-	view.scaling_3d_scale = 0.75 if low else 1.0
+	# Each picture is put together from the last few (FSR 2). Without that, thin grass and leaves shimmer.
+	view.msaa_3d = Viewport.MSAA_DISABLED
+	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+	view.scaling_3d_scale = [0.59, 0.77, 1.0][quality]
+	view.fsr_sharpness = 0.6
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 8192][quality], true)
 	sun.directional_shadow_max_distance = [80.0, 120.0, 170.0][quality]
 	environment.ssao_enabled = not low

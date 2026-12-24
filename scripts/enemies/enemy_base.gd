@@ -10,6 +10,7 @@ extends Combatant
 ##         Mesh ...          the model (later: imported character + AnimationPlayer)
 ##     Collision, HealthLabel
 
+@export var size := 1.0                 ## Everything visible is this many times its modelled size.
 @export var knockback_friction := 14.0  ## How fast knockback slides to a stop (m/s per s).
 @export var respawns := true            ## Off = stays dead (story fights).
 @export var respawn_time := 3.0
@@ -36,6 +37,7 @@ func _ready() -> void:
 	super()
 	_layer = collision_layer
 	label.visible = show_numbers
+	pivot.scale = Vector3.ONE * size
 	_home = global_position
 	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

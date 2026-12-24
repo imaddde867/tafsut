@@ -19,5 +19,5 @@ id = &"jab"
 hits = Array[ExtResource("2_hit")]([SubResource("AttackHit_1")])
 weight = 25.0
 min_range = 0.0
-max_range = 2.3
+max_range = 3.8
 recover = 0.45

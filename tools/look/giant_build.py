@@ -27,7 +27,7 @@ def smooth(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
 
-# ---- The weapon, shorter and thinner so it is as long as the club it replaces ----
+# ---- The weapon, shorter so it is as long as the club it replaces ----
 AX = np.array([0.28, 0.021, 0.373])
 AX /= np.linalg.norm(AX)
 C0 = np.array([0.130, 0.121, 0.651])
@@ -42,7 +42,7 @@ marks = np.r_[0, np.cumsum(np.diff(knots) * scale)] * K
 TIP = np.interp(t.max(), knots, marks)
 along = np.interp(t, knots, marks) - (TIP - 1.0)       # the hand is 1 m behind the point of the spear
 # Weapon space: +y (Godot's -z) toward the point, the hammer block hangs down (-z).
-WV = np.c_[-(r @ third) * 0.75 * K, along, -(r @ block) * 0.75 * K]
+WV = np.c_[-(r @ third) * 0.92 * K, along, -(r @ block) * 0.92 * K]
 
 # ---- Everything turns round: the sculpt looks along -y, the game along Blender's +y ----
 V = V * [-1, -1, 1]
@@ -157,7 +157,7 @@ def paints():
     # Old bull hide: dark along the back, warmer on chest and belly, worn grey on the ridges.
     n = Nodes("hide")
     up = n.attr("dark")
-    base = n.ramp(n.noise(2.6, 8, 0.65), [(0.32, (0.100, 0.066, 0.046)), (0.5, (0.185, 0.125, 0.088)), (0.68, (0.27, 0.195, 0.14))])
+    base = n.ramp(n.noise(2.6, 8, 0.65), [(0.32, (0.078, 0.050, 0.036)), (0.5, (0.150, 0.098, 0.068)), (0.68, (0.225, 0.155, 0.108))])
     base = n.mix(n.math("MULTIPLY", up, 0.86), base, (0.030, 0.021, 0.016))
     blotch = n.ramp(n.noise(5.5, 10, 0.72), [(0.50, 0), (0.62, 0.6)])
     base = n.mix(blotch, base, (0.050, 0.036, 0.028))
@@ -167,7 +167,7 @@ def paints():
     base = n.mix(n.attr("nose"), base, (0.055, 0.026, 0.022))
     base = n.mix(n.attr("eye"), base, (0.42, 0.13, 0.015))
     base = n.mix(n.attr("pupil"), base, (0.004, 0.003, 0.003))
-    pores = n.math("ADD", n.math("MULTIPLY", n.cells(210, "DISTANCE_TO_EDGE"), 1.2), n.math("ADD", n.math("MULTIPLY", n.noise(60, 6, 0.65), 0.9), n.math("MULTIPLY", n.noise(14, 6, 0.6), 1.6)))
+    pores = n.math("ADD", n.math("MULTIPLY", n.cells(330, "DISTANCE_TO_EDGE"), 1.0), n.math("ADD", n.math("MULTIPLY", n.noise(95, 7, 0.65), 0.9), n.math("MULTIPLY", n.noise(22, 8, 0.6), 1.6)))
     rough = n.mix(n.attr("wet"), n.ramp(n.noise(9, 6), [(0.3, 0.50), (0.7, 0.78)]), (0.16,) * 3)
     P[HIDE] = (n, base, rough, 0.0, pores, 0.0034)
     n = Nodes("horn")
@@ -179,10 +179,10 @@ def paints():
     P[HORN] = (n, c, n.ramp(n.noise(20), [(0.3, 0.32), (0.7, 0.6)]), 0.0, n.math("ADD", rings, n.math("MULTIPLY", n.noise(70, 5), 0.4)), 0.004)
     # Coarse wool, once madder red, now dusty at the hem.
     n = Nodes("cloth")
-    weave = n.math("ADD", n.add("TexWave", {"Vector": n.stretched((1, 1, 1)), "Scale": 95, "Distortion": 1.4, "Detail": 2}, bands_direction="Z").outputs[1], n.add("TexWave", {"Vector": n.stretched((1, 0.35, 0.0)), "Scale": 95, "Distortion": 1.4, "Detail": 2}, bands_direction="DIAGONAL").outputs[1])
-    c = n.ramp(n.noise(4.5, 9, 0.7), [(0.3, (0.085, 0.017, 0.012)), (0.5, (0.165, 0.032, 0.020)), (0.7, (0.235, 0.060, 0.034))])
+    weave = n.math("ADD", n.add("TexWave", {"Vector": n.stretched((1, 1, 1)), "Scale": 190, "Distortion": 1.4, "Detail": 2}, bands_direction="Z").outputs[1], n.add("TexWave", {"Vector": n.stretched((1, 0.35, 0.0)), "Scale": 190, "Distortion": 1.4, "Detail": 2}, bands_direction="DIAGONAL").outputs[1])
+    c = n.ramp(n.noise(4.5, 9, 0.7), [(0.3, (0.110, 0.015, 0.010)), (0.5, (0.160, 0.024, 0.015)), (0.7, (0.205, 0.040, 0.025))])
     c = n.mix(n.math("MULTIPLY", weave, 0.22), c, (0.05, 0.012, 0.010))
-    c = n.mix(n.ramp(n.math("ADD", n.attr("hem"), n.math("MULTIPLY", n.math("SUBTRACT", n.noise(9, 8, 0.7), 0.5), 0.9)), [(0.55, 0), (1.1, 0.55)]), c, (0.17, 0.115, 0.075))
+    c = n.mix(n.ramp(n.math("ADD", n.attr("hem"), n.math("MULTIPLY", n.math("SUBTRACT", n.noise(9, 8, 0.7), 0.5), 0.9)), [(0.60, 0), (1.15, 0.40)]), c, (0.15, 0.085, 0.050))
     c = n.mix(n.ramp(n.point, [(0.40, 0.75), (0.5, 0)]), c, (0.02, 0.006, 0.005))
     c = n.mix(n.ramp(n.point, [(0.52, 0), (0.62, 0.5)]), c, (0.33, 0.13, 0.085))
     P[CLOTH] = (n, c, 0.93, 0.0, n.math("ADD", weave, n.noise(30, 6)), 0.0022)
@@ -190,7 +190,7 @@ def paints():
     c = n.ramp(n.noise(7, 9, 0.7), [(0.3, (0.030, 0.016, 0.010)), (0.55, (0.085, 0.043, 0.023)), (0.75, (0.15, 0.085, 0.048))])
     c = n.mix(n.ramp(n.point, [(0.40, 0.85), (0.495, 0)]), c, (0.012, 0.007, 0.005))
     c = n.mix(n.ramp(n.point, [(0.515, 0), (0.60, 0.7)]), c, (0.27, 0.165, 0.095))
-    P[LEATHER] = (n, c, n.ramp(n.noise(24), [(0.3, 0.48), (0.7, 0.74)]), 0.0, n.math("ADD", n.cells(130), n.noise(36, 7)), 0.0022)
+    P[LEATHER] = (n, c, n.ramp(n.noise(24), [(0.3, 0.48), (0.7, 0.74)]), 0.0, n.math("ADD", n.cells(220), n.noise(60, 8)), 0.0022)
     # Bronze that has been outside for years: brown skin, green in the hollows, bright where it rubs.
     n = Nodes("bronze")
     old = n.ramp(n.noise(5, 10, 0.72), [(0.35, (0.10, 0.062, 0.032)), (0.6, (0.21, 0.125, 0.055)), (0.75, (0.33, 0.20, 0.085))])
@@ -220,9 +220,9 @@ def paints():
     c = n.ramp(n.noise(30, 8, 0.7), [(0.3, (0.10, 0.068, 0.040)), (0.7, (0.27, 0.195, 0.115))])
     P[ROPE] = (n, c, 0.9, 0.0, n.noise(90, 5), 0.002)
     n = Nodes("linen")
-    c = n.ramp(n.noise(8, 9, 0.7), [(0.3, (0.12, 0.030, 0.020)), (0.55, (0.20, 0.055, 0.034)), (0.75, (0.27, 0.115, 0.075))])
+    c = n.ramp(n.noise(8, 9, 0.7), [(0.3, (0.10, 0.020, 0.013)), (0.55, (0.165, 0.036, 0.022)), (0.75, (0.21, 0.065, 0.042))])
     c = n.mix(n.ramp(n.point, [(0.42, 0.85), (0.5, 0)]), c, (0.025, 0.010, 0.008))
-    P[LINEN] = (n, c, 0.92, 0.0, n.math("ADD", n.noise(120, 3), n.noise(30, 6)), 0.002)
+    P[LINEN] = (n, c, 0.92, 0.0, n.math("ADD", n.noise(220, 3), n.noise(50, 7)), 0.002)
     return P
 
 PAINT = paints()
@@ -272,24 +272,24 @@ def paint(o):
 # ---- Thin the sculpt out ----
 full = F.shape[0]
 def budget(i):
-    if i == SKIN: return 21000
-    if i == HEAD: return 8000
-    if i in HORNS: return 1100
-    if i == PAULDRON: return 2600
-    if i == GREAVE: return 5200
-    if i == 42: return 4600
-    if i == 22: return 3000
-    if i == 160: return 1800
-    if i == 1: return 2600
-    if i == 29: return 2200
-    if i in (225, 227): return 1300
-    if i == 53: return 2600
-    if i == 230: return 500
-    if i == 2: return 2600
-    if i == 3: return 700
-    if made_of[i] == IRON: return 60
-    if i in d["weapon"]: return 110
-    return max(50, int(COUNT[i] * 2 * 0.095))
+    if i == SKIN: return 58799
+    if i == HEAD: return 22400
+    if i in HORNS: return 3080
+    if i == PAULDRON: return 7279
+    if i == GREAVE: return 14559
+    if i == 42: return 12880
+    if i == 22: return 8400
+    if i == 160: return 5040
+    if i == 1: return 7279
+    if i == 29: return 6160
+    if i in (225, 227): return 3639
+    if i == 53: return 7279
+    if i == 230: return 1400
+    if i == 2: return 7279
+    if i == 3: return 1959
+    if made_of[i] == IRON: return 150
+    if i in d["weapon"]: return 308
+    return max(120, int(COUNT[i] * 2 * 0.25))
 
 def thin(points, keep_mask, i):
     keep = keep_mask & (l == i)
@@ -370,6 +370,8 @@ def bake(low, high, name, size, reach):
     low.data.materials.append(target)
     low.data.polygons.foreach_set("material_index", np.zeros(len(low.data.polygons), np.int32))
     for what in ("colour", "normal", "rough", "metal", "ao"):
+        full = size
+        if what in ("rough", "metal", "ao"): size = full // 2
         img = bpy.data.images.new(name + "_" + what, size, size, alpha=False, float_buffer=(what != "colour"))
         img.colorspace_settings.name = "sRGB" if what == "colour" else "Non-Color"
         node.image = img
@@ -384,10 +386,12 @@ def bake(low, high, name, size, reach):
         a = np.empty(size * size * 4, np.float32)
         img.pixels.foreach_get(a)
         got[what] = a.reshape(size, size, 4)[..., :3].copy()
+        size = full
         print("baked", name, what, flush=True)
     ao = got["ao"][..., :1]
+    wide = np.repeat(np.repeat(ao, 2, 0), 2, 1)
     # Hollows also darken the colour a little: grime, and shadow that small screens lose.
-    colour = got["colour"] * (0.42 + 0.58 * smooth(0.05, 0.75, ao)) if False else got["colour"] * (0.45 + 0.55 * np.clip(ao * 1.25, 0, 1))
+    colour = got["colour"] * (0.45 + 0.55 * np.clip(wide * 1.25, 0, 1))
     orm = np.concatenate([np.clip(ao * 1.1, 0, 1), got["rough"][..., :1], got["metal"][..., :1]], -1)
     return colour, got["normal"], orm
 
@@ -486,7 +490,7 @@ def hair_picture(path, w=1024, h=512, tufts=4):
             bend = r2.normal(0, 0.10) * cw
             clump = cw * (t_ + 0.5 + (r2.integers(0, 4) - 1.5) * 0.11)
             tone = 0.35 + 0.65 * f * r2.uniform(0.6, 1.0)
-            col = np.array([92, 64, 43]) * tone + np.array([10, 7, 5])
+            col = np.array([84, 55, 35]) * tone + np.array([9, 6, 4])
             prev = None
             for q in np.linspace(0, 1, 14):
                 x_ = np.clip(x0 + (clump - x0) * q * 0.75 + bend * q * q, cw * t_ + 6, cw * (t_ + 1) - 6)
@@ -519,7 +523,7 @@ def hair():
     mane = smooth(0.645, 0.70, z) * (np.abs(x) < 0.17)
     left = (x < -0.10) * smooth(0.55, 0.60, z) * (x > -0.24)           # the bare shoulder
     dens = np.maximum.reduce([upper * back * 0.9 * (np.abs(x) < 0.20), mane * 1.5, left * 1.1])
-    dens = np.maximum(dens, np.where((z < 0.155) & (x > 0.03) & (z > 0.07), 0.30, 0))        # the bare shin
+    dens = np.maximum(dens, np.where((z < 0.165) & (x > 0.03) & (z > 0.06), 0.55, 0))        # the bare shin
     dens = np.maximum(dens, np.where((z > 0.45) & (np.abs(x) > 0.17) & (z < 0.60) & (y < 0.0) & (x < 0), 0.35, 0))
     # not under the armour or the straps, and not across the face
     cover = cKDTree(V[np.isin(l, (PAULDRON, GREAVE, 173, 32, 31))])
@@ -527,18 +531,18 @@ def hair():
     under = (x > 0.10) & (z > 0.55)
     dens = np.where(under | (dd < 0.012), 0, dens)
     p = dens * area[bare]
-    N = 3000
+    N = 9000
     pick = rng.choice(bare, N, replace=False, p=p / p.sum())
     pick = pick[np.argsort(V[pick][:, 2])]
     verts, faces, uvs, nor, root = [], [], [], [], []
-    S = 4
+    S = 5
     for i, v_ in enumerate(pick):
         p0, n0 = V[v_], nrm[v_]
         zz = p0[2] / K
         wob = np.array(noise.noise_vector(Vector(p0 * 2.1))) * 0.8
-        ln = (0.10 + 0.10 * rng.random()) * (0.55 if zz < 0.3 else (0.7 if zz < 0.5 else 1.0)) * (1.25 if zz > 0.66 else 1)
-        wd = ln * (0.24 + 0.10 * rng.random())
-        flow = np.array([0, -0.30, -1.0]) + wob * 0.55 + rng.normal(0, 0.24, 3)
+        ln = (0.085 + 0.085 * rng.random()) * (0.55 if zz < 0.3 else (0.7 if zz < 0.5 else 1.0)) * (1.25 if zz > 0.66 else 1)
+        wd = ln * (0.13 + 0.07 * rng.random())
+        flow = np.array([0, -0.30, -1.0]) + wob * 0.55 + rng.normal(0, 0.16, 3)
         if zz > 0.66: flow = flow + np.array([np.sign(p0[0]) * 0.55, 0.0, 0.1])
         side = np.cross(flow, n0)
         side /= np.linalg.norm(side) + 1e-9
@@ -663,7 +667,7 @@ for o in (A, B, C, H, rig):
     o.hide_render = False
     o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_animations=False, export_tangents=True,
-        export_image_format="AUTO", export_jpeg_quality=90, export_yup=True, export_apply=False, export_attributes=False)
+        export_image_format="AUTO", export_jpeg_quality=88, export_yup=True, export_apply=False, export_attributes=False)
 bpy.ops.wm.save_as_mainfile(filepath=IN + "/giant.blend")
 print("wrote", OUT, os.path.getsize(OUT) // 1000, "kB")
 for a, b in (("Hips", "Chest"), ("Chest", "Head"), ("Chest", "UpperArmR"), ("Hips", "ThighR"), ("HandR", "FootR")):

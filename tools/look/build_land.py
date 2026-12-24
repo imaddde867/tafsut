@@ -50,6 +50,8 @@ def cover_strip(x, z):
         dp = np.minimum(dp, dist_to(line, x, z)[0] - w)
     for c, r in (((0.5, 64), 8.5), (LOOKOUT, 3.0), ((PEN[0], PEN[1]), 4.6), ((71, -2), 3.5)):
         dp = np.minimum(dp, np.hypot(x - c[0], z - c[1]) - r + wob * 2.4)
+    for x0, z0 in GATE_FIRES:
+        dp = np.minimum(dp, np.hypot(x - x0, z - z0) - 1.0 + wob * 0.6)
     for h in HUTS:   # trodden around every house, most at the door
         dp = np.minimum(dp, np.hypot(x - h[0], z - h[1]) - h[2] - 0.75 + wob)
     dp = np.minimum(dp, np.hypot(x - STORE[0], z - STORE[1]) - 3.7 + wob)
@@ -60,17 +62,18 @@ def cover_strip(x, z):
     fx, fz = (x - FIELD[0]) * ca + (z - FIELD[1]) * sa, -(x - FIELD[0]) * sa + (z - FIELD[1]) * ca
     df = np.maximum(np.abs(fx) - FIELD[2], np.abs(fz) - FIELD[3])
     field = smooth(0.3, -0.3, df + wob)
-    da = np.hypot((x - FIGHT[0]) / 1.25, z - FIGHT[1] - 1.0) - 12.0
-    ash = smooth(1.0, -1.0, da + wob * 5)
-    mask = np.stack([np.maximum(path * (1 - ash), ash) * (1 - wet), wet, np.maximum(field, ash)], -1)
+    # Where the giant treads all day the grass is worn off in patches, most in the middle.
+    da = np.hypot((x - FIGHT[0]) / 1.25, z - FIGHT[1] - 1.0) / 13.0
+    worn = smooth(-0.12, 0.10, 0.42 - 0.72 * da + 0.95 * fbm(p * 0.16, 3, 441)) * smooth(1.25, 0.9, da)
+    mask = np.stack([np.maximum(path, worn * 0.85) * (1 - wet), wet, field], -1)
 
     s = slope(x, z)
     flat = smooth(1.3, 0.8, s)
     patch = fbm(p * 0.045, 3, 431)                      # where the tall grass thins out
-    near_path = smooth(0.1, 2.1, dp + wob * 0.9)
-    bare = np.maximum.reduce([smooth(0.2, -0.6, dp + wob), field, smooth(0.5, -1.4, da + wob * 5), smooth(0.7, 0.0, ds - 3.2 + wob)])
+    near_path = smooth(-0.1, 1.2, dp + wob * 0.9)
+    bare = np.maximum.reduce([smooth(0.2, -0.6, dp + wob), field, worn, smooth(0.7, 0.0, ds - 3.2 + wob)])
     in_ring = smooth(3.0, -1.0, (((x - RING[0]) / RING_AX[0]) ** 2 + ((z - RING[1]) / RING_AX[1]) ** 2 - 1) * 11)
-    tall = near_path * flat * (1 - bare) * np.clip(0.80 + 1.0 * patch, 0.18, 1) * (1 - 0.55 * in_ring)
+    tall = near_path * flat * (1 - bare) * np.clip(1.0 + 1.0 * patch, 0.45, 1) * (1 - 0.35 * in_ring)
     short = flat * (1 - bare) * np.clip(1.15 - 0.85 * tall, 0, 1) * smooth(-0.35, 0.6, dp + wob * 0.6)
     green = np.clip(smooth(13, 3, ds) * 0.95 + 0.30 * smooth(0.1, 0.5, fbm(p * 0.03, 3, 432)) + 0.22 * smooth(1.8, 0.2, dp), 0, 1)
     return mask, np.stack([tall, short, green], -1)
@@ -258,7 +261,8 @@ def layout():
             ("stone_5", -5.4, 76.2, .35, 1.75, 4.7, 1.15, (.02, .07)), ("stone_1", 6.3, 78.6, -.4, 1.7, 2.7, 1.2, (-.03, -.06)),
             ("stone_4", -8.4, 78.9, 1.0, 1.3, 1.25, 1.1, (0, .1)), ("stone_1", -11.5, 33.0, .8, 1.2, 2.5, .9, (.05, -.08)),
             ("stone_5", 3.2, 12.0, 0, 1.0, 2.9, .7, (0, -.1)), ("stone_menhir", -12.6, -16.0, .3, 1.3, 2.7, .6, (.06, .05)),
-            ("stone_5", -2.0, -31.5, .1, 1.1, 3.1, .8, (.03, .06)), ("stone_1", -44.0, 22.0, .8, 1.3, 2.4, 1.0, (.04, .1)),
+            ("stone_5", 3.0, -26.0, .1, 1.1, 3.1, .8, (.03, .06)),
+            ("stone_5", GATE[0][0], GATE[0][1], .35, 2.7, 6.8, 1.7, (.13, .03)), ("stone_menhir", GATE[1][0], GATE[1][1], -.25, 2.3, 5.2, 1.5, (.05, -.04)), ("stone_1", -44.0, 22.0, .8, 1.3, 2.4, 1.0, (.04, .1)),
             ("stone_menhir", -54.0, -27.0, .6, 1.2, 2.6, .6, (.05, -.05)), ("stone_1", 36.0, 3.0, .2, 1.3, 2.2, 1.0, (0, .09))):
         scan(kind, x, z, yaw, w, h, d, t, sink=.35)
         taken.append((x, z, 1.6))
@@ -298,6 +302,7 @@ def layout():
     # --- Trees. One kind: wild olive, old ones big, young ones small.
     put("olive", LOOKOUT[0] + 1.0, LOOKOUT[1] - 7.5, 2.7, .6)
     taken.append((LOOKOUT[0] + 1, LOOKOUT[1] - 7.5, 6))
+    put("olive", 7.5, -55.5, 2.2, 1.1)     # behind the right-hand stone, as in the approved pictures
     put("olive", 11.8, 66.5, 1.75, 2.1)
     taken.append((11.8, 66.5, 3))
     put("olive", 9.5, 45.0, 2.1, .4)

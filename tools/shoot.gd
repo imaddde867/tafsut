@@ -21,6 +21,7 @@ func _run() -> void:
 	root.mode = Window.MODE_WINDOWED
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = Vector2i(int(size[0]), int(size[1]))
+	RenderingServer.render_loop_enabled = false   # nothing is drawn until the first picture: without a graphics card that takes long
 	var show := _env("SHOW", "")
 	var world: Node = null
 	if show.is_empty():
@@ -44,6 +45,10 @@ func _run() -> void:
 	var look := get_first_node_in_group("valley_look") as ValleyLook
 	look.set_hour(int(_env("HOUR", "1")))
 	look.set_quality(int(_env("Q", "2")))
+	if _env("STILL", "1") == "1":   # a few frames are not enough for the game's own smoothing over time
+		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		root.scaling_3d_scale = 1.0
+		root.msaa_3d = Viewport.MSAA_4X
 	var from := _env("CAM", "").split_floats(",", false)
 	if from.size() == 3:
 		var to := _env("LOOK", "0,1,0").split_floats(",", false)
@@ -61,10 +66,12 @@ func _run() -> void:
 	if world and _env("HUD", "1") == "0":
 		for layer: String in ["HUD", "StoryUI"]:
 			(root.get_node("FirstValley/" + layer) as CanvasLayer).visible = false
+		root.get_node("FirstValley/Brute").process_mode = Node.PROCESS_MODE_DISABLED   # stands where he waits, without a health bar
 	if not _env("SHOTS", "").is_empty():
 		await _tour(_env("SHOTS", ""), world)
 		quit()
 		return
+	RenderingServer.render_loop_enabled = true
 	for i in int(_env("FRAMES", "14")):
 		await process_frame
 	await _save(_env("OUT", "shot.png"))
@@ -92,6 +99,7 @@ func _tour(shots: String, world: Node) -> void:
 			camera.make_current()
 		else:
 			own.make_current()
+		RenderingServer.render_loop_enabled = true
 		for i in int(_env("FRAMES", "4")):
 			await process_frame
 		await _save(part[0])

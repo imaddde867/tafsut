@@ -78,7 +78,7 @@ void fragment() {
 	vec2 lean = (textureGrad(grass_normal, at * 0.38, dx * 0.38, dy * 0.38).xy * 2.0 - 1.0);
 
 	// What the grass looks like from afar: gold, straw and olive in wide patches.
-	vec3 gold = mix(vec3(0.30, 0.215, 0.075), vec3(0.42, 0.31, 0.125), smoothstep(0.35, 0.6, patches));
+	vec3 gold = mix(vec3(0.32, 0.24, 0.105), vec3(0.45, 0.355, 0.18), smoothstep(0.35, 0.6, patches));
 	gold = mix(gold, vec3(0.145, 0.150, 0.045), clamp(cover.b * 0.9 + smoothstep(0.52, 0.70, broad) * 0.65, 0.0, 1.0));
 	gold = mix(gold, vec3(0.27, 0.20, 0.115), smoothstep(0.42, 0.30, broad) * 0.6);
 	float grassy = clamp(cover.r * 0.9 + cover.g * 0.45, 0.0, 1.0);
@@ -131,7 +131,7 @@ void fragment() {
 		color = mix(color, c * vec3(1.0, 0.93, 0.82) * mix(0.7, 1.1, patches), rock);
 		bump = mix(bump, b * 1.3, rock);
 	}
-	bump *= mix(0.25, 1.0, near);
+	bump *= mix(0.12, 1.0, 1.0 - smoothstep(8.0, 45.0, away));   // farther off, bumps would only flicker
 	ALBEDO = color;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(steep_side + bump), 0.0)).xyz);
 	ROUGHNESS = mix(0.95, 0.45, shine);

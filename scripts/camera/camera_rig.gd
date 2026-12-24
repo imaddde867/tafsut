@@ -39,6 +39,7 @@ extends Node3D
 @export var lock_min_pitch_deg := -30.0
 @export var lock_max_pitch_deg := 10.0
 @export var lock_aim_height := 1.3    ## Aims at the target's chest.
+@export var giant_distance := 1.7     ## Extra metres behind the hero while someone much taller is fighting.
 
 ## Set by whoever owns the lock-on (the hero). While set, the camera aims itself at it.
 var lock_target: Node3D
@@ -47,6 +48,7 @@ var _target_yaw := 0.0
 var _target_pitch := 0.0
 var _cam_frac := 1.0    ## 0..1 of the arm length currently free of walls.
 var _lock_blend := 0.0  ## 0 = free framing, 1 = lock-on framing (eased between).
+var _giant := 0.0       ## 1 = pulled back to show a giant (eased).
 var _shake := 0.0
 var _query := PhysicsShapeQueryParameters3D.new()
 
@@ -110,7 +112,7 @@ func _physics_process(_delta: float) -> void:
 	if to.length() > 0.001:
 		_target_yaw = atan2(-to.x, -to.z)
 	# Tilt to frame the target's chest, plus a little downward look so the hero stays in view.
-	var look := lock_target.global_position + Vector3(0, lock_aim_height, 0) - global_position
+	var look := lock_target.global_position + Vector3(0, _aim_height(), 0) - global_position
 	var flat := Vector2(look.x, look.z).length()
 	_target_pitch = clampf(atan2(look.y, maxf(flat, 0.5)) + deg_to_rad(lock_pitch_deg),
 		deg_to_rad(lock_min_pitch_deg), deg_to_rad(lock_max_pitch_deg))
@@ -133,6 +135,19 @@ func _process(delta: float) -> void:
 		camera.v_offset = 0.0
 
 
+func _aim_height() -> float:
+	var other := lock_target as Combatant
+	return other.aim_height if other else lock_aim_height
+
+
+func _giant_near() -> bool:
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var brute := n as Brute
+		if brute and brute.size > 1.5 and brute.is_hunting() and brute.global_position.distance_to(target.global_position) < 16.0:
+			return true
+	return false
+
+
 func _update_camera(delta: float) -> void:
 	# Follow the target's interpolated (smooth, per-frame) position, not the 60 Hz physics one:
 	# chasing the stepped position from _process is what made the hero vibrate on screen.
@@ -152,9 +167,10 @@ func _update_camera(delta: float) -> void:
 	rotation.x = lerpf(rotation.x, _target_pitch, k)
 	rotation.z = 0.0
 
+	_giant = move_toward(_giant, 1.0 if _giant_near() else 0.0, delta * 0.7)
 	_lock_blend = move_toward(_lock_blend, 1.0 if locked else 0.0, delta * 2.5)
 	var t := smoothstep(0.0, 1.0, _lock_blend)
-	var local := Vector3(lerpf(shoulder_offset, lock_shoulder, t), 0.0, lerpf(camera_distance, lock_distance, t))
+	var local := Vector3(lerpf(shoulder_offset, lock_shoulder, t), 0.0, lerpf(camera_distance, lock_distance, t) + giant_distance * smoothstep(0.0, 1.0, _giant))
 	var offset := global_transform.basis * local
 	var frac := 1.0
 	if is_inside_tree():

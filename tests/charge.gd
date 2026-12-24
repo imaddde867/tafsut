@@ -64,7 +64,7 @@ func hit_by_charge(distance: float, locked: bool, moving: bool, roll_at := INF) 
 
 func _run() -> void:
 	seed(3)
-	for distance: float in [3.6, 4.5]:
+	for distance: float in [5.2, 6.5]:
 		var standing := 0
 		var running := 0
 		var circling := 0

@@ -10,15 +10,18 @@ uniform bool tall = true;
 uniform bool ears = false;             // vertex red = 1 on ears of grain and reed plumes
 uniform sampler2D heights : filter_nearest, repeat_disable;
 uniform sampler2D ground_cover : filter_linear, repeat_disable;
-uniform vec3 color_a = vec3(0.46, 0.33, 0.10);
-uniform vec3 color_b = vec3(0.60, 0.44, 0.16);
-uniform vec3 color_tip = vec3(0.70, 0.50, 0.20);
+uniform vec3 color_a = vec3(0.47, 0.36, 0.16);
+uniform vec3 color_b = vec3(0.62, 0.49, 0.25);
+uniform vec3 color_tip = vec3(0.78, 0.63, 0.37);
 uniform vec3 color_ear = vec3(0.72, 0.52, 0.24);
 uniform vec3 color_green = vec3(0.20, 0.24, 0.065);
-uniform vec3 color_straw = vec3(0.68, 0.54, 0.27);
+uniform vec3 color_straw = vec3(0.72, 0.60, 0.36);
 uniform float see_through = 0.5;
 uniform float bend = 0.22;             // meters a blade one meter tall leans in a gust
-uniform float fade_out = 1000.0;       // meters: the farthest tufts sink into the ground here
+uniform float starts = 0.0;            // meters from the camera: where these tufts take over from finer ones
+uniform float ends = 1000.0;           // and where they give way to simpler ones
+uniform bool own_place = false;        // the finer ones stand in the very same places: swap, don't blend
+const float PIXEL = 0.0009;            // meters a pixel covers at a distance of one meter, about
 global uniform vec4 wind_gust;         // xy direction, z strength, w how far the gusts have come
 global uniform vec4 walker;            // where the hero stands; the grass gives way
 global uniform vec4 walker_2;          // and the giant
@@ -59,9 +62,24 @@ void vertex() {
 		float amount = tall ? cover.r : cover.g;
 		float patches = noise(root.xz * 0.16);
 		float size = mix(0.72, 1.28, noise(root.xz * 0.09 + 30.0)) * mix(0.55, 1.0, smoothstep(random2, random2 + 0.4, amount));
-		float eye = distance(CAMERA_POSITION_WORLD.xz, root.xz);
-		size *= 1.0 - smoothstep(fade_out * 0.72, fade_out, eye);
+		// The player's camera, also while a shadow is drawn (there, "the camera" is the sun).
+		float eye = distance(MAIN_CAM_INV_VIEW_MATRIX[3].xz, root.xz);
+		float early = 0.9 + 0.2 * random;
+		if (own_place && starts > 0.0) {
+			size *= step(starts * early, eye);
+		} else {
+			size *= starts > 0.0 ? smoothstep(starts * 0.78, starts, eye) : 1.0;
+		}
+		if (own_place && starts == 0.0) {
+			size *= step(eye, ends * early);
+		} else {
+			size *= 1.0 - smoothstep(ends, ends * 1.12, eye);
+		}
 		keep = amount > random2 ? size : 0.0;
+		// A blade never gets thinner than a pixel: thin things flicker.
+		vec3 middle = VERTEX;
+		float width = max(abs(UV.x), UV.x == 0.0 ? 0.0 : PIXEL * eye * 0.55 * (1.0 - 0.6 * min(UV.y, 1.0)) / max(size, 0.3));
+		VERTEX = middle + (COLOR.rgb * 2.0 - 1.0) * width * sign(UV.x);
 		// down onto the land, leaning with it
 		vec2 grid = clamp(root.xz + 128.0, vec2(0.0), vec2(255.99));
 		ivec2 cell = ivec2(grid);
@@ -78,7 +96,7 @@ void vertex() {
 		base = mix(mix(base, color_straw, straw * 0.7), color_green, green);
 		tip = mix(mix(tip, color_straw * 1.15, straw), color_green * vec3(2.0, 1.7, 2.1), green);
 	}
-	float along = clamp(height / (tall ? 0.55 : 0.25), 0.0, 1.0);
+	float along = planted ? clamp(height / 0.55, 0.0, 1.0) : min(UV.y, 1.0);
 	leaf_tone = mix(mix(base, vec3(0.03, 0.04, 0.012), 0.55), mix(base, tip, 0.5), along);
 	if (ears) {
 		leaf_tone = mix(leaf_tone, color_ear * mix(0.85, 1.15, random), COLOR.r);
@@ -100,7 +118,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 tone = leaf_tone * vec3(1.0, 1.08, 1.0);   // gold rather than orange in this light
+	vec3 tone = leaf_tone * vec3(1.0, 1.03, 1.0);   // gold rather than orange in this light
 	ALBEDO = tone * (1.0 - see_through);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.12;

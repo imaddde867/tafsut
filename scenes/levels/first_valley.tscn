@@ -83,7 +83,7 @@ unit_size = 3.0
 max_distance = 22.0
 
 [node name="RingFire" type="Node3D" parent="Life" groups=["on_ground"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -15.50, 0.00, -64.00)
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -9.90, 0.00, -38.30)
 
 [node name="Fire" parent="Life/RingFire" instance=ExtResource("r7")]
 transform = Transform3D(1.2500, 0, 0.0000, 0, 1.2500, 0, -0.0000, 0, 1.2500, 0.00, 0.00, 0.00)
@@ -92,6 +92,19 @@ transform = Transform3D(1.2500, 0, 0.0000, 0, 1.2500, 0, -0.0000, 0, 1.2500, 0.0
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 0.80, 0.00)
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Life/RingFire"]
+script = ExtResource("r9")
+stream = ExtResource("r10")
+volume_db = -9.0
+unit_size = 3.0
+max_distance = 22.0
+
+[node name="RingFire2" type="Node3D" parent="Life" groups=["on_ground"]]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -1.70, 0.00, -39.80)
+
+[node name="Fire" parent="Life/RingFire2" instance=ExtResource("r7")]
+transform = Transform3D(1.2500, 0, 0.0000, 0, 1.2500, 0, -0.0000, 0, 1.2500, 0.00, 0.00, 0.00)
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="Life/RingFire2"]
 script = ExtResource("r9")
 stream = ExtResource("r10")
 volume_db = -9.0
@@ -328,13 +341,18 @@ script = ExtResource("r32")
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.40, 0.00, 85.00)
 
 [node name="Brute" parent="." groups=["on_ground"] instance=ExtResource("r34")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -7.00, 0.00, -61.00)
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -8.00, 0.00, -45.50)
 returns_home = true
 respawns = false
 show_numbers = false
+
+[node name="Pivot" parent="Brute" index="0"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("r35")
 
 [node name="StoryUI" type="CanvasLayer" parent="."]
 script = ExtResource("r36")
+
+[editable path="Brute"]

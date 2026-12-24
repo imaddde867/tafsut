@@ -19,5 +19,5 @@ id = &"slam"
 hits = Array[ExtResource("2_hit")]([SubResource("AttackHit_1")])
 weight = 35.0
 min_range = 0.0
-max_range = 2.0
+max_range = 3.4
 recover = 0.65
