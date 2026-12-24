@@ -36,8 +36,8 @@ void fragment() {
 	float toward = pow(max(dot(look, sun), 0.0), 6.0);
 	lit += toward * (1.0 - puff.a) * 1.6;                     // thin edges shine against the sun
 	vec3 air = mix(haze_color, sun_haze_color, toward);
-	vec3 soot = vec3(0.55, 0.52, 0.50);
-	vec3 color = mix(air * soot, air, smoothstep(0.0, 0.5, age)) * (0.55 + 0.35 * puff.g) + sun_color * lit * 0.30;
+	vec3 soot = vec3(0.40, 0.38, 0.38);
+	vec3 color = mix(air * soot, air, smoothstep(0.0, 0.9, age)) * (0.55 + 0.35 * puff.g) + sun_color * lit * 0.30;
 	color += fire_color * fire_glow * exp(-age * 16.0) * (1.2 - puff.g);
 	float away = haze_strength * (1.0 - exp(-length(view_at) / haze_distance * 0.7));
 	color = mix(color, air, away);

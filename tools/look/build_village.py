@@ -670,10 +670,10 @@ def square_house(lod=0):
         if lod == 0:
             if door:
                 g = W / 2 - 0.66
-                stone_rows(S, rng, face, g, k, 0.30, 0.0, 0.16, tri=36)
-                stone_rows(S, rng, lambda s: face(s + W - g), g, k, 0.30, 0.0, 0.16, tri=36)
+                stone_rows(S, rng, face, g, k, 0.30, 0.0, 0.16, tri=44)
+                stone_rows(S, rng, lambda s: face(s + W - g), g, k, 0.30, 0.0, 0.16, tri=44)
             else:
-                stone_rows(S, rng, face, L, k, 0.30, -0.08, 0.16, tri=36)
+                stone_rows(S, rng, face, L, k, 0.30, -0.08, 0.16, tri=44)
         else:
             for q in ([(0, W / 2 - 0.62), (W / 2 + 0.62, W)] if door else [(0, L)]):
                 p0, p1 = np.array(face(q[0])[0]), np.array(face(q[1])[0])

@@ -38,8 +38,8 @@ turbulence_enabled = true
 turbulence_noise_strength = 0.35
 turbulence_noise_scale = 1.6
 turbulence_noise_speed = Vector3(0.1, 0.3, 0.05)
-turbulence_influence_min = 0.02
-turbulence_influence_max = 0.05
+turbulence_influence_min = 0.002
+turbulence_influence_max = 0.007
 
 [sub_resource type="QuadMesh" id="Quad"]
 material = ExtResource("2")

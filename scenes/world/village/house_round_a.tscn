@@ -7,8 +7,8 @@
 [node name="HouseRoundA" type="Node3D"]
 script = ExtResource("1")
 near_until = 34.0
-ember_at = Vector3(0, 0.45, -0.1)
-ember_light = 0.9
+ember_at = Vector3(0, 0.75, -0.1)
+ember_light = 1.7
 
 [node name="Near" parent="." instance=ExtResource("2")]
 

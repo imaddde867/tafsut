@@ -294,7 +294,12 @@ class Shape:
             base += len(p["v"])
         for k in ("v", "n", "uv", "uv2", "c", "ao"):
             out[k] = np.concatenate([p[k] for p in ps])
-        out["f"] = np.concatenate(fs)
+        f = np.concatenate(fs)
+        if mat not in ("straw", "thorn", "fringe"):       # their normals follow the roof, not the card
+            v = out["v"][f]       # turn round any face that looks away from its own normal, or it would be lit from behind
+            away = (np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]) * out["n"][f].mean(1)).sum(1) < 0
+            f = np.where(away[:, None], f[:, ::-1], f)
+        out["f"] = f
         return out
 
 

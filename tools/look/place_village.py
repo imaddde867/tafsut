@@ -225,7 +225,7 @@ for t in trouble:
 # --- Files ------------------------------------------------------------------------------------------------------
 
 os.makedirs(SCENES, exist_ok=True)
-TWO = {"house_round_a": (0.9, (0, 0.45, -0.1)), "house_round_b": (0.9, (0, 0.45, -0.1)), "house_round_c": (1.0, (0, 0.45, -0.1)), "house_square": (0.6, (0, 0.5, 0.3)), "house_long": (1.0, (0.35, 0.45, 0.35)),
+TWO = {"house_round_a": (1.7, (0, 0.75, -0.1)), "house_round_b": (1.7, (0, 0.75, -0.1)), "house_round_c": (1.9, (0, 0.75, -0.1)), "house_square": (1.3, (0, 0.75, 0.3)), "house_long": (1.9, (0.35, 0.75, 0.35)),
        "thorn_fence_a": 0, "thorn_fence_b": 0, "thorn_fence_c": 0, "stone_wall_a": 0, "stone_wall_b": 0, "stone_wall_c": 0, "wattle_fence": 0, "raised_store": 0}
 NEAR = {"house": 34.0, "raised": 30.0, "stone": 26.0, "wattle": 26.0, "thorn": 24.0}
 for name, ember in TWO.items():

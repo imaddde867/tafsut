@@ -7,9 +7,9 @@ uniform sampler2D pictures : filter_linear_mipmap, repeat_disable;
 uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
 uniform float pictures_per_second = 26.0;
 uniform float strength = 1.0;
-uniform float solid = 0.55;             // how much the hot core hides what is behind; matters against a bright sky
+uniform float solid = 0.6;             // how much the hot core hides what is behind; matters against a bright sky
 uniform float haze_distance = 85.0;     // meters
-uniform vec3 cool : source_color = vec3(1.0, 0.50, 0.05);
+uniform vec3 cool : source_color = vec3(1.0, 0.47, 0.02);
 uniform vec3 warm : source_color = vec3(1.0, 0.62, 0.20);
 uniform vec3 hot : source_color = vec3(1.0, 0.86, 0.52);
 instance uniform float start = 0.0;     // so two fires never burn in step
@@ -51,5 +51,5 @@ void fragment() {
 	float air = exp(-length(view_at) / haze_distance * 0.75);
 	float foot = smoothstep(0.0, 0.10, 1.0 - UV.y);
 	ALBEDO = color * strength * room * air * foot;
-	ALPHA = clamp(heat * 1.3, 0.0, 1.0) * solid * room * air * foot;
+	ALPHA = clamp(heat * 2.4, 0.0, 1.0) * solid * room * air * foot;
 }

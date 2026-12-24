@@ -394,17 +394,21 @@ def wool_weave():
     rng = np.random.default_rng(23)
     px, n = 1024, 128
     y, x = np.mgrid[0:px, 0:px] / px * n
+    # Hand-spun thread is thick and thin and never beaten in quite straight; a perfect grid would shimmer.
+    x, y = x + 1.1 * noise((px, px), 0.10, rng, 3), y + 1.3 * noise((px, px), 0.12, rng, 3)
     i, j = np.floor(x).astype(int), np.floor(y).astype(int)
     fx, fy = (x - i) * 2 - 1, (y - j) * 2 - 1
+    i, j = i % n, j % n
     over = (i + j) % 2 == 0
     h = np.sqrt(np.clip(1 - fy ** 2, 0, 1)) * np.where(over, np.sqrt(np.clip(1 - (fx * 0.8) ** 2, 0, 1)), 0.45)
-    cream, brown, red = hexc("#a3937a"), hexc("#4f4034"), hexc("#6e3d2e")
+    cream, brown, red = hexc("#a3937a"), hexc("#4f4034"), hexc("#66402f")
     rows = np.array([cream] * n)
     for a, b, c in ((20, 26, brown), (28, 44, red), (46, 52, brown), (86, 90, brown), (94, 98, brown)):
         rows[a:b] = c
-    rows = rows * rng.uniform(0.82, 1.12, (n, 1))
+    rows = rows * rng.uniform(0.74, 1.12, (n, 1))
     fuzz = noise((px, px), 0.0025, rng, 3)
-    c = rows[j] * (0.35 + 0.65 * h[..., None]) * (1 + 0.16 * fuzz[..., None])
+    worn = noise((px, px), 0.22, rng, 4)
+    c = rows[j] * (0.62 + 0.38 * h[..., None]) * (1 + 0.16 * fuzz[..., None]) * (0.92 + 0.16 * worn[..., None])
     save("wool_weave.jpg", srgb(c))
     save("wool_weave_normal.jpg", normal_from_height(gaussian_filter(h, 0.7) * 3.2 + fuzz * 0.5, 0.8))
 
