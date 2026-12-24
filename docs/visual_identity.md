@@ -40,10 +40,20 @@ From the Blender scene. Expect to retune them by eye.
 
 Tone mapping: AgX.
 
+## Late afternoon test in Godot
+`scenes/levels/late_afternoon_test.tscn` rebuilds the late afternoon picture as live 3D. It is a test, separate from the game. Open it and press F6.
+
+- WASD walks, Ctrl runs, the mouse looks. 1, 2 and 3 pick low, medium and high quality. R goes back to the start.
+- M measures the speed at all three qualities in about 35 seconds and shows the result on screen.
+- Every stone and tuft stands where it does in the picture. Outside the picture, only extra grass was added. Behind the starting point the land simply ends.
+- Bushes, trees and grass each have lighter versions that take over further away. The haze is its own shader, so it matches the picture's numbers exactly.
+- Not included: fires, animals, sound, and any movement of the traveller or giant beyond the cloak stirring.
+- The placements and light models were exported from the Blender scene. The export scripts are in the project files under `look-study/godot-test/`.
+
 ## Still open
 - The hero's identity and design. The cloaked figure is a stand-in.
 - The giant's design. The minotaur is a stand-in, not our own creature from Amazigh tales. The sculpt has about a million triangles and no skeleton.
-- Whether Godot gets this close at a smooth frame rate. Not tested.
+- Whether Godot runs this smoothly. The look itself comes very close (see the test below); the speed on Imad's PC is not measured yet.
 - How realistic animation will be made.
 - Diss grass is native to Morocco, but we have not confirmed it at Msoura itself.
 
@@ -55,4 +65,6 @@ Keep these with the pictures. The three works below are CC BY and were changed f
 - Other rocks, plants, ground and skies: [Poly Haven](https://polyhaven.com) (CC0)
 - Vegetation source: [study of two sacred groves near Tangier](https://herbmedit.org/storage/2423/16-0897.pdf)
 
-The models and the Blender scene are kept outside this repository, in the project files under `look-study/v3/`.
+The light game models in `assets/models/late_afternoon_test/` come from the same works, with the same credits: `giant.glb` (Minotaur), `traveller_body.glb` (Barbarian), `stone_menhir.glb` (Men Marz), and Poly Haven for the rest.
+
+The full models and the Blender scene are kept outside this repository, in the project files under `look-study/v3/`.
