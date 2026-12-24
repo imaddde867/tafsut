@@ -15,22 +15,22 @@ const SHADERS := "res://assets/shaders/look/"
 const HOURS := {
 	Hour.DAY: {
 		"sky": "sky_day.hdr", "sun_in_picture": 0.5947, "sky_light": 1.25, "sky_colors": 1.08, "sky_tint": Vector3.ONE,
-		"sky_max": 3.0, "turn": -118.0, "height": 43.0, "color": Color(1.0, 0.93, 0.80), "energy": 4.6 / PI,
+		"sky_max": 3.0, "turn": -62.0, "height": 43.0, "color": Color(1.0, 0.93, 0.80), "energy": 4.6 / PI,
 		"haze": Vector3(0.42, 0.56, 0.76), "haze_to_sun": Vector3(0.60, 0.68, 0.76), "haze_distance": 620.0,
 		"haze_height": 90.0, "haze_strength": 0.85, "haze_top": 0.12, "from_ground": Vector3(0.20, 0.16, 0.09),
 		"disc": 0.0, "exposure": 0.95, "contrast": 1.10, "saturation": 1.14, "shafts": 0.0004,
 	},
 	Hour.LATE_AFTERNOON: {
 		"sky": "sky_late_afternoon.hdr", "sun_in_picture": 0.5996, "sky_light": 0.42, "sky_colors": 0.9, "sky_tint": Vector3.ONE,
-		"sky_max": 3.0, "turn": -44.0, "height": 10.0, "color": Color(1.0, 0.56, 0.24), "energy": 5.6 / PI,
+		"sky_max": 3.0, "turn": 21.0, "height": 8.5, "color": Color(1.0, 0.56, 0.24), "energy": 5.6 / PI,
 		"haze": Vector3(0.60, 0.37, 0.21), "haze_to_sun": Vector3(1.15, 0.62, 0.27), "haze_distance": 150.0,
 		"haze_height": 26.0, "haze_strength": 0.93, "haze_top": 0.42, "from_ground": Vector3(0.14, 0.085, 0.035),
 		"disc": 1.0, "exposure": 1.2, "contrast": 1.14, "saturation": 1.14, "shafts": 0.0015,
 	},
 	Hour.NIGHT: {
 		"sky": "sky_night.hdr", "sun_in_picture": 0.55, "sky_light": 0.34, "sky_colors": 0.6, "sky_tint": Vector3(0.42, 0.68, 1.25),
-		"sky_max": 1.2, "turn": -60.0, "height": 36.0, "color": Color(0.42, 0.60, 1.0), "energy": 0.75 / PI,
-		"haze": Vector3(0.030, 0.058, 0.105), "haze_to_sun": Vector3(0.036, 0.066, 0.115), "haze_distance": 85.0,
+		"sky_max": 1.2, "turn": -40.0, "height": 36.0, "color": Color(0.42, 0.60, 1.0), "energy": 0.75 / PI,
+		"haze": Vector3(0.030, 0.058, 0.105), "haze_to_sun": Vector3(0.036, 0.066, 0.115), "haze_distance": 70.0,
 		"haze_height": 16.0, "haze_strength": 0.94, "haze_top": 0.30, "from_ground": Vector3(0.010, 0.014, 0.022),
 		"disc": 0.0, "exposure": 2.1, "contrast": 1.10, "saturation": 1.12, "shafts": 0.0003,
 	},

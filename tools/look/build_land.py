@@ -62,18 +62,15 @@ def cover_strip(x, z):
     fx, fz = (x - FIELD[0]) * ca + (z - FIELD[1]) * sa, -(x - FIELD[0]) * sa + (z - FIELD[1]) * ca
     df = np.maximum(np.abs(fx) - FIELD[2], np.abs(fz) - FIELD[3])
     field = smooth(0.3, -0.3, df + wob)
-    # Where the giant treads all day the grass is worn off in patches, most in the middle.
-    da = np.hypot((x - FIGHT[0]) / 1.25, z - FIGHT[1] - 1.0) / 13.0
-    worn = smooth(-0.12, 0.10, 0.42 - 0.72 * da + 0.95 * fbm(p * 0.16, 3, 441)) * smooth(1.25, 0.9, da)
-    mask = np.stack([np.maximum(path, worn * 0.85) * (1 - wet), wet, field], -1)
+    mask = np.stack([path * (1 - wet), wet, field], -1)
 
     s = slope(x, z)
     flat = smooth(1.3, 0.8, s)
     patch = fbm(p * 0.045, 3, 431)                      # where the tall grass thins out
     near_path = smooth(-0.1, 1.2, dp + wob * 0.9)
-    bare = np.maximum.reduce([smooth(0.2, -0.6, dp + wob), field, worn, smooth(0.7, 0.0, ds - 3.2 + wob)])
+    bare = np.maximum.reduce([smooth(0.2, -0.6, dp + wob), field, smooth(0.7, 0.0, ds - 3.2 + wob)])
     in_ring = smooth(3.0, -1.0, (((x - RING[0]) / RING_AX[0]) ** 2 + ((z - RING[1]) / RING_AX[1]) ** 2 - 1) * 11)
-    tall = near_path * flat * (1 - bare) * np.clip(1.0 + 1.0 * patch, 0.45, 1) * (1 - 0.35 * in_ring)
+    tall = near_path * flat * (1 - bare) * np.clip(1.0 + 1.0 * patch, 0.45, 1) * (1 - 0.12 * in_ring)
     short = flat * (1 - bare) * np.clip(1.15 - 0.85 * tall, 0, 1) * smooth(-0.35, 0.6, dp + wob * 0.6)
     green = np.clip(smooth(13, 3, ds) * 0.95 + 0.30 * smooth(0.1, 0.5, fbm(p * 0.03, 3, 432)) + 0.22 * smooth(1.8, 0.2, dp), 0, 1)
     return mask, np.stack([tall, short, green], -1)
@@ -160,10 +157,12 @@ MID = {"stone_1": (-.04, -.015), "stone_4": (-.075, .055), "stone_5": (-.005, -.
 
 def layout():
     rng = np.random.default_rng(7)
-    items = {k: [] for k in ("olive", "bush_0", "bush_1", "bush_2", "palm", "diss", "reed", "barley", "rock", "pebble", "branch")}
-    stones, taken, solid, soft = [], [], [], []
+    items = {k: [] for k in ("olive", "bush_0", "bush_1", "bush_2", "palm", "diss", "reed", "barley", "rock", "pebble", "grit", "branch")}
+    stones, taken, solid, soft, distant = [], [], [], [], []
 
     def put(kind, x, z, s, yaw=None, sink=0.0):
+        if in_picture(x, z):
+            return
         items[kind].append([round(float(v), 2) for v in (x, float(ground(x, z)) - sink * s, z, rng.uniform(0, 6.28) if yaw is None else yaw, s)])
 
     trails = np.concatenate([np.concatenate([l, np.full((len(l), 1), w)], 1) for l, w in PATHS])
@@ -245,15 +244,34 @@ def layout():
         if block:
             solid.append([round(float(q), 2) for q in ((x, y + .3, z, yaw, h, .9, w) if fallen else (x, y + h * .5 - .1, z, yaw, w, h + .2, d))])
 
-    # --- The ring: every stone where it was, now real rock.
-    for x, z, yaw, w, h, d, fallen in ring_stones():
-        ratio = w / h
-        kinds = ["stone_5", "stone_menhir", "stone_1"] if ratio < .42 else ["stone_1", "stone_1", "stone_menhir", "stone_4", "stone_5"] if ratio < .85 else ["stone_1", "stone_4", "stone_6"]
-        kind = "stone_5" if h > 3.2 else kinds[rng.integers(len(kinds))]
-        scan(kind, x, z, yaw, w, h, d, (rng.normal(0, .05), rng.normal(0, .05)), fallen=fallen)
+    # --- The ring: stone for stone as in the approved pictures.
+    for kind in SCANS:
+        for m in picture_pieces(kind):
+            x, z = m[0, 3], m[2, 3]
+            m[1, 3] += float(ground(x, z))
+            stones.append([kind] + [round(float(q), 4) for q in m.ravel()])
+            wide, tall, deep = np.linalg.norm(m[:, :3], axis=0)
+            solid.append([round(float(q), 2) for q in (x, float(ground(x, z)) + tall * .42, z, math.atan2(-m[2, 0], m[0, 0]), SCANS[kind][0] * wide * .9, tall * .9, SCANS[kind][1] * deep * .9)])
+    for m in picture_pieces("trunk"):
+        m[1, 3] += float(ground(m[0, 3], m[2, 3]))
+        stones.append(["trunk"] + [round(float(q), 4) for q in m.ravel()])
+    # The tall ones on the west side. The real tallest is called El Uted, "the peg".
+    for x, z, yaw, w, h, d in ((-28.6, -60.2, 1.5, 1.15, 5.4, 0.85), (-28.9, -68.4, 1.62, 1.05, 4.1, 0.8)):
+        scan("stone_5", x, z, yaw, w, h, d, (rng.normal(0, .05), rng.normal(0, .05)))
+    # And everything else in the pictures: bushes, trees, palms, small rocks, the stones on the path.
+    for kind, names in (("olive", ("olive",)), ("bush_0", ("bush_0",)), ("bush_1", ("bush_1",)), ("bush_2", ("bush_2",)), ("palm", ("palm",)), ("diss", ("diss",)),
+                        ("rock", ("PH_rock",)), ("pebble", ("PH_namaqualand_rocks",)), ("grit", ("PH_namaqualand_stones",))):
+        for m in picture_pieces(*names):
+            x, z, s = m[0, 3], m[2, 3], float(np.linalg.norm(m[:, 0]))
+            near = max(abs(x), abs(z)) < 125
+            here = [x, float((ground if near else land)(x, z)) + m[1, 3], z, math.atan2(-m[2, 0], m[0, 0]), s]
+            if near:
+                items[kind].append([round(float(v), 2) for v in here])
+            else:
+                distant.append([kind] + [round(float(v), 2) for v in here])
     for a in np.arange(0, 6.28, 0.094):     # low kerb around the mound
         x, z = MOUND[0] + math.cos(a) * 10.4, MOUND[1] + math.sin(a) * 10.4
-        if rng.random() < .12 or z > MOUND[1] + 8.6:
+        if rng.random() < .12 or z > MOUND[1] + 6:
             continue
         scan(["stone_3", "stone_6"][rng.integers(2)], x, z, -a + math.pi / 2, .85, .36, .55, (rng.normal(0, .08), rng.normal(0, .08)), sink=.15, block=False)
     # --- Stones along the way in: the gate of the village, and lone ones that lead the eye up the hill.
@@ -261,8 +279,7 @@ def layout():
             ("stone_5", -5.4, 76.2, .35, 1.75, 4.7, 1.15, (.02, .07)), ("stone_1", 6.3, 78.6, -.4, 1.7, 2.7, 1.2, (-.03, -.06)),
             ("stone_4", -8.4, 78.9, 1.0, 1.3, 1.25, 1.1, (0, .1)), ("stone_1", -11.5, 33.0, .8, 1.2, 2.5, .9, (.05, -.08)),
             ("stone_5", 3.2, 12.0, 0, 1.0, 2.9, .7, (0, -.1)), ("stone_menhir", -12.6, -16.0, .3, 1.3, 2.7, .6, (.06, .05)),
-            ("stone_5", 3.0, -26.0, .1, 1.1, 3.1, .8, (.03, .06)),
-            ("stone_5", GATE[0][0], GATE[0][1], .35, 2.7, 6.8, 1.7, (.13, .03)), ("stone_menhir", GATE[1][0], GATE[1][1], -.25, 2.3, 5.2, 1.5, (.05, -.04)), ("stone_1", -44.0, 22.0, .8, 1.3, 2.4, 1.0, (.04, .1)),
+            ("stone_5", 3.0, -26.0, .1, 1.1, 3.1, .8, (.03, .06)), ("stone_1", -44.0, 22.0, .8, 1.3, 2.4, 1.0, (.04, .1)),
             ("stone_menhir", -54.0, -27.0, .6, 1.2, 2.6, .6, (.05, -.05)), ("stone_1", 36.0, 3.0, .2, 1.3, 2.2, 1.0, (0, .09))):
         scan(kind, x, z, yaw, w, h, d, t, sink=.35)
         taken.append((x, z, 1.6))
@@ -297,12 +314,13 @@ def layout():
     cliffs = []
     for kind, x, z, yaw, s, sink in ((1, 66.5, -34.0, 0.5, 1.05, 1.6), (0, 56.0, -30.5, .25, 1.0, 1.0), (1, 86, -22, 1.2, 1.1, 2.0), (0, 74.5, -36.5, -.4, 1.35, 1.2),
                                      (0, -76.5, 6, -1.6, 1.3, 2.2), (0, -77.0, -13, -1.5, 1.45, 2.5), (1, -70.5, -34, -1.2, .8, 2.4), (0, 40.0, -64.0, .8, 1.3, 1.5), (1, 28.0, -93.0, .7, 1.0, 3.0)):
+        if in_picture(x, z):
+            continue
         cliffs.append(["cliff_%d" % kind, x, round(float(ground(x, z)) - sink, 2), z, yaw, s])
 
     # --- Trees. One kind: wild olive, old ones big, young ones small.
     put("olive", LOOKOUT[0] + 1.0, LOOKOUT[1] - 7.5, 2.7, .6)
     taken.append((LOOKOUT[0] + 1, LOOKOUT[1] - 7.5, 6))
-    put("olive", 7.5, -55.5, 2.2, 1.1)     # behind the right-hand stone, as in the approved pictures
     put("olive", 11.8, 66.5, 1.75, 2.1)
     taken.append((11.8, 66.5, 3))
     put("olive", 9.5, 45.0, 2.1, .4)
@@ -333,7 +351,7 @@ def layout():
         x, z = edge(5, 44)()
         if abs(x) > 126 or abs(z) > 126 or float(slope(x, z)) > 1.0 or to_stream(x, z) < 6 or float(np.hypot(WAYOUT[:, 0] - x, WAYOUT[:, 1] - z).min()) < 4:
             continue
-        if (x < -60 and (abs(z + 2) < 40 or rng.random() < .6)) or (z < -80 and x < 25 and rng.random() < .9):
+        if (x < -60 and (abs(z + 2) < 40 or rng.random() < .6)) or (z < -80 and x < 25 and rng.random() < .35):
             continue          # the plain stays open for the elephants; nothing behind the stones
         tree = rng.random() < .33
         if any(math.hypot(x - a, z - b) < (4.6 if tree else 2.9) for a, b in woods):
@@ -347,13 +365,13 @@ def layout():
     sprinkle(["rock"], 80, inside, (.16, .5), .5, .8, .25)
     sprinkle(["branch"], 30, inside, (.9, 1.6), .2, .5)
     for line, w in PATHS:                     # stones kicked to the sides of the paths
-        for k in range(int(len(line) * 4)):
+        for k in range(int(len(line) * (0 if line is WAYIN else 4))):
             q = line[rng.integers(len(line))]
             a = rng.uniform(0, 6.28)
             r = w * abs(rng.normal(.85, .42))
             x, z = q[0] + math.cos(a) * r, q[1] + math.sin(a) * r
-            if abs(x) < 110 and abs(z) < 100 and to_stream(x, z) > 4.2 and not in_ring(x, z, -5) and math.hypot(x - .5, z - 64) > 8:
-                put("pebble", x, z, float(np.clip(rng.lognormal(-1.15, .5), .14, 1.1)), sink=.01)
+            if abs(x) < 110 and abs(z) < 100 and to_stream(x, z) > 4.2 and (line is WAYIN or not in_ring(x, z, -5)) and math.hypot(x - .5, z - 64) > 8:
+                put("pebble", x, z, float(np.clip(rng.lognormal(-0.95, .6), .16, 1.7)), sink=.01)
     for _ in range(260):                      # and washed up by the stream
         q = STREAM[rng.integers(len(STREAM))]
         a = rng.uniform(0, 6.28)
@@ -388,11 +406,10 @@ def layout():
             put("barley", FIELD[0] + a * ca - b * sa, FIELD[1] + a * sa + b * ca, rng.uniform(.82, 1.12))
 
     # --- Far hills: dots of bush and tree, thicker in the hollows.
-    distant = []
-    while len(distant) < 2300:
+    while len(distant) < 3400:
         a, r = rng.uniform(0, 2 * math.pi), 125 + 1150 * rng.random() ** 1.9
         x, z = math.sin(a) * r, -math.cos(a) * r
-        if max(abs(x), abs(z)) < 129:
+        if max(abs(x), abs(z)) < 129 or in_picture(x, z):
             continue
         y, thick = float(land(x, z)), float(fbm(np.array([[x * .009, 0, z * .009]]), 3, 440)[0])
         west = x < -60 and abs(z + 10) < 120
@@ -429,12 +446,13 @@ def layout():
 
 def footprints():
     """Huge bare feet, along the east path up to the stones: x, z, turn, left (-1) or right (1)."""
-    d = np.gradient(EAST, axis=0)
+    way = np.concatenate([EAST, WAYIN[8:]])
+    d = np.gradient(way, axis=0)
     d /= np.linalg.norm(d, axis=1)[:, None]
     out, left = [], 1
-    for i in range(int(len(EAST) * .56), len(EAST) - 6, 4):
+    for i in range(int(len(way) * .56), len(way) - 6, 4):
         left = -left
-        p, t = EAST[i], d[i]
+        p, t = way[i], d[i]
         out.append([round(float(v), 2) for v in (p[0] - t[1] * left * .42, p[1] + t[0] * left * .42, math.atan2(-t[0], -t[1]), left)])
     return out
 

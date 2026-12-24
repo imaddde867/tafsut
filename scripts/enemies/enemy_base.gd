@@ -21,6 +21,7 @@ extends Combatant
 
 var _knockback := Vector3.ZERO
 var _home := Vector3.ZERO
+var _home_turn := 0.0
 var _layer := 0                 ## Collision layer from the scene, restored on respawn.
 var _flash_t := 0.0
 var _flash_material := StandardMaterial3D.new()
@@ -39,6 +40,7 @@ func _ready() -> void:
 	label.visible = show_numbers
 	pivot.scale = Vector3.ONE * size
 	_home = global_position
+	_home_turn = pivot.rotation.y
 	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_flash_material.albedo_color = Color(1, 1, 1, 0.85)
@@ -126,6 +128,7 @@ func reset_fight() -> void:
 func _respawn() -> void:
 	_death_t = -1.0
 	global_position = _home
+	pivot.rotation.y = _home_turn
 	reset_physics_interpolation()
 	_knockback = Vector3.ZERO
 	health = max_health

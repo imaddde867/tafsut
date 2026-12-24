@@ -61,7 +61,7 @@ void vertex() {
 		vec3 cover = textureLod(ground_cover, (root.xz + 128.0) / 256.0, 0.0).rgb;
 		float amount = tall ? cover.r : cover.g;
 		float patches = noise(root.xz * 0.16);
-		float size = mix(0.72, 1.28, noise(root.xz * 0.09 + 30.0)) * mix(0.55, 1.0, smoothstep(random2, random2 + 0.4, amount));
+		float size = mix(0.85, 1.25, noise(root.xz * 0.09 + 30.0)) * mix(0.55, 1.0, smoothstep(random2, random2 + 0.4, amount));
 		// The player's camera, also while a shadow is drawn (there, "the camera" is the sun).
 		float eye = distance(MAIN_CAM_INV_VIEW_MATRIX[3].xz, root.xz);
 		float early = 0.9 + 0.2 * random;
@@ -97,7 +97,7 @@ void vertex() {
 		tip = mix(mix(tip, color_straw * 1.15, straw), color_green * vec3(2.0, 1.7, 2.1), green);
 	}
 	float along = planted ? clamp(height / 0.55, 0.0, 1.0) : min(UV.y, 1.0);
-	leaf_tone = mix(mix(base, vec3(0.03, 0.04, 0.012), 0.55), mix(base, tip, 0.5), along);
+	leaf_tone = mix(mix(base, vec3(0.03, 0.04, 0.012), 0.42), mix(base, tip, 0.65), along);
 	if (ears) {
 		leaf_tone = mix(leaf_tone, color_ear * mix(0.85, 1.15, random), COLOR.r);
 	}
@@ -114,7 +114,7 @@ void vertex() {
 	float lever = height * height * (1.0 / (0.35 + height));
 	push += vec3(lean.x, -dot(lean, lean) * 0.6 - near * 0.25, lean.y) * lever * keep;
 	VERTEX = VERTEX * keep + (transpose(turn) * push) / size2;
-	NORMAL = normalize(mix(NORMAL, transpose(turn) * vec3(0.0, 1.0, 0.0), 0.35));
+	NORMAL = normalize(mix(NORMAL, transpose(turn) * vec3(0.0, 1.0, 0.0), 0.6));
 }
 
 void fragment() {
@@ -122,5 +122,5 @@ void fragment() {
 	ALBEDO = tone * (1.0 - see_through);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.12;
-	BACKLIGHT = tone * see_through * 1.25;
+	BACKLIGHT = tone * see_through * 1.5;
 }

@@ -66,7 +66,7 @@ func _run() -> void:
 	if world and _env("HUD", "1") == "0":
 		for layer: String in ["HUD", "StoryUI"]:
 			(root.get_node("FirstValley/" + layer) as CanvasLayer).visible = false
-		root.get_node("FirstValley/Brute").process_mode = Node.PROCESS_MODE_DISABLED   # stands where he waits, without a health bar
+		root.get_node("FirstValley/Brute").set_physics_process(false)   # stands where he waits, without a health bar
 	if not _env("SHOTS", "").is_empty():
 		await _tour(_env("SHOTS", ""), world)
 		quit()

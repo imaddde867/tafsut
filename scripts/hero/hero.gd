@@ -193,6 +193,12 @@ var _stick_centered := true
 @onready var camera_rig: CameraRig = $CameraRig
 
 
+## Turns the hero and the camera at once, for when time or place has changed out of sight.
+func look_toward(yaw: float) -> void:
+	pivot.rotation.y = yaw
+	camera_rig.jump_to(yaw)
+
+
 func _ready() -> void:
 	super()
 	weapon_pivot.rotation_degrees = WEAPON_REST

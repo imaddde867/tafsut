@@ -81,6 +81,12 @@ void fragment() {
 	vec3 gold = mix(vec3(0.32, 0.24, 0.105), vec3(0.45, 0.355, 0.18), smoothstep(0.35, 0.6, patches));
 	gold = mix(gold, vec3(0.145, 0.150, 0.045), clamp(cover.b * 0.9 + smoothstep(0.52, 0.70, broad) * 0.65, 0.0, 1.0));
 	gold = mix(gold, vec3(0.27, 0.20, 0.115), smoothstep(0.42, 0.30, broad) * 0.6);
+	// The hills around: olive, gold and dun in the patches of the approved pictures, bare earth where steep.
+	float tone = layers(at * 0.03 + 5.0) * 1.05;
+	vec3 hills = mix(vec3(0.10, 0.115, 0.040), vec3(0.23, 0.20, 0.075), smoothstep(0.36, 0.48, tone));
+	hills = mix(mix(hills, vec3(0.32, 0.24, 0.105), smoothstep(0.48, 0.56, tone)), vec3(0.13, 0.13, 0.05), smoothstep(0.56, 0.68, tone));
+	hills = mix(vec3(0.27, 0.23, 0.18), hills, mix(0.2, 1.0, smoothstep(0.72, 0.93, steep_side.y)));
+	gold = mix(gold, hills, smoothstep(70.0, 150.0, away));
 	float grassy = clamp(cover.r * 0.9 + cover.g * 0.45, 0.0, 1.0);
 	color = mix(color, gold, grassy * mix(0.92, 0.28, near));
 

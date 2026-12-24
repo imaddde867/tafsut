@@ -9,8 +9,10 @@ Coordinates are Godot's (x east, y up, -z north), 1 unit = 1 m:
                      start (0,86)
 """
 import math
+import os
 
 import numpy as np
+from scipy.ndimage import map_coordinates, spline_filter
 from scipy.spatial import cKDTree
 
 
@@ -78,22 +80,23 @@ def curve(pts, step=0.5):
 
 
 VILLAGE = (0.0, 62.0)
-RING = (-6.0, -64.0)          # center of the ring of stones
-RING_AX = (22.0, 24.0)        # its half axes
-MOUND = (-6.0, -76.0)
+PICTURE = (-6.2, -28.1)       # where the approved pictures begin: ring_picture.npz holds their stones, plants and hills
+RING = (-6.2, -58.1)          # center of the ring of stones
+RING_AX = (27.0, 27.0)        # its half axes
+MOUND = (-6.0, -74.0)
 FIGHT = (-6.0, -57.5)         # open ground in front of the mound
-GATE_FIRES = [(-9.9, -38.3), (-1.7, -39.8)]   # burning on both sides of the way into the ring
-GATE = [(-13.4, -41.6), (3.2, -41.4)]         # the two great stones
+GATE_FIRES = [(-9.9, -38.3), (-1.9, -39.7)]   # burning on both sides of the way into the ring
 SPRING = (57.0, -21.0)
 LOOKOUT = (-61.0, -3.0)
 
-EAST = curve([(0, 90), (1, 74), (5, 60), (18, 46), (33, 32), (40, 15), (41, -2), (43, -17), (34, -30), (19, -36), (7, -34), (-2.5, -36), (-4.6, -41), (-4.5, -50)])
-WEST = curve([(1, 74), (-8, 60), (-22, 48), (-38, 36), (-51, 18), (-57, -2), (-50, -22), (-36, -36), (-20, -37), (-9, -36), (-5, -40), (-5, -50)])
-MID = curve([(4, 60), (2, 44), (-6, 26), (-3, 8), (-9, -10), (-6, -28), (-5, -42)])
+EAST = curve([(0, 90), (1, 74), (5, 60), (18, 46), (33, 32), (40, 15), (41, -2), (43, -17), (34, -30), (19, -34), (6, -29.5), (-3, -28), (-6, -30.5)])
+WEST = curve([(1, 74), (-8, 60), (-22, 48), (-38, 36), (-51, 18), (-57, -2), (-50, -22), (-36, -36), (-22, -34), (-12, -29), (-6, -30.5)])
+MID = curve([(4, 60), (2, 44), (-6, 26), (-3, 8), (-9, -10), (-7, -24), (-6, -30.5)])
+WAYIN = np.array([(1.1 * math.sin(y * 0.16) + 0.2 + PICTURE[0], PICTURE[1] - y) for y in np.arange(-2.5, 37, 0.5)])   # the narrow way of the pictures
 FORD = curve([(40, 12), (49, 8), (60, 5), (72, -2)])
 TOSPRING = curve([(43, -17), (50, -19), (54, -20)])
 WAYOUT = curve([(0, 88), (-2, 100), (-8, 126)])
-PATHS = [(EAST, 1.7), (WEST, 1.6), (MID, 0.75), (FORD, 1.1), (TOSPRING, 1.0), (WAYOUT, 1.6)]
+PATHS = [(EAST, 1.7), (WEST, 1.6), (MID, 0.75), (FORD, 1.1), (TOSPRING, 1.0), (WAYOUT, 1.6), (WAYIN, 0.9)]
 STREAM = curve([(140, -66), (112, -56), (88, -46), (70, -32), (58, -20), (52, -6), (50, 8), (47, 24), (45, 38), (54, 54), (74, 66), (100, 78), (140, 92)])
 STREAM_LEN = len(STREAM) * 0.5
 UPSTREAM = curve([(140, -66), (175, -80), (215, -90), (262, -118), (330, -150)])     # beyond the valley, only seen from afar
@@ -161,8 +164,8 @@ def country(x, z):
     turn = turn + 9 * vnoise(p * 0.004, 501)
     west = smooth(-22, -48, turn) * smooth(-150, -118, turn)
     # The hills keep low behind the standing stones, so those stand against the sky.
-    gap = np.exp(-((turn + 4) / 17.0) ** 2)
-    amp = (1 - west) * (1 - 0.62 * gap)
+    gap = smooth(46, 24, np.abs(turn))
+    amp = (1 - west) * (1 - 0.94 * gap)
     near = smooth(120, 460, r) * 46 * (0.62 + 1.0 * fbm(p * 0.0062, 4, 502))
     mid = smooth(420, 1500, r) * 120 * (0.15 + 0.95 * ridged(p * 0.0017, 5, 503))
     high = smooth(1300, 2900, r) * 330 * (0.1 + 1.0 * ridged(p * 0.00085, 6, 504))
@@ -170,6 +173,33 @@ def country(x, z):
     shore = r + 170 * vnoise(p * 0.0035, 507)
     plain = plain - (plain - SEA + 7) * smooth(650, 860, shore)
     return amp * (near + mid + high) + plain * west + (1 - west) * 2.0
+
+
+_picture = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ring_picture.npz"))
+_hills = spline_filter(_picture["hills"].astype(np.float64), 3)    # every 4 m, from (-560, -20) on; made once from the pictures' own scene
+
+
+def picture_hills(x, z):
+    """The rolling hills behind the ring in the approved pictures, and how much they count here (0-1)."""
+    px, py = np.asarray(x, float) - PICTURE[0], PICTURE[1] - np.asarray(z, float)
+    px, py = np.broadcast_arrays(px, py)
+    h = map_coordinates(_hills, [np.atleast_1d(py + 20) / 4, np.atleast_1d(px + 560) / 4], order=3, prefilter=False, mode="nearest").reshape(px.shape)
+    w = smooth(-10, 16, py - 32 - 0.5 * np.abs(px)) * smooth(700, 520, py) * smooth(530, 400, np.abs(px))
+    return h, w
+
+
+def picture_pieces(*kinds):
+    """Pieces of the approved pictures, set down here: 3x4 matrices, with the height above the ground in place of y."""
+    a = np.concatenate([_picture[k] for k in _picture.files if k.startswith(kinds)]).astype(float)
+    a[:, 0, 3] += PICTURE[0]
+    a[:, 2, 3] += PICTURE[1]
+    return a
+
+
+def in_picture(x, z):
+    """Here everything stands as in the pictures, and nothing else may."""
+    px, py = x - PICTURE[0], PICTURE[1] - z
+    return math.hypot(px, py - 30) < 29.5 or (abs(px) < 12 and -1 < py < 10) or float(picture_hills(x, z)[1]) > 0.4
 
 
 def land(x, z):
@@ -182,7 +212,7 @@ def land(x, z):
     h = 4.4 + 1.3 * fbm(p * 0.02, 3, 401) + smooth(0, 4, dp) * (0.55 * fbm(p * 0.09, 3, 402))
     h = h + 2.0 * bump(x, z, VILLAGE, 16, 40)
     # The hill of the stones: a broad flat top with a steep back.
-    hill = bump(x, z, (RING[0], RING[1] - 2), 25, 56)
+    hill = bump(x, z, (RING[0], RING[1] - 6), 25, 56)
     h = h + 8.0 * hill
     # West ridge, ending in an escarpment over the plain.
     h = h + 6.0 * smooth(20, 4, np.abs(x + 62)) * smooth(52, 18, np.abs(z + 2)) * (x > -80)
@@ -199,12 +229,14 @@ def land(x, z):
     rim = smooth(100, 185, np.maximum(np.abs(x), np.abs(z)))
     h = h * (1 - rim) + country(x, z) * rim
     # Even out the paths, the village green and the ground inside the stones.
-    flat_v, flat_r = bump(x, z, VILLAGE, 12, 24), bump(x, z, (RING[0], RING[1] + 3), 19, 30)
+    flat_v, flat_r = bump(x, z, VILLAGE, 12, 24), bump(x, z, (RING[0], RING[1]), 27, 38)
     h = h * (1 - flat_v) + 6.5 * flat_v
     h = h * (1 - flat_r) + 12.6 * flat_r
     way_in = bump(x, z, (-6, -35.5), 9.5, 31)          # level before the great stones, so the whole ring lies open to the eye
     h = h * (1 - way_in) + 12.6 * way_in
-    h = h + 2.9 * smooth(10.5, 1.5, np.hypot(x - MOUND[0], z - MOUND[1]))
+    hills, w = picture_hills(x, z)
+    h = h * (1 - w) + (12.6 + hills) * w
+    h = h + 0.7 * smooth(10.5, 1.5, np.hypot(x - MOUND[0], z - MOUND[1]))
     # Cut the stream bed.
     lvl = water_level(js * 0.5 / STREAM_LEN)
     pool = bump(x, z, (55.5, -15.5), 2.0, 5.5)
@@ -252,29 +284,3 @@ def ground(x, z):
 
 def slope(x, z):
     return np.hypot(ground(x + 1, z) - ground(x - 1, z), ground(x, z + 1) - ground(x, z - 1)) / 2
-
-
-def ring_stones():
-    """x, z, yaw, width, height, depth, fallen. Openings: south (path), west (as at Mzora), a collapsed gap in the east."""
-    rng = np.random.default_rng(167)
-    out = []
-    a = 0.0
-    while a < 2 * math.pi:
-        x, z = RING[0] + math.sin(a) * RING_AX[0], RING[1] + math.cos(a) * RING_AX[1]  # a = 0 south, 90 deg = east
-        w = rng.uniform(0.62, 1.05)
-        deg = math.degrees(a)
-        a += (w + rng.uniform(0.12, 0.42)) / 23.0
-        if min(deg, 360 - deg) < 8.5 or abs(deg - 272) < 8:
-            continue
-        gone = abs(deg - 98) < 9
-        h = float(np.clip(rng.gamma(9, 0.17), 0.7, 2.9))
-        yaw = math.radians(deg) + rng.normal(0, 0.09)
-        if gone and rng.random() < 0.62:
-            continue
-        fallen = gone or rng.random() < 0.035
-        out.append([x, z, yaw, w, h * (1.25 if fallen else 1), rng.uniform(0.45, 0.7), fallen])
-    # The tall ones on the west side, by the opening. The real tallest is called El Uted, "the peg".
-    out += [[-28.6, -60.2, 1.5, 1.15, 5.4, 0.85, False], [-28.9, -68.4, 1.62, 1.05, 4.1, 0.8, False],
-            [-16.9, -43.0, 0.4, 2.1, 4.6, 1.4, False], [6.6, -43.6, 2.4, 1.8, 3.9, 1.3, False]]
-    # The entrance of the approved pictures: two great stones, placed in build_land.py, and nothing small beside them.
-    return [s for s in out if s[4] > 3.8 or min(math.hypot(s[0] - g[0], s[1] - g[1]) for g in GATE + [(-16.9, -43.0), (6.6, -43.6)]) > 2.3]

@@ -73,15 +73,15 @@ def tuft(name, blades, height, radius, width, points, heads=0, head_count=7):
     for i in range(blades):
         a, r = rng.uniform(0, 2 * math.pi), radius * rng.random() ** 0.6
         h = height * rng.uniform(0.45, 1.1)
-        d = WIND + rng.normal(0, 0.45, 3) * [1, 0, 1]
-        end = t.blade(r * math.cos(a), r * math.sin(a), h, width * rng.uniform(0.6, 1.3), d * rng.uniform(0.25, 0.6) * h, points, 0.22)
+        d = WIND + rng.normal(0, 0.36, 3) * [1, 0, 1]
+        end = t.blade(r * math.cos(a), r * math.sin(a), h, width * rng.uniform(0.6, 1.3), d * rng.uniform(0.35, 0.85) * h, points, 0.22)
         if i < heads:
             t.head(end, d / np.linalg.norm(d), 0.12, head_count)
     t.write(name)
 
 
 if __name__ == "__main__":
-    for k, (height, heads) in enumerate([(0.70, 2), (0.86, 5), (0.62, 0)]):
+    for k, (height, heads) in enumerate([(0.76, 0), (0.92, 2), (0.68, 0)]):
         tuft("grass_%d_near" % k, 38, height, 0.26, 0.0034, 4, heads, 6)
         tuft("grass_%d_light" % k, 19, height, 0.26, 0.0058, 3)
     tuft("grass_far", 16, 0.74, 0.40, 0.013, 3)

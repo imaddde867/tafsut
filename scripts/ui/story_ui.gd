@@ -27,10 +27,17 @@ var _more: Label
 var _place: Label
 var _place_tween: Tween
 var _text_tween: Tween
+var _dark: ColorRect
 
 
 func _ready() -> void:
 	_hero = get_tree().get_first_node_in_group("player") as Hero
+	_dark = ColorRect.new()
+	_dark.color = Color.BLACK
+	_dark.modulate.a = 0.0
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_dark)
 	_prompt = _label(22, CREAM)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.visible = false
@@ -110,6 +117,13 @@ func announce(text: String, hold := 2.2) -> void:
 	_place_tween.tween_property(_place, "modulate:a", 1.0, 0.8)
 	_place_tween.tween_interval(hold)
 	_place_tween.tween_property(_place, "modulate:a", 0.0, 1.2)
+
+
+## Darkens the whole picture (1) or clears it again (0).
+func fade(darkness: float, seconds: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(_dark, "modulate:a", darkness, seconds)
+	await tween.finished
 
 
 func is_talking() -> bool:

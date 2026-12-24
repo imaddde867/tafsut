@@ -55,6 +55,14 @@ var _query := PhysicsShapeQueryParameters3D.new()
 @onready var camera: Camera3D = $Camera
 
 
+## Stands behind the target at once, without gliding there.
+func jump_to(yaw: float) -> void:
+	_target_yaw = yaw
+	_target_pitch = deg_to_rad(default_pitch_deg)
+	rotation = Vector3(_target_pitch, yaw, 0.0)
+	global_position = target.global_position + Vector3(0, pivot_height, 0)
+
+
 func _ready() -> void:
 	if target == null:
 		target = get_parent() as Node3D

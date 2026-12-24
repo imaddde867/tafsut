@@ -17,5 +17,5 @@ func _process(delta: float) -> void:
 	_t += delta
 	var slow := _noise.get_noise_2d(_t * 1.6, 0.0)
 	var fast := _noise.get_noise_2d(_t * 7.0, 20.0)
-	light_energy = base * (1.0 + 0.30 * slow + 0.22 * fast)
-	position = _at + Vector3(_noise.get_noise_2d(_t * 3.0, 40.0), 0.6 * fast, _noise.get_noise_2d(_t * 3.0, 60.0)) * 0.07
+	light_energy = base * (1.0 + 0.18 * slow + 0.09 * fast)
+	position = _at + Vector3(_noise.get_noise_2d(_t * 3.0, 40.0), 0.6 * fast, _noise.get_noise_2d(_t * 3.0, 60.0)) * 0.03

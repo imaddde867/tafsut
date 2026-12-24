@@ -45,7 +45,7 @@ const PLANTS := {
 	"barley": {"shapes": ["barley_0", "barley_1"], "from": NATURE, "a": Vector3(0.55, 0.42, 0.16), "b": Vector3(0.66, 0.50, 0.20), "tip": Vector3(0.78, 0.60, 0.28), "ear": Vector3(0.80, 0.58, 0.27), "bend": 0.20, "far": 90.0},
 }
 ## Scanned stones and wood lying about: the file, and how far they are drawn.
-const SCATTER := {"rock": ["rocks", 0.0], "pebble": ["pebbles_a", 38.0], "branch": ["branches", 60.0]}
+const SCATTER := {"rock": ["rocks", 0.0], "pebble": ["pebbles_a", 38.0], "grit": ["pebbles_b", 38.0], "branch": ["branches", 60.0]}
 
 var _size := 0
 var _cell := 1.0
@@ -214,7 +214,7 @@ func _set_stones(data: Dictionary) -> void:
 func _red_rock(mesh: Mesh) -> Material:
 	if not _meshes.has(mesh):
 		var m := mesh.surface_get_material(0).duplicate() as BaseMaterial3D
-		m.albedo_color = Color(0.92, 0.74, 0.60)
+		m.albedo_color = Color(0.97, 0.85, 0.74)
 		_meshes[mesh] = m
 	return _meshes[mesh]
 
@@ -325,7 +325,7 @@ func _square_of_tufts(side: float, per_meter: float, shapes: int) -> Array:
 		for i in n:
 			var at := Vector3((i + rng.randf()) * step - side * 0.5, 0, (j + rng.randf()) * step - side * 0.5)
 			# all lean a little the same way, as the wind has combed them
-			all.append(Transform3D(Basis(Vector3.UP, rng.randfn(0.0, 0.7)).scaled(Vector3.ONE * rng.randf_range(0.8, 1.25)), at))
+			all.append(Transform3D(Basis(Vector3.UP, rng.randfn(0.0, 0.4)).scaled(Vector3.ONE * rng.randf_range(0.8, 1.25)), at))
 	for i in range(all.size() - 1, 0, -1):
 		var other := rng.randi() % (i + 1)
 		var kept := all[i]
@@ -363,7 +363,7 @@ func _plant_all(items: Dictionary) -> void:
 	for kind: String in SCATTER:
 		var shapes := _all_meshes(SCANS + SCATTER[kind][0] + ".glb")
 		for i in shapes.size():
-			_batches(shapes[i], _every(items[kind], i, shapes.size()), SCATTER[kind][1], _dusty(shapes[i]) if kind == "pebble" else null)
+			_batches(shapes[i], _every(items[kind], i, shapes.size()), SCATTER[kind][1], _dusty(shapes[i]) if kind in ["pebble", "grit"] else null)
 	for kind: String in ["bush_0", "bush_1", "bush_2", "olive"]:
 		for it: Array in items[kind]:
 			var where := _where(it)
@@ -375,7 +375,7 @@ func _plant_all(items: Dictionary) -> void:
 ## Path stones carry the dust of the path.
 func _dusty(mesh: Mesh) -> Material:
 	var material := mesh.surface_get_material(0).duplicate() as StandardMaterial3D
-	material.albedo_color = Color(0.72, 0.62, 0.50)
+	material.albedo_color = Color(0.98, 0.88, 0.78)
 	return material
 
 

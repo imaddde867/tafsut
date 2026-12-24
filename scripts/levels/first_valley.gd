@@ -14,6 +14,8 @@ const PLACES := [
 	["The stone that never arrived", Vector2(71, -2), 7.0],
 ]
 const PEN := Vector3(27.0, 0, 54.0)
+## Where one sees the whole ring open up, with a fire on each side of the way in (x, z).
+const RING_VIEW := Vector2(-5.9, -25.5)
 
 var brute_beaten := false
 var goat_following := false
@@ -29,7 +31,8 @@ var _thanking := false  ## The shepherd's thanks are being spoken now.
 @onready var ui: StoryUI = $StoryUI
 @onready var goat: Goat = $Life/LostGoat
 @onready var goat_call: Interactable = $Life/LostGoat/Call
-@onready var ring_smoke: GPUParticles3D = $Life/RingFire/Smoke
+@onready var ring_fires: Array[CampFire] = [$Life/RingFire/Fire, $Life/RingFire2/Fire]
+@onready var look: ValleyLook = $Look
 
 
 func _ready() -> void:
@@ -37,6 +40,8 @@ func _ready() -> void:
 	ui.conversation_ended.connect(_on_conversation_ended)
 	hero.respawned.connect(_on_hero_respawned)
 	brute.health_changed.connect(_on_brute_health)
+	add_to_group("look_listener")
+	set_hour(look.hour)
 	goat.mood = Goat.Mood.STAY
 	goat_call.enabled = false
 
@@ -58,12 +63,46 @@ func _physics_process(_delta: float) -> void:
 		goat.home_radius = 3.0
 
 
+## The giant only comes to the stones at night, and lights his fires. By day the place is empty and cold.
+func set_hour(hour: ValleyLook.Hour) -> void:
+	var here := hour == ValleyLook.Hour.NIGHT and not brute_beaten
+	$Life/NightLights.visible = here
+	for fire in ring_fires:
+		fire.burning = here
+	$Life/RingFire/Smoke.emitting = here
+	$Life/RingFire/Sound.stream_paused = not here
+	$Life/RingFire2/Sound.stream_paused = not here
+	$Life/RingAshes.enabled = hour != ValleyLook.Hour.NIGHT and not brute_beaten
+	if here == brute.is_in_group("enemy") or brute_beaten:
+		return
+	brute.visible = here
+	brute.process_mode = Node.PROCESS_MODE_INHERIT if here else Node.PROCESS_MODE_DISABLED
+	if here:
+		brute.add_to_group("enemy")
+		brute.reset_fight()
+	else:
+		brute.remove_from_group("enemy")
+
+
+## The screen goes dark, time passes, and the hero sees the place again in another light.
+func pass_time(until: ValleyLook.Hour, stand: Vector2, toward: Vector2) -> void:
+	hero.process_mode = Node.PROCESS_MODE_DISABLED
+	await ui.fade(1.0, 1.1)
+	hero.global_position = Vector3(stand.x, $World.height(stand.x, stand.y) + 0.05, stand.y)
+	hero.look_toward(atan2(stand.x - toward.x, stand.y - toward.y))
+	hero.reset_physics_interpolation()
+	look.set_hour(until)
+	await get_tree().create_timer(0.7, false).timeout
+	hero.process_mode = Node.PROCESS_MODE_INHERIT
+	await ui.fade(0.0, 1.6)
+
+
 func _on_brute_health(current: int, _maximum: int) -> void:
 	if current > 0 or brute_beaten:
 		return
 	brute_beaten = true
 	goat_call.enabled = true
-	ring_smoke.emitting = false
+	$Life/RingFire/Smoke.emitting = false
 	await get_tree().create_timer(2.0, false).timeout
 	ui.announce("The stones are quiet again", 3.0)
 
@@ -77,6 +116,10 @@ func _on_hero_respawned() -> void:
 ## Only a talk heard to the end counts, so walking away early never loses a line of the story.
 func _on_conversation_ended(id: StringName) -> void:
 	_met[id] = true
+	if id == &"ring_ashes":
+		pass_time(ValleyLook.Hour.NIGHT, RING_VIEW, Vector2(-6.4, -43.0))
+	elif id == &"village_fire":
+		pass_time(ValleyLook.Hour.DAY if look.hour == ValleyLook.Hour.NIGHT else ValleyLook.Hour.NIGHT, Vector2(2.6, 67.0), Vector2(0.5, 60.0))
 	if id == &"shepherd" and _thanking:
 		_met[&"thanked"] = true
 		ui.announce("That is all the land there is, for now. Keep wandering.", 4.5)
@@ -137,6 +180,12 @@ func _lines_for(id: StringName) -> PackedStringArray:
 			return ["The water is cold and tastes of stone. You feel whole again.", "(Health restored. If you fall, you wake up here.)"]
 		&"tracks":
 			return ["Bare feet, twice as long as yours, pressed deep. They go up toward the stones.", "Between them, small hooves. Running."]
+		&"ring_ashes":
+			return ["Ashes, still warm. Someone lights fires here, one on each side of the way in.", "You sit down among the stones and wait for the dark."]
+		&"village_fire":
+			if look.hour == ValleyLook.Hour.NIGHT:
+				return ["You stay by the fire until the sky turns pale."]
+			return ["You sit by the fire until the stars come out."]
 		&"lost_stone":
 			return ["A standing stone, cut and roped, still lying on its rollers.", "Someone meant to bring it to the ring. The ropes are old. Nobody came back for it."]
 		&"peg":
