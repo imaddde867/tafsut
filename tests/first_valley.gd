@@ -1,7 +1,7 @@
 extends SceneTree
 ## Checks the first valley: every path can be walked, nobody can leave the land, the giant finds
 ## the hero around the stones, the small story works in any order, and fights come out as intended.
-## Run:  godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd -- [walk edge brute chase home story fight]
+## Run:  godot --headless --fixed-fps 60 --path . --script res://tests/first_valley.gd -- [walk edge brute chase home story fight night]
 ## The parts are independent, so they can run side by side. No names = all of them.
 
 const LEVEL := "res://scenes/levels/first_valley.tscn"
@@ -21,7 +21,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var parts := OS.get_cmdline_user_args()
-	for part: String in ["walk", "edge", "brute", "chase", "home", "story", "fight"]:
+	for part: String in ["walk", "edge", "brute", "chase", "home", "story", "fight", "night"]:
 		if parts.is_empty() or part in parts:
 			print("-- ", part)
 			await call("_" + part)
@@ -68,6 +68,7 @@ func fresh() -> void:
 	world = level.get_node("World")
 	hero = level.get_node("Hero")
 	brute = level.get_node("Brute")
+	level.look.set_hour(ValleyLook.Hour.NIGHT)   # the giant is only there at night
 	# The giant's walking map is prepared in the background, in real time; tests run faster than that.
 	var map := brute.get_world_3d().navigation_map
 	for i in 1000:
@@ -143,8 +144,8 @@ func talk() -> Array[String]:
 
 func _walk() -> void:
 	var routes := {
-		"east path": [[1, 85], [1, 74], [5, 61], [18, 46], [33, 32], [40, 15], [41, -2], [43, -17], [34, -30], [19, -36], [6, -35], [-3, -39], [-4, -50]],
-		"west path": [[1, 85], [1, 74], [-8, 60], [-22, 48], [-38, 36], [-51, 18], [-57, -2], [-50, -22], [-36, -36], [-20, -37], [-9, -36], [-5, -40], [-5, -50]],
+		"east path": [[1, 85], [1, 74], [5, 61], [18, 46], [33, 32], [40, 15], [41, -2], [43, -17], [34, -30], [19, -34], [6, -29.5], [-3, -28], [-6, -30.5], [-5, -42], [-5, -50]],
+		"west path": [[1, 85], [1, 74], [-8, 60], [-22, 48], [-38, 36], [-51, 18], [-57, -2], [-50, -22], [-37, -34], [-24, -28.5], [-13, -26.5], [-6, -29.5], [-5, -42], [-5, -50]],
 		"middle path": [[4, 60], [2, 44], [-6, 26], [-3, 8], [-9, -10], [-6, -28], [-5, -42], [-5, -50]],
 		"ford to the lost stone": [[40, 12], [49, 8], [60, 5], [69, 0]],
 		"path to the falling water": [[43, -17], [50, -19]],
@@ -494,3 +495,25 @@ func _one_fight(bot: String) -> bool:
 			act("attack")
 			cooldown = 12
 	return false
+
+
+## By day the ring is empty; resting at the ashes brings the night, the fires and the giant.
+func _night() -> void:
+	await fresh()
+	level.look.set_hour(ValleyLook.Hour.DAY)
+	await phys(5)
+	check("by day no giant and no fire", not brute.visible and not brute.is_in_group("enemy") and not level.ring_fires[0].burning)
+	place(hero, Vector2(brute._home.x, brute._home.z))
+	await phys(60)
+	check("one can stand where he will be", hero.health == hero.max_health and flat(hero).distance_to(Vector2(brute._home.x, brute._home.z)) < 0.5)
+	level._on_conversation_ended(&"ring_ashes")
+	await phys(60 * 5)
+	check("after the rest it is night and he is there", level.look.hour == ValleyLook.Hour.NIGHT and brute.visible and level.ring_fires[1].burning and brute.state == Brute.State.IDLE,
+		"state %s" % brute.state)
+	check("the hero looks at the ring from the way in", flat(hero).distance_to(level.RING_VIEW) < 1.0, str(flat(hero)))
+	brute.take_hit(HitData.make(99999, Vector3.ZERO, 0.0, hero, false))
+	await phys(60 * 3)
+	level.look.set_hour(ValleyLook.Hour.DAY)
+	level.look.set_hour(ValleyLook.Hour.NIGHT)
+	await phys(5)
+	check("once beaten he stays away", brute.is_dead() and not level.ring_fires[0].burning)

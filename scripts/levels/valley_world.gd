@@ -375,7 +375,7 @@ func _plant_all(items: Dictionary) -> void:
 ## Path stones carry the dust of the path.
 func _dusty(mesh: Mesh) -> Material:
 	var material := mesh.surface_get_material(0).duplicate() as StandardMaterial3D
-	material.albedo_color = Color(0.98, 0.88, 0.78)
+	material.albedo_color = Color(0.80, 0.82, 0.80)
 	return material
 
 

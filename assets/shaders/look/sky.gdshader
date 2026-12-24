@@ -14,11 +14,12 @@ uniform float haze_top = 0.42;           // height on the sky where the haze end
 uniform vec3 tint = vec3(1.0);
 uniform float brightest = 3.0;
 uniform vec3 disc_color = vec3(1.0, 0.72, 0.42);
+uniform float lift = 0.0;                // looks higher into the picture, past the mountains photographed with it
 uniform float disc = 1.0;                // how strongly the sun itself is drawn
 
 void sky() {
 	float turn = atan(EYEDIR.x, -EYEDIR.z) - atan(sun_direction.x, -sun_direction.z);
-	vec2 uv = vec2(sun_in_picture + turn / TAU, acos(clamp(EYEDIR.y, -1.0, 1.0)) / PI);
+	vec2 uv = vec2(sun_in_picture + turn / TAU, atan(length(EYEDIR.xz), EYEDIR.y * (lift > 0.0 ? 0.95 : 1.0) + lift) / PI);
 	vec3 picture = textureLod(panorama, uv, 0.0).rgb * brightness;
 	picture = mix(vec3(max(picture.r, max(picture.g, picture.b))), picture, saturation);
 	picture = min(picture * tint, vec3(brightest));

@@ -125,7 +125,8 @@ visible = false
 [node name="FireGlow" type="OmniLight3D" parent="Life/NightLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.1, 1.4)
 light_color = Color(1, 0.7, 0.44, 1)
-light_energy = 6.5
+light_energy = 3.5
+light_specular = 0.0
 omni_range = 14.0
 omni_attenuation = 2.0
 

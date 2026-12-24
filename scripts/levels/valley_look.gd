@@ -89,6 +89,7 @@ func set_hour(new_hour: Hour) -> void:
 	_sky.set_shader_parameter("tint", h.sky_tint)
 	_sky.set_shader_parameter("brightest", h.sky_max)
 	_sky.set_shader_parameter("disc", h.disc)
+	_sky.set_shader_parameter("lift", 0.42 if hour == Hour.NIGHT else 0.0)
 	_sky.set_shader_parameter("haze_strength", h.haze_strength)
 	_sky.set_shader_parameter("haze_top", h.haze_top)
 	_sky.set_shader_parameter("ground_color", h.from_ground)
