@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/near_far.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/house_round_c.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/house_round_c_far.glb" id="3"]
+
+[node name="HouseRoundC" type="Node3D"]
+script = ExtResource("1")
+near_until = 34.0
+ember_at = Vector3(0, 0.45, -0.1)
+ember_light = 1
+
+[node name="Near" parent="." instance=ExtResource("2")]
+
+[node name="Far" parent="." instance=ExtResource("3")]

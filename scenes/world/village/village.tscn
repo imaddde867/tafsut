@@ -1,0 +1,356 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/basket_barley.glb" id="v0"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/basket_figs.glb" id="v1"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/basket_olives.glb" id="v2"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/basket_wool.glb" id="v3"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/bowls.glb" id="v4"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/drying_rack.glb" id="v5"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/firewood.glb" id="v6"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/hide_frame.glb" id="v7"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/house_long.tscn" id="v8"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/house_round_a.tscn" id="v9"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/house_round_b.tscn" id="v10"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/house_round_c.tscn" id="v11"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/house_square.tscn" id="v12"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/jar_medium_a.glb" id="v13"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/jar_medium_b.glb" id="v14"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/jar_store_a.glb" id="v15"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/jar_store_b.glb" id="v16"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/log_seat.glb" id="v17"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/loom.glb" id="v18"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/pot_round.glb" id="v19"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/raised_store.tscn" id="v20"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/sheaves.glb" id="v21"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/stone_wall_a.tscn" id="v22"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/stone_wall_b.tscn" id="v23"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/stone_wall_c.tscn" id="v24"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/thorn_fence_a.tscn" id="v25"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/thorn_fence_b.tscn" id="v26"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/thorn_fence_c.tscn" id="v27"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/tools.glb" id="v28"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/water_skin.glb" id="v29"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/wattle_fence.tscn" id="v30"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/wooden_bowl.glb" id="v31"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/work_mat.glb" id="v32"]
+[ext_resource type="Script" path="res://scripts/world/village.gd" id="s"]
+
+[node name="Village" type="Node3D"]
+script = ExtResource("s")
+
+[node name="Houses" type="Node3D" parent="."]
+
+[node name="HouseRoundB1" parent="Houses" groups=["on_ground"] instance=ExtResource("v10")]
+transform = Transform3D(0.6010, 0, -0.8414, 0, 1.0340, 0, 0.8414, 0, 0.6010, -13.50, 0, 73.00)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="HouseRoundC1" parent="Houses" groups=["on_ground"] instance=ExtResource("v11")]
+transform = Transform3D(0.6757, 0, 0.7372, 0, 1.0000, 0, -0.7372, 0, 0.6757, 12.50, 0, 74.00)
+tint = Color(1.000, 0.973, 0.933, 1)
+
+[node name="HouseRoundA1" parent="Houses" groups=["on_ground"] instance=ExtResource("v9")]
+transform = Transform3D(-0.1354, 0, -1.0291, 0, 1.0380, 0, 1.0291, 0, -0.1354, -18.50, 0, 60.50)
+tint = Color(0.953, 0.925, 0.894, 1)
+
+[node name="HouseRoundB2" parent="Houses" groups=["on_ground"] instance=ExtResource("v10")]
+transform = Transform3D(-0.1448, 0, 0.9895, 0, 1.0000, 0, 0.9895, 0, 0.1448, 21.00, 0, 66.00)
+tint = Color(0.937, 0.890, 0.839, 1)
+
+[node name="HouseRoundA2" parent="Houses" groups=["on_ground"] instance=ExtResource("v9")]
+transform = Transform3D(-0.8862, 0, -0.4633, 0, 1.0000, 0, -0.4633, 0, 0.8862, -11.00, 0, 85.00)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="HouseRoundB3" parent="Houses" groups=["on_ground"] instance=ExtResource("v10")]
+transform = Transform3D(0.8419, 0, 0.4736, 0, 0.9660, 0, -0.4736, 0, 0.8419, 14.00, 0, 87.00)
+tint = Color(0.902, 0.867, 0.831, 1)
+
+[node name="HouseSquare1" parent="Houses" groups=["on_ground"] instance=ExtResource("v12")]
+transform = Transform3D(-0.4794, 0, 0.8776, 0, 1.0000, 0, -0.8776, 0, -0.4794, 14.50, 0, 57.00)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="HouseLong1" parent="Houses" groups=["on_ground"] instance=ExtResource("v8")]
+transform = Transform3D(0.9394, 0, 0.3429, 0, 1.0000, 0, -0.3429, 0, 0.9394, -29.00, 0, 71.00)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="JarStoreA1" parent="Things" groups=["on_ground"] instance=ExtResource("v15")]
+transform = Transform3D(0.9211, 0, 0.3894, 0, 1.0000, 0, -0.3894, 0, 0.9211, -9.70, 0, 71.50)
+
+[node name="JarStoreB1" parent="Things" groups=["on_ground"] instance=ExtResource("v16")]
+transform = Transform3D(-0.3579, 0, 0.7820, 0, 0.8600, 0, -0.7820, 0, -0.3579, -10.40, 0, 70.70)
+
+[node name="JarStoreB2" parent="Things" groups=["on_ground"] instance=ExtResource("v16")]
+transform = Transform3D(0.4763, 0, 0.9358, 0, 1.0500, 0, -0.9358, 0, 0.4763, 11.00, 0, 60.40)
+
+[node name="JarMediumA1" parent="Things" groups=["on_ground"] instance=ExtResource("v13")]
+transform = Transform3D(1.0509, 0, 0.3251, 0, 1.1000, 0, -0.3251, 0, 1.0509, 10.20, 0, 59.90)
+
+[node name="JarStoreA2" parent="Things" groups=["on_ground"] instance=ExtResource("v15")]
+transform = Transform3D(-0.7883, 0, 0.4743, 0, 0.9200, 0, -0.4743, 0, -0.7883, 16.60, 0, 70.50)
+
+[node name="PotRound1" parent="Things" groups=["on_ground"] instance=ExtResource("v19")]
+transform = Transform3D(0.7648, 0, 0.6442, 0, 1.0000, 0, -0.6442, 0, 0.7648, 2.20, 0, 62.30)
+
+[node name="PotRound2" parent="Things" groups=["on_ground"] instance=ExtResource("v19")]
+transform = Transform3D(-0.5885, 0, 0.8085, 0, 1.0000, 0, -0.8085, 0, -0.5885, -8.60, 0, 68.20)
+
+[node name="PotRound3" parent="Things" groups=["on_ground"] instance=ExtResource("v19")]
+transform = Transform3D(0.2942, 0, 1.0599, 0, 1.1000, 0, -1.0599, 0, 0.2942, -14.20, 0, 63.00)
+
+[node name="BasketBarley1" parent="Things" groups=["on_ground"] instance=ExtResource("v0")]
+transform = Transform3D(0.8776, 0, 0.4794, 0, 1.0000, 0, -0.4794, 0, 0.8776, -8.40, 0, 65.60)
+
+[node name="WoodenBowl1" parent="Things" groups=["on_ground"] instance=ExtResource("v31")]
+transform = Transform3D(0.1700, 0, 0.9854, 0, 1.0000, 0, -0.9854, 0, 0.1700, -8.55, 0, 66.35)
+
+[node name="BasketOlives1" parent="Things" groups=["on_ground"] instance=ExtResource("v2")]
+transform = Transform3D(0.9653, 0, 0.5274, 0, 1.1000, 0, -0.5274, 0, 0.9653, 9.60, 0, 61.20)
+
+[node name="BasketFigs1" parent="Things" groups=["on_ground"] instance=ExtResource("v1")]
+transform = Transform3D(0.6838, 0, 0.8617, 0, 1.1000, 0, -0.8617, 0, 0.6838, -24.00, 0, 69.60)
+
+[node name="HideFrame1" parent="Things" groups=["on_ground"] instance=ExtResource("v7")]
+transform = Transform3D(-0.7648, 0, 0.6442, 0, 1.0000, 0, -0.6442, 0, -0.7648, 8.20, 0, 70.80)
+
+[node name="HideFrame2" parent="Things" groups=["on_ground"] instance=ExtResource("v7")]
+transform = Transform3D(-0.8776, 0, -0.4794, 0, 1.0000, 0, 0.4794, 0, -0.8776, -5.60, 0, 77.80)
+metadata/tint = Color(0.910, 0.839, 0.769, 1)
+
+[node name="Firewood1" parent="Things" groups=["on_ground"] instance=ExtResource("v6")]
+transform = Transform3D(0.8776, 0, 0.4794, 0, 1.0000, 0, -0.4794, 0, 0.8776, 9.40, 0, 68.00)
+
+[node name="Firewood2" parent="Things" groups=["on_ground"] instance=ExtResource("v6")]
+transform = Transform3D(0.3624, 0, 0.9320, 0, 1.0000, 0, -0.9320, 0, 0.3624, -14.80, 0, 66.20)
+
+[node name="Firewood3" parent="Things" groups=["on_ground"] instance=ExtResource("v6")]
+transform = Transform3D(0.9801, 0, 0.1987, 0, 1.0000, 0, -0.1987, 0, 0.9801, 18.00, 0, 70.90)
+
+[node name="LogSeat1" parent="Things" groups=["on_ground"] instance=ExtResource("v17")]
+transform = Transform3D(-0.3035, 0, -0.9528, 0, 1.0000, 0, 0.9528, 0, -0.3035, -1.55, 0, 63.35)
+
+[node name="LogSeat2" parent="Things" groups=["on_ground"] instance=ExtResource("v17")]
+transform = Transform3D(0.7781, 0, -0.6282, 0, 1.0000, 0, 0.6282, 0, 0.7781, -0.98, 0, 65.83)
+metadata/tint = Color(0.894, 0.863, 0.824, 1)
+
+[node name="LogSeat3" parent="Things" groups=["on_ground"] instance=ExtResource("v17")]
+transform = Transform3D(-0.9957, 0, -0.0923, 0, 1.0000, 0, 0.0923, 0, -0.9957, 0.29, 0, 61.76)
+
+[node name="Bowls1" parent="Things" groups=["on_ground"] instance=ExtResource("v4")]
+transform = Transform3D(0.6967, 0, 0.7174, 0, 1.0000, 0, -0.7174, 0, 0.6967, 1.55, 0, 65.75)
+
+[node name="JarMediumB1" parent="Things" groups=["on_ground"] instance=ExtResource("v14")]
+transform = Transform3D(0.9211, 0, 0.3894, 0, 1.0000, 0, -0.3894, 0, 0.9211, 3.75, 0, 67.05)
+
+[node name="Loom1" parent="Things" groups=["on_ground"] instance=ExtResource("v18")]
+transform = Transform3D(0.9249, 0, 0.3801, 0, 1.0000, 0, -0.3801, 0, 0.9249, 17.00, 0, 76.60)
+
+[node name="BasketWool1" parent="Things" groups=["on_ground"] instance=ExtResource("v3")]
+transform = Transform3D(0.9553, 0, 0.2955, 0, 1.0000, 0, -0.2955, 0, 0.9553, 15.35, 0, 78.60)
+
+[node name="RaisedStore1" parent="Things" groups=["on_ground"] instance=ExtResource("v20")]
+transform = Transform3D(-0.1692, 0, 0.9856, 0, 1.0000, 0, -0.9856, 0, -0.1692, 20.30, 0, 59.60)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="WorkMat1" parent="Things" groups=["on_ground"] instance=ExtResource("v32")]
+transform = Transform3D(0.9394, 0, 0.3429, 0, 1.0000, 0, -0.3429, 0, 0.9394, -13.30, 0, 68.40)
+
+[node name="Sheaves1" parent="Things" groups=["on_ground"] instance=ExtResource("v21")]
+transform = Transform3D(0.8776, 0, 0.4794, 0, 1.0000, 0, -0.4794, 0, 0.8776, -26.60, 0, 62.40)
+
+[node name="Sheaves2" parent="Things" groups=["on_ground"] instance=ExtResource("v21")]
+transform = Transform3D(-0.4746, 0, 0.8114, 0, 0.9400, 0, -0.8114, 0, -0.4746, -27.90, 0, 63.70)
+metadata/tint = Color(0.941, 0.902, 0.839, 1)
+
+[node name="Sheaves3" parent="Things" groups=["on_ground"] instance=ExtResource("v21")]
+transform = Transform3D(-0.8071, 0, -0.3983, 0, 0.9000, 0, 0.3983, 0, -0.8071, -25.70, 0, 64.00)
+
+[node name="DryingRack1" parent="Things" groups=["on_ground"] instance=ExtResource("v5")]
+transform = Transform3D(0.7364, 0, -0.6765, 0, 1.0000, 0, 0.6765, 0, 0.7364, -21.90, 0, 66.60)
+
+[node name="DryingRack2" parent="Things" groups=["on_ground"] instance=ExtResource("v5")]
+transform = Transform3D(0.2190, 0, 0.9757, 0, 1.0000, 0, -0.9757, 0, 0.2190, 24.90, 0, 62.00)
+metadata/tint = Color(0.925, 0.886, 0.839, 1)
+
+[node name="Tools1" parent="Things" groups=["on_ground"] instance=ExtResource("v28")]
+transform = Transform3D(-0.0996, 0, -0.9950, 0, 1.0000, 0, 0.9950, 0, -0.0996, -10.21, 0, 73.17)
+
+[node name="LogSeat4" parent="Things" groups=["on_ground"] instance=ExtResource("v17")]
+transform = Transform3D(0.9392, 0, -0.3434, 0, 1.0000, 0, 0.3434, 0, 0.9392, -12.06, 0, 69.82)
+
+[node name="WaterSkin1" parent="Things" groups=["on_ground"] instance=ExtResource("v29")]
+transform = Transform3D(0.3353, 0, 0.9421, 0, 1.0000, 0, -0.9421, 0, 0.3353, 8.27, 0, 73.31)
+
+[node name="JarMediumA2" parent="Things" groups=["on_ground"] instance=ExtResource("v13")]
+transform = Transform3D(-0.4422, 0, 0.8969, 0, 1.0000, 0, -0.8969, 0, -0.4422, 10.76, 0, 70.57)
+
+[node name="JarStoreB3" parent="Things" groups=["on_ground"] instance=ExtResource("v16")]
+transform = Transform3D(0.4900, 0, 0.8139, 0, 0.9500, 0, -0.8139, 0, 0.4900, 11.35, 0, 70.30)
+
+[node name="Bowls2" parent="Things" groups=["on_ground"] instance=ExtResource("v4")]
+transform = Transform3D(-0.9515, 0, 0.3077, 0, 1.0000, 0, -0.3077, 0, -0.9515, 10.25, 0, 70.65)
+
+[node name="JarStoreA3" parent="Things" groups=["on_ground"] instance=ExtResource("v15")]
+transform = Transform3D(0.7905, 0, 0.4302, 0, 0.9000, 0, -0.4302, 0, 0.7905, -15.77, 0, 62.17)
+metadata/tint = Color(0.847, 0.792, 0.741, 1)
+
+[node name="BasketOlives2" parent="Things" groups=["on_ground"] instance=ExtResource("v2")]
+transform = Transform3D(0.0691, 0, -0.9976, 0, 1.0000, 0, 0.9976, 0, 0.0691, -15.12, 0, 62.00)
+
+[node name="Tools2" parent="Things" groups=["on_ground"] instance=ExtResource("v28")]
+transform = Transform3D(0.5048, 0, -0.8632, 0, 1.0000, 0, 0.8632, 0, 0.5048, -15.80, 0, 59.04)
+
+[node name="JarMediumB2" parent="Things" groups=["on_ground"] instance=ExtResource("v14")]
+transform = Transform3D(-0.0547, 0, 0.9985, 0, 1.0000, 0, -0.9985, 0, -0.0547, 18.04, 0, 64.25)
+
+[node name="WaterSkin2" parent="Things" groups=["on_ground"] instance=ExtResource("v29")]
+transform = Transform3D(-0.9505, 0, 0.3109, 0, 1.0000, 0, -0.3109, 0, -0.9505, 18.53, 0, 62.86)
+
+[node name="LogSeat5" parent="Things" groups=["on_ground"] instance=ExtResource("v17")]
+transform = Transform3D(-0.4571, 0, 0.8894, 0, 1.0000, 0, -0.8894, 0, -0.4571, 17.82, 0, 67.40)
+
+[node name="JarStoreB4" parent="Things" groups=["on_ground"] instance=ExtResource("v16")]
+transform = Transform3D(0.3107, 0, 0.8447, 0, 0.9000, 0, -0.8447, 0, 0.3107, -10.73, 0, 81.89)
+
+[node name="Firewood4" parent="Things" groups=["on_ground"] instance=ExtResource("v6")]
+transform = Transform3D(0.2369, 0, -0.9715, 0, 1.0000, 0, 0.9715, 0, 0.2369, -7.51, 0, 83.94)
+
+[node name="JarMediumA3" parent="Things" groups=["on_ground"] instance=ExtResource("v13")]
+transform = Transform3D(0.1577, 0, 0.9875, 0, 1.0000, 0, -0.9875, 0, 0.1577, 13.57, 0, 83.69)
+metadata/tint = Color(0.812, 0.753, 0.698, 1)
+
+[node name="BasketWool2" parent="Things" groups=["on_ground"] instance=ExtResource("v3")]
+transform = Transform3D(0.1577, 0, 0.9875, 0, 1.0000, 0, -0.9875, 0, 0.1577, 14.15, 0, 83.59)
+
+[node name="JarStoreA4" parent="Things" groups=["on_ground"] instance=ExtResource("v15")]
+transform = Transform3D(-0.7174, 0, 0.6967, 0, 1.0000, 0, -0.6967, 0, -0.7174, 11.13, 0, 57.19)
+metadata/tint = Color(0.886, 0.824, 0.753, 1)
+
+[node name="JarStoreB5" parent="Things" groups=["on_ground"] instance=ExtResource("v16")]
+transform = Transform3D(-0.2747, 0, -0.7726, 0, 0.8200, 0, 0.7726, 0, -0.2747, 10.96, 0, 56.68)
+
+[node name="BasketBarley2" parent="Things" groups=["on_ground"] instance=ExtResource("v0")]
+transform = Transform3D(-0.9854, 0, 0.1700, 0, 1.0000, 0, -0.1700, 0, -0.9854, 10.70, 0, 57.65)
+
+[node name="Tools3" parent="Things" groups=["on_ground"] instance=ExtResource("v28")]
+transform = Transform3D(-0.4794, 0, 0.8776, 0, 1.0000, 0, -0.8776, 0, -0.4794, 12.40, 0, 60.14)
+
+[node name="JarStoreB6" parent="Things" groups=["on_ground"] instance=ExtResource("v16")]
+transform = Transform3D(0.5817, 0, 0.8134, 0, 1.0000, 0, -0.8134, 0, 0.5817, -28.42, 0, 68.07)
+metadata/tint = Color(0.863, 0.816, 0.769, 1)
+
+[node name="Firewood5" parent="Things" groups=["on_ground"] instance=ExtResource("v6")]
+transform = Transform3D(0.9211, 0, 0.3894, 0, 1.0000, 0, -0.3894, 0, 0.9211, -32.49, 0, 69.45)
+
+[node name="Bowls3" parent="Things" groups=["on_ground"] instance=ExtResource("v4")]
+transform = Transform3D(0.7961, 0, 0.6052, 0, 1.0000, 0, -0.6052, 0, 0.7961, -28.96, 0, 68.06)
+
+[node name="StoneWallA1" parent="Things" groups=["on_ground"] instance=ExtResource("v22")]
+transform = Transform3D(0.1205, 0, 0.9927, 0, 1.0000, 0, -0.9927, 0, 0.1205, -27.20, 0, 58.90)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="StoneWallB1" parent="Things" groups=["on_ground"] instance=ExtResource("v23")]
+transform = Transform3D(-0.2482, 0, 0.9687, 0, 1.0000, 0, 0.9687, 0, 0.2482, -26.70, 0, 56.10)
+tint = Color(0.918, 0.894, 0.863, 1)
+
+[node name="StoneWallC1" parent="Things" groups=["on_ground"] instance=ExtResource("v24")]
+transform = Transform3D(-0.3153, 0, 0.9490, 0, 1.0000, 0, 0.9490, 0, 0.3153, -26.00, 0, 53.90)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="StoneWallB2" parent="Things" groups=["on_ground"] instance=ExtResource("v23")]
+transform = Transform3D(0.9888, 0, 0.1494, 0, 1.0000, 0, -0.1494, 0, 0.9888, 21.90, 0, 62.90)
+tint = Color(0.910, 0.886, 0.855, 1)
+
+[node name="StoneWallA2" parent="Things" groups=["on_ground"] instance=ExtResource("v22")]
+transform = Transform3D(0.4976, 0, -0.8674, 0, 1.0000, 0, 0.8674, 0, 0.4976, 26.40, 0, 69.40)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="StoneWallC2" parent="Things" groups=["on_ground"] instance=ExtResource("v24")]
+transform = Transform3D(0.4976, 0, -0.8674, 0, 1.0000, 0, 0.8674, 0, 0.4976, 27.60, 0, 71.60)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="StoneWallA3" parent="Things" groups=["on_ground"] instance=ExtResource("v22")]
+transform = Transform3D(0.9759, 0, 0.2182, 0, 1.0000, 0, -0.2182, 0, 0.9759, 5.80, 0, 91.20)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="StoneWallB3" parent="Things" groups=["on_ground"] instance=ExtResource("v23")]
+transform = Transform3D(-0.9611, 0, 0.2764, 0, 1.0000, 0, 0.2764, 0, 0.9611, 8.60, 0, 90.50)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="WattleFence1" parent="Things" groups=["on_ground"] instance=ExtResource("v30")]
+transform = Transform3D(-0.8862, 0, -0.4633, 0, 1.0000, 0, 0.4633, 0, -0.8862, -20.70, 0, 78.17)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="WattleFence2" parent="Things" groups=["on_ground"] instance=ExtResource("v30")]
+transform = Transform3D(0.8862, 0, -0.4633, 0, 1.0000, 0, -0.4633, 0, -0.8862, -22.90, 0, 79.33)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="WattleFence3" parent="Things" groups=["on_ground"] instance=ExtResource("v30")]
+transform = Transform3D(0.4555, 0, -0.8902, 0, 1.0000, 0, 0.8902, 0, 0.4555, -23.45, 0, 80.98)
+tint = Color(0.937, 0.902, 0.863, 1)
+
+[node name="WattleFence4" parent="Things" groups=["on_ground"] instance=ExtResource("v30")]
+transform = Transform3D(-0.4555, 0, -0.8902, 0, 1.0000, 0, -0.8902, 0, 0.4555, -22.35, 0, 83.12)
+tint = Color(0.937, 0.902, 0.863, 1)
+
+[node name="WattleFence5" parent="Things" groups=["on_ground"] instance=ExtResource("v30")]
+transform = Transform3D(0.8862, 0, 0.4633, 0, 1.0000, 0, -0.4633, 0, 0.8862, -20.70, 0, 83.62)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="WattleFence6" parent="Things" groups=["on_ground"] instance=ExtResource("v30")]
+transform = Transform3D(-0.8862, 0, 0.4633, 0, 1.0000, 0, 0.4633, 0, 0.8862, -18.50, 0, 82.48)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="Pen" type="Node3D" parent="."]
+
+[node name="ThornFenceA1" parent="Pen" groups=["on_ground"] instance=ExtResource("v25")]
+transform = Transform3D(0.1538, 0, 0.9881, 0, 1.0000, 0, -0.9881, 0, 0.1538, 22.86, 0, 53.20)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="ThornFenceC1" parent="Pen" groups=["on_ground"] instance=ExtResource("v27")]
+transform = Transform3D(-0.5738, 0, -0.9019, 0, 1.0690, 0, 0.9019, 0, -0.5738, 23.79, 0, 50.95)
+tint = Color(0.925, 0.894, 0.855, 1)
+
+[node name="ThornFenceB1" parent="Pen" groups=["on_ground"] instance=ExtResource("v26")]
+transform = Transform3D(-0.9071, 0, 0.3761, 0, 0.9820, 0, 0.3761, 0, 0.9071, 25.63, 0, 49.37)
+tint = Color(1.000, 0.957, 0.902, 1)
+
+[node name="ThornFenceB2" parent="Pen" groups=["on_ground"] instance=ExtResource("v26")]
+transform = Transform3D(0.9340, 0, -0.0438, 0, 0.9350, 0, -0.0438, 0, -0.9340, 28.00, 0, 48.80)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="ThornFenceA2" parent="Pen" groups=["on_ground"] instance=ExtResource("v25")]
+transform = Transform3D(0.9304, 0, -0.4534, 0, 1.0350, 0, 0.4534, 0, 0.9304, 30.36, 0, 49.37)
+tint = Color(0.925, 0.894, 0.855, 1)
+
+[node name="ThornFenceC2" parent="Pen" groups=["on_ground"] instance=ExtResource("v27")]
+transform = Transform3D(-0.5587, 0, 0.8961, 0, 1.0560, 0, -0.8961, 0, -0.5587, 32.21, 0, 50.95)
+tint = Color(1.000, 0.957, 0.902, 1)
+
+[node name="ThornFenceC3" parent="Pen" groups=["on_ground"] instance=ExtResource("v27")]
+transform = Transform3D(-0.2178, 0, -0.9257, 0, 0.9510, 0, -0.9257, 0, 0.2178, 33.14, 0, 53.19)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="ThornFenceB3" parent="Pen" groups=["on_ground"] instance=ExtResource("v26")]
+transform = Transform3D(-0.3253, 0, 0.9000, 0, 0.9570, 0, 0.9000, 0, 0.3253, 32.94, 0, 55.62)
+tint = Color(0.925, 0.894, 0.855, 1)
+
+[node name="ThornFenceA3" parent="Pen" groups=["on_ground"] instance=ExtResource("v25")]
+transform = Transform3D(-0.7772, 0, -0.7208, 0, 1.0600, 0, 0.7208, 0, -0.7772, 31.67, 0, 57.69)
+tint = Color(1.000, 0.957, 0.902, 1)
+
+[node name="ThornFenceA4" parent="Pen" groups=["on_ground"] instance=ExtResource("v25")]
+transform = Transform3D(0.9518, 0, 0.3885, 0, 1.0280, 0, -0.3885, 0, 0.9518, 29.59, 0, 58.95)
+tint = Color(1.000, 1.000, 1.000, 1)
+
+[node name="ThornFenceC4" parent="Pen" groups=["on_ground"] instance=ExtResource("v27")]
+transform = Transform3D(0.9086, 0, 0.2118, 0, 0.9330, 0, 0.2118, 0, -0.9086, 27.16, 0, 59.13)
+tint = Color(0.925, 0.894, 0.855, 1)
+
+[node name="ThornFenceB4" parent="Pen" groups=["on_ground"] instance=ExtResource("v26")]
+transform = Transform3D(-0.8058, 0, -0.5752, 0, 0.9900, 0, -0.5752, 0, 0.8058, 24.92, 0, 58.19)
+tint = Color(1.000, 0.957, 0.902, 1)
+
+[node name="ThornFenceC5" parent="Pen" groups=["on_ground"] instance=ExtResource("v27")]
+transform = Transform3D(-0.7183, 0, 0.0498, 0, 0.7200, 0, -0.0498, 0, -0.7183, 24.58, 0, 59.35)
+tint = Color(0.957, 0.925, 0.886, 1)

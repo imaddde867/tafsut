@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/look/made.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/coil_basket.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/coil_basket_normal.jpg" id="3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/normal_texture = ExtResource("3")
+shader_parameter/normal_depth = 1.2
+shader_parameter/color = Color(0.84, 0.77, 0.74, 1)

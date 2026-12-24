@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/near_far.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/thorn_fence_b.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/thorn_fence_b_far.glb" id="3"]
+
+[node name="ThornFenceB" type="Node3D"]
+script = ExtResource("1")
+near_until = 24.0
+
+[node name="Near" parent="." instance=ExtResource("2")]
+
+[node name="Far" parent="." instance=ExtResource("3")]

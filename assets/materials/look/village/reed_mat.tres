@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/look/straw.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/reed_mat.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/reed_mat_normal.jpg" id="3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/normal_texture = ExtResource("3")
+shader_parameter/light_through = Color(0.22, 0.17, 0.1, 1)
+shader_parameter/color = Color(0.74, 0.79, 0.86, 1)
+shader_parameter/sway = 0.0
+shader_parameter/cut = 0.5
