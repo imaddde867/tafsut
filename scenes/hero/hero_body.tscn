@@ -1,8 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/hero_body.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/wanderer.glb" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/hero/stand_in.tscn" id="2"]
 
 [node name="Body" type="Node3D"]
 script = ExtResource("1")
 model = ExtResource("2")
+hip_height = 0.93
+hip_width = 0.109
+shoulder = Vector3(0.191, 0.357, -0.024)
+neck = Vector3(0, 0.482, -0.021)
+arm = Vector2(0.248, 0.335)
+leg = Vector2(0.412, 0.444)
+ankle = 0.082
+left_hand_at = -0.075

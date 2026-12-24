@@ -28,6 +28,7 @@ for S in "LR":
           ("Hand" + S, "Forearm" + S, ["wrist." + S, "metacarpal"]), ("Fingers" + S, "Hand" + S, ["finger2", "finger3", "finger4", "finger5"]),
           ("Thumb" + S, "Hand" + S, ["finger1"]), ("Thigh" + S, "Hips", ["upperleg01." + S, "upperleg02." + S]),
           ("Shin" + S, "Thigh" + S, ["lowerleg01." + S, "lowerleg02." + S]), ("Foot" + S, "Shin" + S, ["foot." + S, "toe"])]
+B += [("Palm" + S, "Hand" + S, []) for S in "LR"]                # the middle of the closed fist: the hilt goes there
 B += [(f"Cloak_{c}_{r}", "Chest", []) for c in range(COLUMNS) for r in range(ROWS)]
 finish.BONES = B
 finish.BONE_ID = {n: i for i, (n, _, _) in enumerate(B)}
@@ -97,7 +98,7 @@ def cloak_weights(m, v, c, near):
 def hood_weights(m, v, c, near):
     """The hood turns with the head, its lower part lies on the shoulders."""
     chin = m.b.world("jaw", True, m.M)[2]
-    k = skin.sm(chin - .085, chin + .03, v[:, 2])
+    k = skin.sm(chin - .05, chin + .04, v[:, 2])
     w = np.zeros((len(v), len(B)))
     w[:, finish.BONE_ID["Head"]] = k
     w[:, finish.BONE_ID["Chest"]] = 1 - k
@@ -110,9 +111,9 @@ def tunic_weights(m, v, c, near):
     I = finish.BONE_ID
     hip = m.b.world("upperleg01.L", M=m.M)[2]
     k = skin.sm(hip + .06, hip - .12, v[:, 2])
-    side = skin.sm(-.16, .16, v[:, 0])
+    side = skin.sm(-.11, .11, v[:, 0])
     legs = np.zeros_like(w)
-    t = skin.sm(hip + .05, hip - .40, v[:, 2]) * .72
+    t = skin.sm(hip + .05, hip - .26, v[:, 2]) * .94
     legs[:, I["Hips"]] = 1 - t
     legs[:, I["ThighR"]] = t * side
     legs[:, I["ThighL"]] = t * (1 - side)
@@ -129,7 +130,7 @@ def wrap(m, name, faces, a, b, rows, bones, pitch=.052, thick=.0035, points=22, 
         s = j / rows * L
         ring, out = finish.slice_loop(m.v, faces, a + d * s, d, points, within=.12)
         q = (s / pitch + np.arange(points) / points) % 1
-        lift = thick * (.55 + 1.15 * q) * skin.sm(0, .012, s) ** .5
+        lift = thick * (1.1 + 1.15 * q) * skin.sm(0, .012, s) ** .5
         V.append(ring + out * lift[:, None])
         light = .62 + .38 * skin.sm(.0, .22, q)
         C.append(np.stack([light, np.full(points, .25), .5 + .3 * np.sin(np.floor(s / pitch + np.arange(points) / points) * 2.4), np.zeros(points)], 1))
@@ -270,16 +271,16 @@ def hip(m):
     return (a + b) / 2 + [0, 0, .02]
 
 
-looks.LOOK["wanderer"] = dict(seed=83, eye="eye_dark", influences=8, thin=.5,
+looks.LOOK["wanderer"] = dict(seed=83, eye="eye_dark", influences=8, thin=.86,
     skin=dict(tone=(150, 108, 82), red=.4, age=30, hair=(24, 17, 13), beard=.25, stubble=.6, grime=.5),
-    skin_size=1024,
-    cover=lambda mm: (mm[:, 1] < 55) & (mm[:, 2] > -60),
+    skin_size=1024, dark_face=.22,
+    cover=lambda mm: ((mm[:, 1] < 55) & (mm[:, 2] > -60)) | ((mm[:, 2] < -140) & (mm[:, 2] > -955) & (np.abs(mm[:, 0]) < 200)),
     tips={"Hips": "spine04"},
     joints={"Hips": lambda m: hip(m), "Chest": lambda m: hip(m) + [0, 0, .08], "Head": lambda m: m.b.world("neck02", M=m.M)},
-    cloth=dict(tunic=dict(wool="wool_hero_tunic", tris=5600, dust=.6, weights=tunic_weights),
-               cloak=dict(wool="wool_hero_cloak", tris=11500, dust=.55, weights=cloak_weights),
-               hood=dict(wool="wool_hero_cloak", tris=4600, dust=.1, weights=hood_weights)),
-    extra=[lambda m: m.belt(color=(.10, .055, .03), knot=True, tail=.16), wraps, shoes, sword])
+    cloth=dict(tunic=dict(wool="wool_hero_tunic", smooth=30, tris=5600, dust=.6, weights=tunic_weights),
+               cloak=dict(wool="wool_hero_cloak", tris=9000, dust=.32, weights=cloak_weights),
+               hood=dict(wool="wool_hero_cloak", tris=3400, dust=.1, weights=hood_weights)),
+    extra=[looks.cloak_pin, lambda m: m.belt(color=(.10, .055, .03), knot=True, tail=.16), wraps, shoes, sword])
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -293,6 +294,9 @@ if __name__ == "__main__":
     m.clothes()
     for step in m.look["extra"]:
         step(m)
+    for S in "LR":
+        g = looks.grip(m, S)
+        m.extra_bones["Palm" + S] = (g, g + [0, .02, 0])
     m.export()
     b = m.b
     w = lambda n: b.world(n, M=m.M) + [0, 0, m.up]

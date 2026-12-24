@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/world/person.gd" id="1_0qult"]
 [ext_resource type="PackedScene" path="res://assets/models/people/elder.glb" id="2_bc6np"]
 
-[node name="Elder" type="Node3D" unique_id=1901688935]
+[node name="Elder" type="Node3D" unique_id=1881511522]
 script = ExtResource("1_0qult")
 style = 1
 left_hand = 1
@@ -11,4 +11,4 @@ right_hand = 1
 gaze = Vector2(0, -16)
 wander = 0.7
 
-[node name="Body" type="Node3D" parent="." unique_id=110815593 instance=ExtResource("2_bc6np")]
+[node name="Body" type="Node3D" parent="." unique_id=1495797129 instance=ExtResource("2_bc6np")]

@@ -15,7 +15,7 @@ extends Node3D
 
 ## Limbs the cloth must stay outside of: bone, far end, radius, first and last row it matters for, side.
 const LIMBS: Array[Array] = [
-	["Chest", "Head", 0.125, 0, 4, 0], ["Hips", "Chest", 0.135, 1, 6, 0],
+	["Chest", "Head", 0.17, 0, 4, 0], ["Hips", "Chest", 0.135, 1, 6, 0],
 	["ThighL", "ShinL", 0.085, 2, 6, 0], ["ThighR", "ShinR", 0.085, 2, 6, 0],
 	["ShinL", "FootL", 0.06, 3, 6, 0], ["ShinR", "FootR", 0.06, 3, 6, 0],
 	["UpperArmL", "ForearmL", 0.055, 0, 3, -1], ["UpperArmR", "ForearmR", 0.055, 0, 3, 1],
@@ -71,7 +71,7 @@ func _ready() -> void:
 		var p := rest[c * rows]
 		var upper := _skeleton.get_bone_global_rest(_skeleton.find_bone("UpperArmL" if p.x < 0.0 else "UpperArmR"))
 		_arm_home.append(upper.affine_inverse() * p)
-		_arm.append(0.55 * smoothstep(0.10, 0.20, absf(p.x)))
+		_arm.append(0.3 * smoothstep(0.10, 0.20, absf(p.x)))
 	for l in LIMBS:
 		var a := _skeleton.find_bone(l[0])
 		var b := _skeleton.find_bone(l[1])
@@ -120,13 +120,16 @@ func _swing(delta: float) -> void:
 	for l in _limbs:
 		ends.append((place * _skeleton.get_bone_global_pose(l.a)).origin)
 		ends.append((place * _skeleton.get_bone_global_pose(l.b)).origin)
+	var elbows := PackedVector3Array()
+	for bone: String in ["ForearmL", "ForearmR", "HandL", "HandR"]:
+		elbows.append((place * _skeleton.get_bone_global_pose(_skeleton.find_bone(bone))).origin)
 	var ground := _body.fighter.global_position.y + 0.03 if _body.fighter else -INF
 	var tuck: float = _body.now.get("tuck", 0.0)
 	_left_over = minf(_left_over + delta, 0.05)
 	var step := 1.0 / steps_per_second
 	while _left_over >= step:
 		_left_over -= step
-		_step(step, homes, ends, ground, tuck)
+		_step(step, homes, ends, elbows, chest, ground, tuck)
 	var inverse := (place * _skeleton.get_bone_global_pose(_chest)).affine_inverse()
 	for i in _bone.size():
 		var pose := inverse * _frame(i) * _back[i]
@@ -134,7 +137,8 @@ func _swing(delta: float) -> void:
 		_skeleton.set_bone_pose_rotation(_bone[i], pose.basis.get_rotation_quaternion())
 
 
-func _step(dt: float, homes: PackedVector3Array, ends: Array[Vector3], ground: float, tuck: float) -> void:
+func _step(dt: float, homes: PackedVector3Array, ends: Array[Vector3], elbows: PackedVector3Array, chest: Transform3D,
+		ground: float, tuck: float) -> void:
 	_time += dt
 	var breeze := wind * (1.0 + 0.6 * sin(_time * 1.7) + 0.35 * sin(_time * 2.9 + 1.0))
 	for c in columns:
@@ -185,9 +189,39 @@ func _step(dt: float, homes: PackedVector3Array, ends: Array[Vector3], ground: f
 					var l := out.length()
 					if l < near[i] and l > 0.0001:
 						_at[i] += out * ((near[i] - l) / l)
+	if tuck < 0.5:
+		_over_elbows(elbows, chest)
 	for i in _at.size():
 		if _at[i].y < ground:
 			_at[i].y = ground
+
+
+## Elbows and fists fit between the points of the grid, so near one the whole cloth is carried outward.
+func _over_elbows(elbows: PackedVector3Array, chest: Transform3D) -> void:
+	var spine := chest.basis.y.normalized()
+	var front := -chest.basis.z.normalized()
+	for e in elbows:
+		var arm := e - chest.origin
+		var high := arm.dot(spine)
+		arm -= spine * high
+		var far := arm.length()
+		if far < 0.08:
+			continue
+		arm /= far
+		if arm.dot(front) > 0.75:   # out through the opening
+			continue
+		for i in _at.size():
+			if i % rows == 0:
+				continue
+			var p := _at[i] - chest.origin
+			var h := p.dot(spine)
+			p -= spine * h
+			var l := p.length()
+			if l < 0.01:
+				continue
+			var near := smoothstep(0.45, 0.94, p.dot(arm) / l) * (1.0 - smoothstep(0.10, 0.34, absf(h - high)))
+			if near > 0.0:
+				_at[i] += p / l * maxf(0.0, far * p.dot(arm) / l + 0.09 - l) * near
 
 
 ## The grid's own frame at a point: across, down and out of the cloth.
@@ -244,13 +278,13 @@ func _grip(side: String, along: float, how_much: float) -> void:
 	var to_rest := rest.basis.orthonormalized().inverse()
 	var now_axis := natural * (to_rest * axis)
 	var turn := Quaternion(now_axis, blade)
-	var limit := 1.25
+	var limit := 2.1
 	if turn.get_angle() > limit:
 		turn = Quaternion(turn.get_axis(), limit)
 	turn = Quaternion.IDENTITY.slerp(turn, how_much)
 	var basis_now := Basis(turn) * natural
-	# The palm, not the wrist, sits on the hilt.
-	var palm := to_rest * (knuckles - rest.origin) * 0.86 + to_rest * length.cross(axis) * (0.03 if side == "R" else -0.03)
+	# The middle of the fist, not the wrist, sits on the hilt.
+	var palm := to_rest * (_skeleton.get_bone_global_rest(_skeleton.find_bone("Palm" + side)).origin - rest.origin)
 	var hilt := held.origin + blade * along
 	var wrist := hilt - basis_now * palm
 	var elbow := arm.origin

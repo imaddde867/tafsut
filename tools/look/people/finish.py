@@ -159,7 +159,7 @@ class Maker:
         l, r = self.head_point(-24.5, 84, -33.4)[0], self.head_point(24.5, 84, -33.4)[0]
         t_ = np.linspace(0, 2 * np.pi, 14, endpoint=False)
         patch = (l + r) / 2 + T @ np.array([0, .003, 0]) + np.outer(np.cos(t_), (r - l) * .5) + np.outer(np.sin(t_), T @ np.array([0, 0, .012]))
-        self.add("Mouth", patch, [tuple(range(14)), tuple(range(14))[::-1]], np.zeros((28, 2)), "leather", bone="Head", color=np.tile([.030, .007, .006], (14, 1)))
+        self.add("Mouth", np.concatenate([patch, patch]), [tuple(range(14)), tuple(range(14, 28))[::-1]], np.zeros((28, 2)), "leather", bone="Head", color=np.tile([.030, .007, .006], (28, 1)))
         f, uv, isl = self.faces[show], self.uv[show], self.island[show]
         used, inv = np.unique(f, return_inverse=True)
         f2 = inv.reshape(f.shape)
@@ -218,6 +218,9 @@ class Maker:
         ao[ids] = visibility(tree, self.v[ids], self.normal[ids], 40, .09)
         s = skin.Skin(r, self.neutral.v, self.neutral.world("head"), hand, foot, self.look["seed"])
         a, n, g = s.paint(ao=ao, male=D[self.who]["male"] > .5 and self.who != "child", **self.look["skin"])
+        if self.look.get("dark_face"):                     # nobody yet: the hood keeps the face in shadow
+            head = r.image(r.sample(skin.sm(-120, -70, self.mm[:, 2])).astype(np.float32))
+            a = (a * (1 - (1 - self.look["dark_face"] ** .45) * np.clip(head, 0, 1))[..., None]).astype(np.uint8)
         folder = os.path.join(self.out, "assets/textures/people")
         os.makedirs(folder, exist_ok=True)
         half = self.look.get("skin_size", 2048)
@@ -768,7 +771,7 @@ class Maker:
         b = self.b
         lift = np.array([0, 0, self.up])
         tips = {"Hips": "spine04", "Spine": "spine02", "Chest": "neck01", "Neck": "neck03"} | self.look.get("tips", {})
-        first = {n: src[0] for n, _, src in BONES}
+        first = {n: src[0] for n, _, src in BONES if src}
         for S in "LR":
             tips |= {"Clav" + S: "upperarm01." + S, "UpperArm" + S: "lowerarm01." + S, "Forearm" + S: "wrist." + S, "Hand" + S: "finger3-1." + S,
                      "Thigh" + S: "lowerleg01." + S, "Shin" + S: "foot." + S, "Foot" + S: "toe3-1." + S}

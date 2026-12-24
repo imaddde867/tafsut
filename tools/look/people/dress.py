@@ -187,20 +187,62 @@ def child(d):
     d.tunic(neck=.085, body=.54, sleeves=.76, length=.80, flare=.14, armhole=.18, step=.018, front=.16, back=.17)
 
 
+def round_off(v, faces, times, where=None):
+    """Softens a cloth a little, open edges left alone."""
+    e = {}
+    for q in faces:
+        for i in range(len(q)):
+            k = tuple(sorted((q[i], q[(i + 1) % len(q)])))
+            e[k] = e.get(k, 0) + 1
+    k = np.array(list(e))
+    free = np.ones(len(v), bool)
+    free[np.unique([a for a, c in e.items() if c == 1])] = False
+    if where is not None:
+        free &= where
+    v = v.copy()
+    for _ in range(times):
+        total, n = np.zeros_like(v), np.zeros(len(v))
+        for a, b in ((0, 1), (1, 0)):
+            np.add.at(total, k[:, a], v[k[:, b]])
+            np.add.at(n, k[:, a], 1)
+        v[free] = .4 * v[free] + .6 * (total / n[:, None])[free]
+    return v
+
+
 def wanderer(d):
-    d.tunic(neck=.090, body=.62, sleeves=.86, length=1.00, flare=.16, belt=.02, shrink=.42, armhole=.20)
+    d.tunic(neck=.090, body=.58, sleeves=.82, length=1.00, flare=.16, belt=.02, shrink=.40, armhole=.19)
     d.freeze()
-    top = d.shoulder + .04
-    v, f, uv, row, col = drape.cape((0, .01), top, 1.30, 90, 58, closed=14, neck=(.112, .10), shoulder=(.325, .235), flare=.17, step=.021, wave=.04)
-    v = drape.around(v, row, (0, .01), d.worn())
+    top = d.shoulder + .035
+    v, f, uv, row, col = drape.cape((0, .01), top, 1.34, 90, 50, closed=10, neck=(.106, .095), shoulder=(.265, .19), flare=.12, step=.021, wave=.12)
+    v = drape.around(v, row, (0, .01), d.worn(), gap=.014, folds=.030)
     pin = np.where(row == 0, 1.0, np.where(row == 1, .5, 0))
-    d.add("cloak", v, f, uv, frames=70, pin=pin, mass=.55, bend=2.2, stiff=16)
+    d.add("cloak", v, f, uv, frames=80, pin=pin, mass=.6, bend=1.6, stiff=16)
     d.pieces["cloak"] |= dict(row=row, col=col)
     h = d.b.world("head") * .45 + d.b.world("head", True) * .55
     chin = d.b.world("jaw", True)[2]
-    v, f, uv, share = drape.hood(h + [0, .008, 0], chin)
-    pin = np.where(share < .04, .8, 0)
-    d.add("hood", v, f, uv, frames=45, pin=pin, mass=.45, bend=5.0, stiff=18, solid=False)
+    v, f, uv, share = drape.hood(h + [0, .006, .004], chin, size=.122, deep=.080, reach=.085)
+    e = {}
+    for q in f:
+        for i in range(len(q)):
+            k = tuple(sorted((q[i], q[(i + 1) % len(q)])))
+            e[k] = e.get(k, 0) + 1
+    brim = np.zeros(len(v), bool)
+    brim[np.unique([k for k, c in e.items() if c == 1])] = True
+    brim &= (v[:, 2] > chin + .01) & (share < .8)
+    pin = np.where(brim, .85, np.where(share < .22, .45, 0))                 # a wire of stiff hem holds the opening forward
+    d.add("hood", v, f, uv, frames=40, pin=pin, mass=.40, bend=6.0, stiff=20, solid=False)
+    d.pieces["hood"]["v"] = round_off(d.pieces["hood"]["v"], f, 10, share < .32)
+    hem = [k for k, c in e.items() if c == 1]
+    v = d.pieces["hood"]["v"]
+    for _ in range(8):                                     # no corners along the opening
+        total, n = np.zeros_like(v), np.zeros(len(v))
+        for a, b in hem:
+            total[a] += v[b]
+            total[b] += v[a]
+            n[[a, b]] += 1
+        two = n == 2
+        v[two] = .5 * v[two] + .5 * total[two] / 2
+    d.pieces["hood"]["v"] = round_off(v, f, 3, share > .3)
 
 
 if __name__ == "__main__":

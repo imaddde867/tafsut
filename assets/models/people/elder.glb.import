@@ -15,7 +15,6 @@ dest_files=["res://.godot/imported/elder.glb-0aeeb551169181663e058a38132c2314.sc
 
 nodes/root_type=""
 nodes/root_name=""
-nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
 mesh_library/create_categories_from_hierarchy=false
 array_mesh/deduplicate_surfaces=true
@@ -44,42 +43,34 @@ _subresources={
 "materials": {
 "eye_old": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/eye_old.tres",
 "use_external/path": "res://assets/materials/people/eye_old.tres"
 },
 "hair": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/hair.tres",
 "use_external/path": "res://assets/materials/people/hair.tres"
 },
 "hair_cap": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/hair_cap.tres",
 "use_external/path": "res://assets/materials/people/hair_cap.tres"
 },
 "leather": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/leather.tres",
 "use_external/path": "res://assets/materials/people/leather.tres"
 },
 "skin_elder": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/skin_elder.tres",
 "use_external/path": "res://assets/materials/people/skin_elder.tres"
 },
 "stone_namaqualand_boulder_04": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/stone_namaqualand_boulder_04.tres",
 "use_external/path": "res://assets/materials/people/stone_namaqualand_boulder_04.tres"
 },
 "wool_elder": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/wool_elder.tres",
 "use_external/path": "res://assets/materials/people/wool_elder.tres"
 },
 "wool_elder_shawl": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/wool_elder_shawl.tres",
 "use_external/path": "res://assets/materials/people/wool_elder_shawl.tres"
 }
 }

@@ -24,7 +24,7 @@ const WOOL := {
 	"wool_jar_woman": {"wool": INDIGO, "border": UNDYED, "border_strength": 0.75},
 	"wool_mender": {"wool": Color8(138, 116, 90), "border": DARK_WOOL},
 	"wool_child": {"wool": Color8(190, 172, 142), "border": OCHRE, "stripes": Vector4(0.015, 0.04, 0.046, 0.052)},
-	"wool_hero_cloak": {"wool": Color8(38, 62, 112), "border": Color8(26, 42, 78), "stripes": Vector4(0.012, 0.03, 0.5, 0.5), "felt": true, "fuzz": 0.5, "wind": 0.0},
+	"wool_hero_cloak": {"wool": Color8(31, 46, 78), "border": Color8(22, 32, 54), "stripes": Vector4(0.012, 0.03, 0.5, 0.5), "felt": true, "fuzz": 0.5, "wind": 0.0},
 	"wool_hero_tunic": {"wool": Color8(94, 84, 70), "border": Color8(60, 50, 40), "border_strength": 0.6},
 	"wool_hero_wraps": {"wool": Color8(110, 96, 76), "border_strength": 0.0},
 }
@@ -69,6 +69,13 @@ func _init() -> void:
 	bronze.roughness = 0.42
 	bronze.resource_name = "bronze"
 	ResourceSaver.save(bronze, MATERIALS + "bronze.tres")
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color8(122, 118, 112)
+	iron.metallic = 0.95
+	iron.roughness = 0.38
+	iron.roughness_texture = load(TEXTURES + "leather_shade.jpg")
+	iron.resource_name = "iron"
+	ResourceSaver.save(iron, MATERIALS + "iron.tres")
 	for number: String in ["04", "05"]:
 		if ResourceLoader.exists(TEXTURES + "seat_%s_color.jpg" % number):
 			var stone := StandardMaterial3D.new()

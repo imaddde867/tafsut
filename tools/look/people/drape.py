@@ -120,7 +120,7 @@ def cape(centre, top, length, opening, width, neck=(.10, .095), shoulder=(.31, .
     return np.array(v), faces, np.array(fuv), r, np.tile(np.linspace(0, 1, nu + 1), nv + 1)
 
 
-def around(v, row, centre, worn, gap=.022):
+def around(v, row, centre, worn, gap=.022, folds=0.0):
     """Widens a cape until it starts outside everything already worn, arms included."""
     v = v.copy()
     c = np.array(centre)
@@ -143,7 +143,9 @@ def around(v, row, centre, worn, gap=.022):
         q = v[i, :2] - c
         l = np.hypot(*q.T)
         want = np.interp(np.arctan2(q[:, 1], q[:, 0]), (bins[1:] + bins[:-1]) / 2, need, period=2 * np.pi)
-        v[i, :2] = c + q * (np.maximum(l, want) / l)[:, None]
+        turn = np.arctan2(q[:, 1], q[:, 0])
+        more = folds * min(1, j / 14) * (1.4 + np.sin(15 * turn) + .6 * np.sin(8 * turn + 1))      # cloth to spare hangs in folds
+        v[i, :2] = c + q * ((np.maximum(l, want) + more) / l)[:, None]
     return v
 
 

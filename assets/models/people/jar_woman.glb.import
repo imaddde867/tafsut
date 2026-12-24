@@ -15,7 +15,6 @@ dest_files=["res://.godot/imported/jar_woman.glb-ba37f52a2021957733db00288f10f35
 
 nodes/root_type=""
 nodes/root_name=""
-nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
 mesh_library/create_categories_from_hierarchy=false
 array_mesh/deduplicate_surfaces=true
@@ -44,42 +43,34 @@ _subresources={
 "materials": {
 "band": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/band.tres",
 "use_external/path": "res://assets/materials/people/band.tres"
 },
 "clay": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/clay.tres",
 "use_external/path": "res://assets/materials/people/clay.tres"
 },
 "eye_dark": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/eye_dark.tres",
 "use_external/path": "res://assets/materials/people/eye_dark.tres"
 },
 "hair": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/hair.tres",
 "use_external/path": "res://assets/materials/people/hair.tres"
 },
 "hair_cap": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/hair_cap.tres",
 "use_external/path": "res://assets/materials/people/hair_cap.tres"
 },
 "leather": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/leather.tres",
 "use_external/path": "res://assets/materials/people/leather.tres"
 },
 "skin_jar_woman": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/skin_jar_woman.tres",
 "use_external/path": "res://assets/materials/people/skin_jar_woman.tres"
 },
 "wool_jar_woman": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/people/wool_jar_woman.tres",
 "use_external/path": "res://assets/materials/people/wool_jar_woman.tres"
 }
 }

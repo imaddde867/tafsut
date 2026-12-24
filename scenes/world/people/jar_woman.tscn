@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/world/person.gd" id="1_knvrf"]
 [ext_resource type="PackedScene" path="res://assets/models/people/jar_woman.glb" id="2_2hxtp"]
 
-[node name="JarWoman" type="Node3D" unique_id=581751203]
+[node name="JarWoman" type="Node3D" unique_id=1983603511]
 script = ExtResource("1_knvrf")
 left_hand = 2
 
-[node name="Body" type="Node3D" parent="." unique_id=2140413110 instance=ExtResource("2_2hxtp")]
+[node name="Body" type="Node3D" parent="." unique_id=1923534771 instance=ExtResource("2_2hxtp")]

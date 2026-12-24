@@ -263,10 +263,11 @@ def wanderer(b):
     a = ankle_height(b)
     for s, S in SIDE.items():
         leg(b, s, (S * .115, 0, a), toe=(S * .16, 1, 0))
-        b.aim("upperarm01." + s, "lowerarm01." + s, np.array([S * .34, .02, -1.]))
+        b.aim("upperarm01." + s, "lowerarm01." + s, np.array([S * .20, .02, -1.]))
         b.aim("lowerarm01." + s, "wrist." + s, np.array([S * .10, .42, -1.]))
         hand(b, s, (S * .10, .42, -1), (-S, -.1, .1))
-        fingers(b, s, [62, 64, 66, 68] if s == "R" else [44, 48, 50, 52], 50 if s == "R" else 34)
+        fingers(b, s, [60, 62, 64, 66], 25)
+        thumb_over(b, s)
     return {}
 
 
