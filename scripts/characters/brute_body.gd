@@ -57,3 +57,7 @@ func _show_signals() -> void:
 	var skin := _brute._skin
 	_material.set_shader_parameter("warn_color", skin.emission)
 	_material.set_shader_parameter("warn", skin.emission_energy_multiplier if skin.emission_enabled else 0.0)
+
+
+func _warns() -> bool:
+	return _brute._skin.emission_enabled

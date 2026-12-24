@@ -10,7 +10,12 @@ extends Node3D
 ## Lives under Pivot. The model is a set of rigid parts named Hips, Chest, Head, UpperArmL/R,
 ## ForearmL/R, ThighL/R, ShinL/R, FootL/R, Weapon and optionally CapeTop, CapeLow, each with its
 ## origin at its joint, hanging down (-y) and facing -z. Any model built that way fits.
+## A smooth, skinned model fits too: a Skeleton3D whose bones carry those same names, resting in any
+## pose, with Weapon (and any other loose object) as a separate mesh.
 ## Subclasses say what the fighter is doing, in _read_state().
+
+const POSED: Array[String] = ["Hips", "Chest", "Head", "UpperArmL", "ForearmL", "UpperArmR", "ForearmR",
+		"ThighL", "ShinL", "FootL", "ThighR", "ShinR", "FootR", "CapeTop", "CapeLow"]
 
 @export var model: PackedScene
 
@@ -57,7 +62,10 @@ var _move := Vector3.ZERO  ## Smoothed local velocity.
 var _foot_y := [0.0, 0.0]
 var _sway := Vector2.ZERO
 var _time := randf() * 10.0
-var _material: ShaderMaterial
+var _material: ShaderMaterial   ## Shows hit flashes and warnings.
+var _skeleton: Skeleton3D       ## Only for skinned models.
+var _bones := {}                ## Part name -> [bone, how the bone sits in the part's frame].
+var _skins: Array[MeshInstance3D] = []
 var _capsule: Array[VisualInstance3D] = []
 
 
@@ -71,12 +79,16 @@ func _ready() -> void:
 		_capsule.append(n as VisualInstance3D)
 	var m := model.instantiate()
 	add_child(m)
-	for n in m.find_children("*", "MeshInstance3D", true, false):
-		var part := n as MeshInstance3D
-		if _material == null:
-			_material = part.mesh.surface_get_material(0).duplicate() as ShaderMaterial
-		part.material_override = _material
-		_parts[String(part.name)] = part
+	var skeletons := m.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		for n in m.find_children("*", "MeshInstance3D", true, false):
+			var part := n as MeshInstance3D
+			if _material == null:
+				_material = part.mesh.surface_get_material(0).duplicate() as ShaderMaterial
+			part.material_override = _material
+			_parts[String(part.name)] = part
+	else:
+		_adopt_skeleton(m, skeletons[0] as Skeleton3D)
 	now = goal.duplicate()
 	show_body(true)
 
@@ -236,6 +248,7 @@ func _pose(delta: float) -> void:
 
 	_pose_cape(delta, chest, chest_basis, run * walking)
 	_place_whole()
+	_move_bones()
 
 
 ## The whole body: the tumble of the fight code around a lowered centre, or falling down dead.
@@ -268,6 +281,49 @@ func _pose_cape(delta: float, chest: Vector3, chest_basis: Basis, run: float) ->
 	var b1 := turn * Basis(Vector3.RIGHT, -hang)
 	_place("CapeTop", top, b1)
 	_place("CapeLow", top + b1 * Vector3(0, -0.33, 0), turn * Basis(Vector3.RIGHT, -(_sway.y * 1.25 - flutter * 1.4)))
+
+
+# --- Skinned models -----------------------------------------------------------------------
+
+const LIMB_ENDS := {"UpperArmL": "ForearmL", "UpperArmR": "ForearmR", "ThighL": "ShinL", "ThighR": "ShinR",
+		"ShinL": "FootL", "ShinR": "FootR"}
+
+
+## Every bone gets an invisible stand-in that is posed like a rigid part; the bones then copy those.
+func _adopt_skeleton(root: Node3D, skeleton: Skeleton3D) -> void:
+	_skeleton = skeleton
+	_material = ShaderMaterial.new()
+	_material.shader = preload("res://assets/shaders/body_signal.gdshader")
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		var piece := n as MeshInstance3D
+		_skins.append(piece)
+		if piece.skin == null and piece.get_parent() is not BoneAttachment3D:
+			_parts[String(piece.name)] = piece
+	var place := global_transform.affine_inverse() * skeleton.global_transform
+	for bone in skeleton.get_bone_count():
+		var title := skeleton.get_bone_name(bone)
+		var rest := place * skeleton.get_bone_global_rest(bone)
+		var turn := Basis.IDENTITY
+		var end: int = skeleton.find_bone(LIMB_ENDS[title]) if LIMB_ENDS.has(title) else -1
+		if end >= 0:
+			turn = _hang((place * skeleton.get_bone_global_rest(end)).origin - rest.origin)
+		elif title.begins_with("Forearm"):   # its length runs along the bone to the hand
+			turn = _hang(rest.basis.y)
+		var stand_in := Node3D.new()
+		stand_in.name = "Part" + title
+		stand_in.transform = Transform3D(turn, rest.origin)
+		add_child(stand_in)
+		_parts[title] = stand_in
+		_bones[title] = [bone, stand_in.transform.affine_inverse() * rest]
+
+
+func _move_bones() -> void:
+	if _skeleton == null:
+		return
+	var back := (global_transform.affine_inverse() * _skeleton.global_transform).affine_inverse()
+	for title: String in _bones:   # in bone order, parents first
+		if title in POSED:
+			_skeleton.set_bone_global_pose(_bones[title][0], back * (_parts[title] as Node3D).transform * _bones[title][1])
 
 
 # --- Helpers ------------------------------------------------------------------------------
@@ -314,3 +370,12 @@ func _show_signals() -> void:
 	var mesh := visual.get_node("Mesh") as MeshInstance3D
 	var overlay := mesh.material_overlay as StandardMaterial3D
 	_material.set_shader_parameter("flash", overlay.albedo_color if overlay else Color(1, 1, 1, 0))
+	if _skeleton:   # an overlay costs a second drawing, so only while there is something to show
+		var showing: bool = overlay != null or _warns()
+		for piece in _skins:
+			piece.material_overlay = _material if showing else null
+
+
+## Subclasses with a warning glow say here when it is on.
+func _warns() -> bool:
+	return false
