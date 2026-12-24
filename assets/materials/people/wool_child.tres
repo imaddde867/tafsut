@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/wool.gdshader" id="1_5jvow"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/weave_normal.jpg" id="2_5m5gs"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/weave_shade.jpg" id="3_8l7g0"]
+
+[resource]
+resource_name = "wool_child"
+render_priority = 0
+shader = ExtResource("1_5jvow")
+shader_parameter/weave_normal = ExtResource("2_5m5gs")
+shader_parameter/weave_shade = ExtResource("3_8l7g0")
+shader_parameter/weave_size = 0.17
+shader_parameter/weave_depth = 0.3
+shader_parameter/weave_contrast = 0.4
+shader_parameter/wool = Color(0.74509805, 0.6745098, 0.5568628, 1)
+shader_parameter/border = Color(0.61960787, 0.44705883, 0.2509804, 1)
+shader_parameter/stripes = Vector4(0.015, 0.04, 0.046, 0.052)
+shader_parameter/border_strength = null
+shader_parameter/dust = null
+shader_parameter/fuzz = null
+shader_parameter/wind = null

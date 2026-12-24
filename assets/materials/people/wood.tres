@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/goods.gdshader" id="1_xvpgp"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/wood_normal.jpg" id="2_oclje"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/wood_shade.jpg" id="3_jv0a1"]
+
+[resource]
+resource_name = "wood"
+render_priority = 0
+shader = ExtResource("1_xvpgp")
+shader_parameter/shade = ExtResource("3_jv0a1")
+shader_parameter/normal_texture = ExtResource("2_oclje")
+shader_parameter/tiles = null
+shader_parameter/contrast = null
+shader_parameter/roughness = 0.7
+shader_parameter/depth = null
+shader_parameter/shine = null

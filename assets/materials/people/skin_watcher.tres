@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/skin.gdshader" id="1_6cqwx"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/watcher_skin_color.jpg" id="2_2na1c"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/watcher_skin_gloss.jpg" id="3_duqal"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/watcher_skin_normal.jpg" id="4_xkjnw"]
+
+[resource]
+resource_name = "skin_watcher"
+render_priority = 0
+shader = ExtResource("1_6cqwx")
+shader_parameter/color_texture = ExtResource("2_2na1c")
+shader_parameter/normal_texture = ExtResource("4_xkjnw")
+shader_parameter/gloss_texture = ExtResource("3_duqal")
+shader_parameter/depth = null
+shader_parameter/tint = null

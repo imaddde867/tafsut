@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/hair_cap.gdshader" id="1_lguej"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/hair_dense.jpg" id="2_8olsq"]
+
+[resource]
+resource_name = "hair_cap"
+render_priority = 0
+shader = ExtResource("1_lguej")
+shader_parameter/strands = ExtResource("2_8olsq")
