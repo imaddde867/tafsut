@@ -58,13 +58,50 @@ func _run() -> void:
 		root.add_child(camera)
 		camera.look_at_from_position(eye, target)
 		camera.make_current()
+	if _env("HUD", "1") == "0":
+		for layer: String in ["HUD", "StoryUI"]:
+			(root.get_node("FirstValley/" + layer) as CanvasLayer).visible = false
+	if not _env("SHOTS", "").is_empty():
+		await _tour(_env("SHOTS", ""), world)
+		quit()
+		return
 	for i in int(_env("FRAMES", "14")):
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_env("OUT", "shot.png"))
-	print("shot  triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
-			"  draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	await _save(_env("OUT", "shot.png"))
 	quit()
+
+
+## Many pictures in one go, because opening the valley takes much longer than drawing it once more:
+## SHOTS="file.png|camera x,y,z|looks at x,y,z|hour|field of view; ..."   Leave out the camera for the game's own.
+func _tour(shots: String, world: Node) -> void:
+	var look := get_first_node_in_group("valley_look") as ValleyLook
+	var own := root.get_camera_3d()
+	var camera := Camera3D.new()
+	camera.far = 6000.0
+	root.add_child(camera)
+	for shot in shots.split(";", false):
+		var part := shot.strip_edges().split("|")
+		if part.size() > 3 and int(part[3]) != look.hour:
+			look.set_hour(int(part[3]))
+		if part.size() > 2:
+			var from := part[1].split_floats(",")
+			var to := part[2].split_floats(",")
+			camera.fov = float(part[4]) if part.size() > 4 else 60.0
+			camera.look_at_from_position(Vector3(from[0], from[1] + world.height(from[0], from[2]), from[2]), Vector3(to[0], to[1] + world.height(to[0], to[2]), to[2]))
+			camera.reset_physics_interpolation()
+			camera.make_current()
+		else:
+			own.make_current()
+		for i in int(_env("FRAMES", "4")):
+			await process_frame
+		await _save(part[0])
+
+
+func _save(file: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(file)
+	print("shot ", file, "  triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+			"  draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 
 
 ## Bare ground, the approved light, and the things side by side.

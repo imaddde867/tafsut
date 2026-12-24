@@ -15,6 +15,7 @@ dest_files=["res://.godot/imported/child.glb-2e5ad18c21e5e2bd6ac247d74ae0b7ea.sc
 
 nodes/root_type=""
 nodes/root_name=""
+nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
 mesh_library/create_categories_from_hierarchy=false
 array_mesh/deduplicate_surfaces=true
@@ -43,30 +44,37 @@ _subresources={
 "materials": {
 "eye_dark": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/people/eye_dark.tres",
 "use_external/path": "res://assets/materials/people/eye_dark.tres"
 },
 "fur_curl": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/people/fur_curl.tres",
 "use_external/path": "res://assets/materials/people/fur_curl.tres"
 },
 "hair": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/people/hair.tres",
 "use_external/path": "res://assets/materials/people/hair.tres"
 },
 "leather": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/people/leather.tres",
 "use_external/path": "res://assets/materials/people/leather.tres"
 },
 "skin_child": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/people/skin_child.tres",
 "use_external/path": "res://assets/materials/people/skin_child.tres"
 },
 "wood": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/people/wood.tres",
 "use_external/path": "res://assets/materials/people/wood.tres"
 },
 "wool_child": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/people/wool_child.tres",
 "use_external/path": "res://assets/materials/people/wool_child.tres"
 }
 }

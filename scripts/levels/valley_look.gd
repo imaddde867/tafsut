@@ -43,6 +43,7 @@ var sun := DirectionalLight3D.new()
 var environment := Environment.new()
 var _sky := ShaderMaterial.new()
 var _haze := ShaderMaterial.new()
+var _blown := 0.0
 
 
 func _ready() -> void:
@@ -50,6 +51,17 @@ func _ready() -> void:
 	_build()
 	set_hour(hour)
 	set_quality(quality)
+
+
+## Gusts travel over the whole valley at once: grass, trees and the sound of the wind follow this.
+func _process(delta: float) -> void:
+	_blown += delta
+	RenderingServer.global_shader_parameter_set("wind_gust", Vector4(0.97, -0.24, 1.0, _blown))
+	for who: Array in [["player", "walker", 1.0], ["enemy", "walker_2", 1.8]]:
+		var node := get_tree().get_first_node_in_group(who[0]) as Node3D
+		if node:
+			var p := node.global_position
+			RenderingServer.global_shader_parameter_set(who[1], Vector4(p.x, p.y, p.z, who[2]))
 
 
 func toward_sun() -> Vector3:
@@ -150,6 +162,7 @@ func _build() -> void:
 	_haze.shader = load(SHADERS + "haze.gdshader")
 	var haze := MeshInstance3D.new()
 	haze.name = "Haze"
+	_haze.render_priority = -5   # after the stream, before smoke and flames
 	haze.mesh = QuadMesh.new()
 	haze.material_override = _haze
 	haze.custom_aabb = AABB(Vector3.ONE * -5000.0, Vector3.ONE * 10000.0)

@@ -511,6 +511,21 @@ toggle_help={
 3d_physics/layer_3="enemy"
 3d_physics/layer_4="boundary"
 
+[shader_globals]
+
+wind_gust={
+"type": "vec4",
+"value": Vector4(0.97, -0.24, 1, 0)
+}
+walker={
+"type": "vec4",
+"value": Vector4(0, -100, 0, 1)
+}
+walker_2={
+"type": "vec4",
+"value": Vector4(0, -100, 0, 1)
+}
+
 [physics]
 
 common/physics_jitter_fix=0.0
