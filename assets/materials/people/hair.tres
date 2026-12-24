@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/hair.gdshader" id="1_ig3lp"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/hair_strands.png" id="2_14goq"]
+
+[resource]
+resource_name = "hair"
+render_priority = 0
+shader = ExtResource("1_ig3lp")
+shader_parameter/strands = ExtResource("2_14goq")
+shader_parameter/cut = null

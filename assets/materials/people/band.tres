@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/goods.gdshader" id="1_qs7mi"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/weave_normal.jpg" id="2_yhdcg"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/weave_shade.jpg" id="3_ij8j2"]
+
+[resource]
+resource_name = "band"
+render_priority = 0
+shader = ExtResource("1_qs7mi")
+shader_parameter/shade = ExtResource("3_ij8j2")
+shader_parameter/normal_texture = ExtResource("2_yhdcg")
+shader_parameter/tiles = Vector2(1, 1.5)
+shader_parameter/contrast = null
+shader_parameter/roughness = 0.92
+shader_parameter/depth = null
+shader_parameter/shine = 0.15

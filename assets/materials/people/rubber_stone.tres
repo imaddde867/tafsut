@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/people/seat_05_color.jpg" id="1_3vn1s"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/seat_05_normal.jpg" id="2_wseyq"]
+
+[resource]
+resource_name = "rubber_stone"
+albedo_color = Color(0.62, 0.56, 0.5, 1)
+albedo_texture = ExtResource("1_3vn1s")
+roughness = 0.75
+normal_enabled = true
+normal_texture = ExtResource("2_wseyq")

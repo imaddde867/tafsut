@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/goods.gdshader" id="1_bn5d8"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/leather_normal.jpg" id="2_a6xgf"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/leather_shade.jpg" id="3_d0yfq"]
+
+[resource]
+resource_name = "leather"
+render_priority = 0
+shader = ExtResource("1_bn5d8")
+shader_parameter/shade = ExtResource("3_d0yfq")
+shader_parameter/normal_texture = ExtResource("2_a6xgf")
+shader_parameter/tiles = null
+shader_parameter/contrast = null
+shader_parameter/roughness = 0.62
+shader_parameter/depth = 1.2
+shader_parameter/shine = null

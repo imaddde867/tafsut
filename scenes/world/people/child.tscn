@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/person.gd" id="1_o6r42"]
+[ext_resource type="PackedScene" path="res://assets/models/people/child.glb" id="2_cborx"]
+
+[node name="Child" type="Node3D" unique_id=48988211]
+script = ExtResource("1_o6r42")
+style = 4
+gaze = Vector2(0, -6)
+wander = 1.6
+
+[node name="Body" type="Node3D" parent="." unique_id=312969036 instance=ExtResource("2_cborx")]

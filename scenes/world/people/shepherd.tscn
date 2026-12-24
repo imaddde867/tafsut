@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/person.gd" id="1_b258w"]
+[ext_resource type="PackedScene" path="res://assets/models/people/shepherd.glb" id="2_mifo1"]
+
+[node name="Shepherd" type="Node3D" unique_id=2023191801]
+script = ExtResource("1_b258w")
+right_hand = 1
+
+[node name="Body" type="Node3D" parent="." unique_id=1029534299 instance=ExtResource("2_mifo1")]

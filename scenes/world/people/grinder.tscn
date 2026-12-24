@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/person.gd" id="1_4pdgd"]
+[ext_resource type="PackedScene" path="res://assets/models/people/grinder.glb" id="2_hlaum"]
+
+[node name="Grinder" type="Node3D" unique_id=435726817]
+script = ExtResource("1_4pdgd")
+style = 2
+gaze = Vector2(0, -34)
+wander = 0.8
+
+[node name="Body" type="Node3D" parent="." unique_id=1853862944 instance=ExtResource("2_hlaum")]

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/skin.gdshader" id="1_6elg3"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/jar_woman_skin_color.jpg" id="2_alj0v"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/jar_woman_skin_gloss.jpg" id="3_uo133"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/jar_woman_skin_normal.jpg" id="4_q08wj"]
+
+[resource]
+resource_name = "skin_jar_woman"
+render_priority = 0
+shader = ExtResource("1_6elg3")
+shader_parameter/color_texture = ExtResource("2_alj0v")
+shader_parameter/normal_texture = ExtResource("4_q08wj")
+shader_parameter/gloss_texture = ExtResource("3_uo133")
+shader_parameter/depth = null
+shader_parameter/tint = null

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/skin.gdshader" id="1_qtd18"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/grinder_skin_color.jpg" id="2_qtrnp"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/grinder_skin_gloss.jpg" id="3_cfh0x"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/grinder_skin_normal.jpg" id="4_iujxe"]
+
+[resource]
+resource_name = "skin_grinder"
+render_priority = 0
+shader = ExtResource("1_qtd18")
+shader_parameter/color_texture = ExtResource("2_qtrnp")
+shader_parameter/normal_texture = ExtResource("4_iujxe")
+shader_parameter/gloss_texture = ExtResource("3_cfh0x")
+shader_parameter/depth = null
+shader_parameter/tint = null

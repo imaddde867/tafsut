@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/wool.gdshader" id="1_8dxfw"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/felt_normal.jpg" id="2_a0djv"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/felt_shade.jpg" id="3_nur5k"]
+
+[resource]
+resource_name = "wool_watcher_cloak"
+render_priority = 0
+shader = ExtResource("1_8dxfw")
+shader_parameter/weave_normal = ExtResource("2_a0djv")
+shader_parameter/weave_shade = ExtResource("3_nur5k")
+shader_parameter/weave_size = 0.27
+shader_parameter/weave_depth = 1.4
+shader_parameter/weave_contrast = 0.9
+shader_parameter/wool = Color(0.2901961, 0.21568628, 0.16470589, 1)
+shader_parameter/border = Color(0.7294118, 0.654902, 0.53333336, 1)
+shader_parameter/stripes = Vector4(0.03, 0.045, 0.055, 0.062)
+shader_parameter/border_strength = 0.6
+shader_parameter/dust = null
+shader_parameter/fuzz = null
+shader_parameter/wind = null

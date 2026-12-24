@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/people/seat_04_color.jpg" id="1_1tgmr"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/seat_04_normal.jpg" id="2_5t2ft"]
+
+[resource]
+resource_name = "stone_namaqualand_boulder_04"
+albedo_texture = ExtResource("1_1tgmr")
+roughness = 0.92
+normal_enabled = true
+normal_texture = ExtResource("2_5t2ft")
