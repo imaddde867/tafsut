@@ -11,7 +11,7 @@ Last updated 2026-12-24. Read this first when picking the project up again, then
 ## Branches
 Everything is on `main` (merged 2026-12-23, in this order): Tamza's threshing floor, the first valley, moving bodies and
 fight sounds, the sprint, then pull requests 20 to 25: the giant's paths, fight and story fixes, screen and controls, the
-steering red charge, the pause menu. Start new work from `main`. Known problems are the open issues on GitHub.
+steering red charge, the pause menu. On 2026-12-24 came the look (28) and its late afternoon test scene (29). Start new work from `main`. Known problems are the open issues on GitHub.
 
 ## Approved by Imad, do not change without asking
 - Movement, combat and camera feel. Numbers are in `combat.md`; `tests/feel_metrics.gd` checks them.
@@ -20,7 +20,8 @@ steering red charge, the pause menu. Start new work from `main`. Known problems 
 - Lock-on must not switch targets on normal mouse movement.
 - Controls are always listed on screen.
 - The overall direction of the vision board.
-- The visual identity: stylized realism, as shown in `visual_identity.md`. The game does not look like this yet.
+- The visual identity: stylized realism, as shown in `visual_identity.md`. The game itself does not look like this yet;
+  only the separate test scene `scenes/levels/late_afternoon_test.tscn` does (open it, press F6).
 
 ## Proposals, waiting for Imad's playtest
 - The era (around 300 BC), the place, the lost-goat story and every spoken line.
@@ -39,7 +40,11 @@ Who the hero is stays undecided on purpose. The player figure is a neutral stand
 - Goats walk through things.
 
 ## Next
-Imad plays the valley and says what felt wrong. Fix that before adding more.
+1. Imad plays the valley and says what felt wrong. Fix that before adding more.
+2. Imad says what breaks the feeling in the late afternoon test scene. It runs smoothly on their PC (numbers in `visual_identity.md`).
+3. Proposed, not agreed: decide who the hero is and how they move, since the look and the animation both depend on it.
+
+Later: our own giant, a source for realistic animation, a home for large assets, the license (issue 18).
 
 ## How we work
 Imad directs and playtests, and Claude writes the code, tests it and explains the why in plain words.
