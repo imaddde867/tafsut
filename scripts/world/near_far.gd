@@ -27,9 +27,9 @@ func _ready() -> void:
 	_ember = OmniLight3D.new()
 	_ember.position = ember_at
 	_ember.light_color = Color(1.0, 0.62, 0.34)
-	_ember.omni_range = 3.8
+	_ember.omni_range = 3.2
 	_ember.distance_fade_enabled = true
-	_ember.distance_fade_begin = 30.0
+	_ember.distance_fade_begin = 22.0   # gone before the light version of the house takes over, which has no room inside
 	_ember.distance_fade_length = 8.0
 	_ember.light_energy = ember_light
 	_ember.set_script(preload("res://scripts/world/flame.gd"))

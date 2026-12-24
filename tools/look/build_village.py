@@ -1200,18 +1200,18 @@ def hide_frame():
     # A goat hide: neck up, four legs pulled out to the corners.
     n = 48
     a = np.linspace(0, 2 * pi, n + 1)
-    pulls = [(0.62, 0.44, 0.20), (2.52, 0.44, 0.20), (3.86, 0.42, 0.22), (5.56, 0.42, 0.22), (1.571, 0.24, 0.26), (4.712, 0.16, 0.16), (0.0, 0.06, 0.18), (3.1416, 0.06, 0.18)]
-    rad = np.full(n + 1, 0.40)
+    pulls = [(0.70, 0.33, 0.27), (2.50, 0.27, 0.30), (3.90, 0.30, 0.25), (5.44, 0.36, 0.28), (1.62, 0.22, 0.36), (4.66, 0.17, 0.42), (0.05, 0.05, 0.30), (3.20, 0.09, 0.28)]
+    rad = 0.44 + 0.022 * np.sin(a * 5 + 1) + 0.016 * np.sin(a * 9 + 3) + 0.018 * np.cos(a * n / 3)
     for c, amp, w in pulls:
         dd = (a - c + pi) % (2 * pi) - pi
-        rad += amp * np.exp(-np.abs(dd / w) ** 1.5)
+        rad += amp * np.exp(-np.abs(dd / w) ** 2.2)
     rad[-1] = rad[0]
     rings = np.linspace(0, 1, 9)
     X, Y = np.cos(a)[None] * rad * rings[:, None] * 0.86, np.sin(a)[None] * rad * rings[:, None] * 0.98
     Zq = 0.020 * noise(np.stack([X * 3, Y * 3, 0 * X], -1), 1.0, 8) * (1 - rings[:, None] ** 3) + 0.02 * np.sin(a * 11)[None] * rings[:, None] ** 4
     V = np.stack([X, 0 * X, 0 * X], -1) + (np.stack([0 * X, Y + y0 + H / 2, Zq - 0.045], -1) @ m.T)
     q = np.stack([X, Y, 0 * X], -1)
-    pale, dark = np.array([0.95, 0.88, 0.80]), np.array([0.52, 0.44, 0.40])
+    pale, dark = np.array([1.15, 1.30, 1.45]), np.array([0.55, 0.50, 0.48])
     k = np.clip(0.62 + 0.5 * noise(q, 0.35, 4, 3) - 0.45 * np.exp(-(X / 0.07) ** 2) * (rings[:, None] < 0.9) - 0.6 * smooth(0.78, 1.0, rings)[:, None], 0, 1)
     S.add("hide", V, grid_faces(9, n + 1), np.stack([X * 1.1 + 0.2, Y * 1.1 + 0.3], -1), None, (lerp(dark, pale, k[..., None]) * 0.62).reshape(-1, 3))
     for i in range(0, n, 3):       # laced to the frame all the way round

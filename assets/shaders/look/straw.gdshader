@@ -33,3 +33,13 @@ void fragment() {
 	AO = COLOR.a;
 	AO_LIGHT_AFFECT = 0.25;
 }
+
+// The usual soft shading, but only the sun shines through straw. A hearth indoors would otherwise
+// light up the whole roof from inside.
+void light() {
+	float lit = max(dot(NORMAL, LIGHT), 0.0);
+	float through = LIGHT_IS_DIRECTIONAL ? 1.0 - lit : 0.0;
+	float shine = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), 10.0) * lit * 0.02;
+	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * (vec3(lit) + BACKLIGHT * through) / PI;
+	SPECULAR_LIGHT += LIGHT_COLOR * ATTENUATION * shine;
+}
