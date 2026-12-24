@@ -2,6 +2,7 @@ extends BodyRig
 ## The Brute's body. Reads its state and copies the orange and red warning glow; see BodyRig.
 
 var _brute: Brute
+var _swing := {}   ## Cloth bone -> how far it swings now (forward, sideways) and how fast.
 
 
 func _find_weapon_pivot() -> Node3D:
@@ -50,6 +51,46 @@ func _spin() -> Basis:
 
 func _spin_centre_goes_to() -> Vector3:
 	return Vector3(0, lerpf(_rest_y, thickness, clampf(visual.rotation.x / 1.35, 0.0, 1.0)), 0)
+
+
+## The cloth on his belt hangs straight down, trails behind him and is pushed aside by his thighs.
+func _pose_more(delta: float) -> void:
+	if not _rest.has("ClothF"):
+		return
+	var hips: Transform3D = _parts["Hips"].transform
+	var to_rest := (_rest["Hips"] as Transform3D).affine_inverse()
+	var turn := Basis(Vector3.UP, hips.basis.get_euler().y)
+	var ahead := {}
+	var aside := {}
+	for side: String in ["L", "R"]:
+		var down: Vector3 = turn.inverse() * -(_parts["Thigh" + side] as Node3D).basis.y
+		ahead[side] = atan2(-down.z, maxf(-down.y, 0.05))
+		aside[side] = atan2(down.x, maxf(-down.y, 0.05))
+	var trail := clampf(_move.z * 0.09, -0.5, 0.35)
+	var sway := clampf(-_move.x * 0.06, -0.3, 0.3)
+	var most := maxf(ahead.L, ahead.R)
+	var least := minf(ahead.L, ahead.R)
+	var wants := {
+		"ClothF": Vector2(maxf(trail * 0.5, most * 0.8 + 0.03), sway),
+		"ClothB": Vector2(minf(trail * 1.1, least * 0.8), sway),
+		"ClothL": Vector2(lerpf(trail, ahead.L, 0.55), minf(aside.L * 0.7, sway)),
+		"ClothR": Vector2(lerpf(trail, ahead.R, 0.55), maxf(aside.R * 0.7, sway)),
+	}
+	for bone: String in wants:
+		var s: Vector4 = _swing.get(bone, Vector4.ZERO)
+		var at := Vector2(s.x, s.y)
+		var pace := Vector2(s.z, s.w)
+		var step := minf(delta, 0.033)
+		pace += ((wants[bone] - at) * 150.0 - pace * 15.0) * step
+		at += pace * step
+		_swing[bone] = Vector4(at.x, at.y, pace.x, pace.y)
+		var rest: Transform3D = to_rest * (_rest[bone] as Transform3D)
+		var hang := turn * Basis(Vector3.BACK, at.y) * Basis(Vector3.RIGHT, at.x)
+		var root := hips * rest.origin
+		_place(bone, root, hang)
+		if _rest.has(bone + "2"):   # the lower half hangs back down, and lags a little
+			var link := (_rest[bone + "2"] as Transform3D).origin - (_rest[bone] as Transform3D).origin
+			_place(bone + "2", root + hang * link, turn * Basis(Vector3.BACK, at.y) * Basis(Vector3.RIGHT, at.x * 0.45 - pace.x * 0.07))
 
 
 func _show_signals() -> void:
