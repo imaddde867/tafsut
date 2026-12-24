@@ -297,7 +297,7 @@ func _valley() -> void:
 		Input.action_release("move_forward")
 		check(title + ": sprints through, feet on the ground", stuck == "" and air < ticks * 0.03, "%.1f s, %d of %d ticks in the air %s" % [ticks / 60.0, air, ticks, stuck])
 	var fence := PackedVector2Array()
-	for p: Array in (load("res://assets/models/first_valley/layout.json") as JSON).data.boundary:
+	for p: Array in (load("res://assets/models/valley/land/layout.json") as JSON).data.boundary:
 		fence.append(Vector2(p[0], p[1]))
 	var out := []
 	for i in fence.size():

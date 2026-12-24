@@ -271,7 +271,10 @@ def layout():
         x, z = q + across * k + along * off
         kind = ["stone_3", "stone_6", "stone_4"][rng.integers(3)]
         aw, ad = SCANS[kind]
-        scan(kind, x, z, rng.uniform(0, 6.28), aw * h * .8, h, ad * h * .8, sink=sink)
+        scan(kind, x, z, rng.uniform(0, 6.28), aw * h * .8, h, ad * h * .8, sink=sink, block=False)
+    # One wall for all of them: gaps between boulders are traps.
+    x, z = q + along * .7
+    solid.append([round(float(v), 2) for v in (x, float(ground(*(q + along * 3))) + .9, z, math.atan2(-across[1], across[0]), 10.0, 3.4, 2.6)])
     # --- Boulders and outcrops.
     for kind, x, z, s in (("stone_3", -66, 7, 1.3), ("stone_6", -64.5, -14, 1.6), ("stone_6", 53.5, -24.5, 2.0), ("stone_3", 62, -17, 1.4), ("stone_4", 60.5, -27.5, 2.6),
                           ("stone_4", 77, -7, 3.1), ("stone_3", 79, 2, 1.9), ("stone_6", 75, 7, 1.7), ("stone_3", -14, 14, 1.15), ("stone_6", -17, 11, 1.1), ("stone_4", 12, 0, 2.0)):

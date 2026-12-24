@@ -2,9 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/levels/first_valley.gd" id="r1"]
 [ext_resource type="Script" path="res://scripts/levels/valley_world.gd" id="r2"]
-[ext_resource type="Material" path="res://assets/materials/first_valley/ground.tres" id="r3"]
 [ext_resource type="Script" path="res://scripts/levels/valley_look.gd" id="r4"]
-[ext_resource type="NavigationMesh" path="res://assets/models/first_valley/stones_navmesh.tres" id="r5"]
+[ext_resource type="NavigationMesh" path="res://assets/models/valley/land/walking_map.tres" id="r5"]
 [ext_resource type="PackedScene" path="res://scenes/world/village/village.tscn" id="r6"]
 [ext_resource type="PackedScene" path="res://scenes/world/fire.tscn" id="r7"]
 [ext_resource type="PackedScene" path="res://scenes/world/smoke.tscn" id="r8"]
@@ -275,11 +274,35 @@ transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 21.
 [node name="JarWoman" parent="Life" groups=["on_ground"] instance=ExtResource("r25")]
 transform = Transform3D(-0.7374, 0, 0.6755, 0, 1.0000, 0, -0.6755, 0, -0.7374, 9.60, 0.00, 58.40)
 
+[node name="Body" type="StaticBody3D" parent="Life/JarWoman"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Life/JarWoman/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Person")
+
 [node name="Mender" parent="Life" groups=["on_ground"] instance=ExtResource("r26")]
 transform = Transform3D(0.3624, 0, 0.9320, 0, 1.0000, 0, -0.9320, 0, 0.3624, -16.20, 0.00, 65.20)
 
+[node name="Body" type="StaticBody3D" parent="Life/Mender"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Life/Mender/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Seated")
+
 [node name="Child" parent="Life" groups=["on_ground"] instance=ExtResource("r27")]
 transform = Transform3D(-0.5885, 0, -0.8085, 0, 1.0000, 0, 0.8085, 0, -0.5885, 4.60, 0.00, 67.60)
+
+[node name="Body" type="StaticBody3D" parent="Life/Child"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Life/Child/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Person")
 
 [node name="Butterflies" parent="Life" groups=["on_ground"] instance=ExtResource("r28")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 0.00, 0.00)

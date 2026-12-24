@@ -27,7 +27,7 @@ static func looped(file: String) -> AudioStreamWAV:
 
 func _ready() -> void:
 	_hero = get_tree().get_first_node_in_group("player") as Hero
-	for p: Array in (load("res://assets/models/first_valley/layout.json") as JSON).data.stream:
+	for p: Array in (load("res://assets/models/valley/land/layout.json") as JSON).data.stream:
 		_line.append(Vector2(p[0], p[1]))
 	_wind.stream = looped("wind.wav")
 	_birds.stream = looped("birds.wav")

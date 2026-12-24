@@ -3,7 +3,7 @@ extends SceneTree
 ## Run after rebuilding the land or moving a villager:
 ##   godot --headless --path . --script res://tools/bake_valley_navmesh.gd
 
-const OUT := "res://assets/models/first_valley/stones_navmesh.tres"
+const OUT := "res://assets/models/valley/land/walking_map.tres"
 
 
 func _initialize() -> void:

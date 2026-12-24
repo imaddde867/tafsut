@@ -172,7 +172,7 @@ func _walk() -> void:
 func _edge() -> void:
 	await fresh()
 	brute.aggro_range = 0.0
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/first_valley/layout.json"))
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/valley/land/layout.json"))
 	var fence := PackedVector2Array(points(data["boundary"]))
 	var out := []
 	var sunk := []
@@ -272,7 +272,7 @@ func _chase() -> void:
 	await fresh()
 	brute.moveset = [] as Array[AttackData]  # movement only
 	hero.set_physics_process(false)
-	var data: Dictionary = (load("res://assets/models/first_valley/layout.json") as JSON).data
+	var data: Dictionary = (load("res://assets/models/valley/land/layout.json") as JSON).data
 	var fence := PackedVector2Array(points(data["boundary"]))
 	var map := brute.get_world_3d().navigation_map
 	var bare := []
