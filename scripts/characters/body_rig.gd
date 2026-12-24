@@ -11,11 +11,12 @@ extends Node3D
 ## ForearmL/R, ThighL/R, ShinL/R, FootL/R, Weapon and optionally CapeTop, CapeLow, each with its
 ## origin at its joint, hanging down (-y) and facing -z. Any model built that way fits.
 ## A smooth, skinned model fits too: a Skeleton3D whose bones carry those same names, resting in any
-## pose, with Weapon (and any other loose object) as a separate mesh.
+## pose, with Weapon (and any other loose object) as a separate mesh. It may have extra bones:
+##   Mid<part>, e.g. MidForearmR: turns half as far as that part does, which keeps elbows and shoulders full.
+##   HandR/L with a child GripR/L in the middle of the closed fist, its y pointing along the held shaft
+##   toward the thumb: the hand then really holds the weapon, and TwistR/L (lower forearm) turns with it.
+##   With hands, `arm` is upper arm and elbow to WRIST; without, elbow to the middle of the hand.
 ## Subclasses say what the fighter is doing, in _read_state().
-
-const POSED: Array[String] = ["Hips", "Chest", "Head", "UpperArmL", "ForearmL", "UpperArmR", "ForearmR",
-		"ThighL", "ShinL", "FootL", "ThighR", "ShinR", "FootR", "CapeTop", "CapeLow"]
 
 @export var model: PackedScene
 
@@ -65,7 +66,12 @@ var _time := randf() * 10.0
 var _material: ShaderMaterial   ## Shows hit flashes and warnings.
 var _skeleton: Skeleton3D       ## Only for skinned models.
 var _bones := {}                ## Part name -> [bone, how the bone sits in the part's frame].
+var _placed := {}               ## Parts that were given a place; other bones just follow their parent.
+var _rest := {}                 ## Part name -> its transform in the rest pose, in body space.
+var _middles: Array = []        ## [half-turning bone, bone it follows, that bone's parent].
+var _hands := {"L": Basis.IDENTITY, "R": Basis.IDENTITY}
 var _skins: Array[MeshInstance3D] = []
+var _overlays := {}             ## Skin -> its glow. Hair needs its own, which knows where the hair is.
 var _capsule: Array[VisualInstance3D] = []
 
 
@@ -131,6 +137,11 @@ func _spin_centre_goes_to() -> Vector3:
 	return _spin_centre()
 
 
+## Place for a subclass to pose bones only its own model has (hanging cloth, a tail), with _place().
+func _pose_more(_delta: float) -> void:
+	pass
+
+
 # --- Every frame --------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
@@ -141,6 +152,11 @@ func _process(delta: float) -> void:
 	for k: String in goal:
 		now[k] = lerpf(now[k], goal[k], 1.0 - exp((-30.0 if k == "tuck" else -16.0) * delta))
 	_show_signals()
+	for piece: MeshInstance3D in _overlays:
+		var own: ShaderMaterial = _overlays[piece]
+		if own != _material and piece.material_overlay:
+			for key: String in ["flash", "warn_color", "warn"]:
+				own.set_shader_parameter(key, _material.get_shader_parameter(key))
 	_pose(delta)
 
 
@@ -193,25 +209,25 @@ func _pose(delta: float) -> void:
 	var out_r := chest_basis * Vector3(0.6, -0.8, 0.55)
 	var limp: float = now.limp
 	var root_r := chest + chest_basis * shoulder
-	hand = hand.lerp(root_r + Vector3(0.1, -(arm.x + arm.y) * 0.93, -0.12), limp)
+	hand = hand.lerp(root_r + Vector3(0.1, -_arm_length("R") * 0.93, -0.12), limp)
 	hand.y += breath
 	hand += Vector3(0, hips.y - hip_height, 0) * lerpf(0.55, 0.9, now.tuck)
 	hand = hand.lerp(chest + chest_basis * Vector3(0.2, 0.1, -0.36), now.tuck)
-	hand = _limb("UpperArmR", "ForearmR", root_r, hand, arm.x, arm.y, out_r)
 	if limp > 0.01:
 		aim = aim.slerp(Basis(Vector3.RIGHT, -0.75), limp)
+	hand = _arm("R", root_r, hand, out_r, aim, 1.0)
 	_place("Weapon", hand, aim)
 
 	# Left arm: swings with the walk, or takes the weapon.
 	var root_l := chest + chest_basis * Vector3(-shoulder.x, shoulder.y, shoulder.z)
-	var length := arm.x + arm.y
+	var length := _arm_length("L")
 	var swing: float = sin(beat) * (lerpf(0.12, 0.3, run) + 0.1 * sprint) * walking
 	var free := root_l + Vector3(-0.09 - 0.05 * now.stance, -length * lerpf(0.9, 0.72, maxf(run * walking, now.stance)), -0.08 - swing - 0.12 * now.stance)
 	free = free.lerp(root_l + Vector3(-length * 0.62, -length * 0.25, -0.12), now.air)
 	free = free.lerp(chest + chest_basis * Vector3(-0.16, 0.08, -0.38), now.tuck)
 	free = free.lerp(root_l + Vector3(-0.08, -length * 0.95, -0.1), limp)
 	var on_weapon := hand - aim.z * left_hand_at
-	_limb("UpperArmL", "ForearmL", root_l, free.lerp(on_weapon, both * (1.0 - limp)), arm.x, arm.y, chest_basis * Vector3(-0.7, -0.75, 0.5))
+	_arm("L", root_l, free.lerp(on_weapon, both * (1.0 - limp)), chest_basis * Vector3(-0.7, -0.75, 0.5), aim, both * (1.0 - limp))
 
 	# Legs: a planted foot moves back exactly as fast as the body moves on, so feet don't slide.
 	var reach := lerpf(step_reach.x, step_reach.y, run) + 0.06 * sprint
@@ -247,6 +263,7 @@ func _pose(delta: float) -> void:
 		_place("Foot" + "LR"[i], end, Basis(Vector3.UP, -side * 0.18) * Basis(Vector3.RIGHT, tip * (1.0 - now.tuck)))
 
 	_pose_cape(delta, chest, chest_basis, run * walking)
+	_pose_more(delta)
 	_place_whole()
 	_move_bones()
 
@@ -297,6 +314,13 @@ func _adopt_skeleton(root: Node3D, skeleton: Skeleton3D) -> void:
 	for n in root.find_children("*", "MeshInstance3D", true, false):
 		var piece := n as MeshInstance3D
 		_skins.append(piece)
+		_overlays[piece] = _material
+		var look := piece.get_active_material(0) as BaseMaterial3D
+		if look and look.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			var own := _material.duplicate() as ShaderMaterial
+			own.set_shader_parameter("shape", look.albedo_texture)
+			own.set_shader_parameter("cut", 0.35)
+			_overlays[piece] = own
 		if piece.skin == null and piece.get_parent() is not BoneAttachment3D:
 			_parts[String(piece.name)] = piece
 	var place := global_transform.affine_inverse() * skeleton.global_transform
@@ -314,7 +338,10 @@ func _adopt_skeleton(root: Node3D, skeleton: Skeleton3D) -> void:
 		stand_in.transform = Transform3D(turn, rest.origin)
 		add_child(stand_in)
 		_parts[title] = stand_in
+		_rest[title] = stand_in.transform
 		_bones[title] = [bone, stand_in.transform.affine_inverse() * rest]
+		if title.begins_with("Mid"):
+			_middles.append([bone, title.trim_prefix("Mid"), skeleton.get_bone_parent(bone)])
 
 
 func _move_bones() -> void:
@@ -322,8 +349,86 @@ func _move_bones() -> void:
 		return
 	var back := (global_transform.affine_inverse() * _skeleton.global_transform).affine_inverse()
 	for title: String in _bones:   # in bone order, parents first
-		if title in POSED:
+		if _placed.has(title):
 			_skeleton.set_bone_global_pose(_bones[title][0], back * (_parts[title] as Node3D).transform * _bones[title][1])
+	for m: Array in _middles:
+		var child: int = _bones[m[1]][0]
+		var now_child := _skeleton.get_bone_global_pose(child)
+		var a := _turned(m[2])
+		var b := _turned(child)
+		_skeleton.set_bone_global_pose(m[0], Transform3D(Basis(a.slerp(b, 0.5)) * _skeleton.get_bone_global_rest(m[0]).basis, now_child.origin))
+
+
+## How far a bone has turned since its rest pose.
+func _turned(bone: int) -> Quaternion:
+	return (_skeleton.get_bone_global_pose(bone).basis * _skeleton.get_bone_global_rest(bone).basis.inverse()).get_rotation_quaternion()
+
+
+# --- Arms with real hands ------------------------------------------------------------------
+
+func _arm_length(side: String) -> float:
+	var length := arm.x + arm.y
+	if _rest.has("Grip" + side):
+		length += ((_rest["Grip" + side] as Transform3D).origin - (_rest["Hand" + side] as Transform3D).origin).length()
+	return length
+
+
+## An arm reaching for a point with the middle of its hand. `holding` 1 closes the fist around the
+## weapon, 0 lets the hand hang in line with the forearm. Returns where the hand really is.
+func _arm(side: String, root: Vector3, target: Vector3, bend: Vector3, aim: Basis, holding: float) -> Vector3:
+	if not _rest.has("Grip" + side):
+		return _limb("UpperArm" + side, "Forearm" + side, root, target, arm.x, arm.y, bend)
+	var rest_hand: Transform3D = _rest["Hand" + side]
+	var grip_at := (_rest["Grip" + side] as Transform3D).origin - rest_hand.origin
+	var shaft := (_bones["Grip" + side][1] as Transform3D).basis.y.normalized()
+	var rest_root: Vector3 = _rest["UpperArm" + side].origin
+	var rest_elbow: Vector3 = _rest["Forearm" + side].origin
+	var hinge := (rest_elbow - rest_root).cross(rest_hand.origin - rest_elbow)
+	var upper_rest := _along(rest_elbow - rest_root, hinge)
+	var lower_rest := _along(rest_hand.origin - rest_elbow, hinge)
+	var held: Basis = _hands[side]
+	var wrist := Vector3.ZERO
+	var elbow := Vector3.ZERO
+	var lower := Basis.IDENTITY
+	var roll := 0.0
+	for i in 3:   # the wrist depends on how the hand turns, and the hand on where the wrist is
+		wrist = target - held * grip_at
+		var to := wrist - root
+		var d := clampf(to.length(), absf(arm.x - arm.y) + 0.08, (arm.x + arm.y) * 0.99)
+		var dir := to.normalized()
+		var out := (bend - dir * bend.dot(dir)).normalized()
+		var c := clampf((arm.x * arm.x + d * d - arm.y * arm.y) / (2.0 * arm.x * d), -1.0, 1.0)
+		elbow = root + dir * arm.x * c + out * arm.x * sqrt(1.0 - c * c)
+		wrist = root + dir * d
+		hinge = (elbow - root).cross(wrist - elbow)
+		lower = _along(wrist - elbow, hinge) * lower_rest.inverse()
+		# First the forearm rolls, as far as a real one can; what is left bends the wrist.
+		var axis := (wrist - elbow).normalized()
+		var wanted := -aim.z
+		var now_shaft := (lower * shaft).normalized()
+		var flat_a := now_shaft - axis * now_shaft.dot(axis)
+		var flat_b := wanted - axis * wanted.dot(axis)
+		roll = 0.0
+		if flat_a.length() > 0.05 and flat_b.length() > 0.05:
+			roll = clampf(flat_a.signed_angle_to(flat_b, axis), -1.9, 1.9) * smoothstep(0.05, 0.35, flat_b.length()) * holding
+		held = Basis(axis, roll) * lower
+		now_shaft = (held * shaft).normalized()
+		var tilt := now_shaft.cross(wanted)
+		if tilt.length() > 0.001:
+			held = Basis(tilt.normalized(), minf(now_shaft.angle_to(wanted), 1.25) * holding) * held
+	_hands[side] = held
+	_place("UpperArm" + side, root, _along(elbow - root, hinge) * upper_rest.inverse() * _rest["UpperArm" + side].basis)
+	_place("Forearm" + side, elbow, lower * _rest["Forearm" + side].basis)
+	_place("Twist" + side, elbow, Basis((wrist - elbow).normalized(), roll) * lower)
+	_place("Hand" + side, wrist, held)
+	return wrist + held * grip_at
+
+
+## A frame running along a limb, turned so that its x is the elbow's hinge.
+func _along(down: Vector3, hinge: Vector3) -> Basis:
+	var y := -down.normalized()
+	var x := (hinge - y * hinge.dot(y)).normalized()
+	return Basis(x, y, x.cross(y))
 
 
 # --- Helpers ------------------------------------------------------------------------------
@@ -331,6 +436,7 @@ func _move_bones() -> void:
 func _place(part: String, at: Vector3, b: Basis) -> void:
 	if _parts.has(part):
 		(_parts[part] as Node3D).transform = Transform3D(b, at)
+		_placed[part] = true
 
 
 ## Two bones from root toward target, bending toward `bend`. Returns where the end really is.
@@ -373,7 +479,7 @@ func _show_signals() -> void:
 	if _skeleton:   # an overlay costs a second drawing, so only while there is something to show
 		var showing: bool = overlay != null or _warns()
 		for piece in _skins:
-			piece.material_overlay = _material if showing else null
+			piece.material_overlay = _overlays[piece] if showing else null
 
 
 ## Subclasses with a warning glow say here when it is on.
