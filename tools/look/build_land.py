@@ -417,6 +417,12 @@ def layout():
             continue
         distant.append(["olive" if rng.random() < .3 else "bush_%d" % rng.integers(2), round(x, 1), round(y - .2, 1), round(z, 1), round(rng.uniform(0, 6.28), 2), round(rng.uniform(1.0, 2.1) + (.4 if r > 500 else 0), 2)])
 
+    # The stones on the path end where the pictures end. Carry them on through the ring; nobody stumbles over these.
+    for k in range(230):
+        q = WAYIN[rng.integers(60, len(WAYIN))]
+        x, z, s = q[0] + rng.normal(0, .75), q[1] + rng.uniform(-.3, .3), float(np.clip(rng.lognormal(-.25, .45), .4, 1.5))
+        items["pebble" if rng.random() < .5 else "grit"].append([round(float(v), 2) for v in (x, float(ground(x, z)) - .01, z, rng.uniform(0, 6.28), s)])
+
     # --- What is solid. Walls stop the camera too; "soft" things (trunks, bushes) only stop walkers.
     soft += [[i[0], i[1], i[2], round(.17 * i[4], 2), 4.0] for i in items["olive"] if boundary_dist(i[0], i[2]) < 1]
     for kind, r in (("bush_0", 1.0), ("bush_1", .8), ("bush_2", .55)):

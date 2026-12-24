@@ -415,7 +415,6 @@ func _batches(mesh: Mesh, places: Array[Transform3D], far: float, material: Mate
 		for i in list.size():
 			node.multimesh.set_instance_transform(i, list[i].translated(-node.position))
 		node.material_override = material
-		node.lod_bias = 6.0   # the engine thins small stones down to nothing far too early
 		if far > 0.0:
 			node.visibility_range_end = far + PLANT_SQUARE * 0.6
 		if mesh.get_aabb().size.y < 0.2:
