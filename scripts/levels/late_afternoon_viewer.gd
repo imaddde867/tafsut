@@ -18,6 +18,8 @@ const SETTLE_SECONDS := 1.5        ## Not counted, right after a quality change.
 
 var _quality := LateAfternoonWorld.Quality.HIGH
 var _frames: Array[float] = []     # seconds per frame, the last few seconds
+var _frames_total := 0.0           # their sum, so it need not be added up every frame
+var _text_age := 1.0               # seconds since the text was last written
 var _measuring := false
 var _results: Array[String] = []
 
@@ -60,11 +62,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_frames.append(delta)
+	_frames_total += delta
 	if not _measuring:
-		while _frames.size() > 2 and _sum(_frames) > 3.0:
-			_frames.pop_front()
+		while _frames.size() > 2 and _frames_total > 3.0:
+			_frames_total -= _frames.pop_front()
 		_look(Input.get_vector("look_left", "look_right", "look_up", "look_down") * STICK_SPEED * delta)
-	if _info.visible:
+	# Not every frame, and without statistics while measuring: the text must not slow what it measures.
+	_text_age += delta
+	if _info.visible and _text_age > 0.25:
+		_text_age = 0.0
 		_info.text = _text()
 
 
@@ -102,7 +108,7 @@ func _go_to_start() -> void:
 func _set_quality(quality: LateAfternoonWorld.Quality) -> void:
 	_quality = quality
 	world.set_quality(quality)
-	_frames.clear()
+	_clear_frames()
 
 
 ## Walks the same path once per quality and notes the average speed and the slowest moments.
@@ -116,14 +122,14 @@ func _measure() -> void:
 		_go_to_start()
 		_set_quality(quality)
 		await get_tree().create_timer(SETTLE_SECONDS).timeout
-		_frames.clear()
+		_clear_frames()
 		var turned := rotation.y
 		var time := 0.0
 		while time < MEASURE_SECONDS:
 			time += get_process_delta_time()
 			var part := time / MEASURE_SECONDS
 			var z := START.y - 34.0 * part
-			_stand(Vector2(1.1 * sin(-z * 0.16) * minf(part * 4.0, 1.0), z))
+			_stand(Vector2(0.9 + 1.1 * sin(-z * 0.16) * minf(part * 4.0, 1.0), z))   # beside the traveller
 			rotation.y = turned + 0.7 * sin(part * TAU)
 			await get_tree().process_frame
 		_results.append("%s: average %d, slowest moments %d" % [QUALITY_NAMES[quality], _average(), _slowest()])
@@ -132,6 +138,11 @@ func _measure() -> void:
 	_go_to_start()
 	_measuring = false
 	print("Late afternoon test, %s, %s\n%s" % [RenderingServer.get_video_adapter_name(), get_window().size, "\n".join(_results)])
+
+
+func _clear_frames() -> void:
+	_frames.clear()
+	_frames_total = 0.0
 
 
 func _sum(values: Array[float]) -> float:
@@ -155,12 +166,11 @@ func _slowest() -> int:
 
 
 func _text() -> String:
-	var lines: Array[String] = ["%d frames per second (slowest moments %d)   |   %s quality   |   %s" % [
-			_average(), _slowest(), QUALITY_NAMES[_quality], get_window().size]]
 	if _measuring:
-		lines.append("Measuring, about 35 seconds. Please do not touch anything.")
-	else:
-		lines.append("WASD walk   Ctrl run   mouse look   1 2 3 quality   R back to the start   M measure   H hide this   Esc twice to quit")
+		return "Measuring %s quality. About 35 seconds in all, please do not touch anything." % QUALITY_NAMES[_quality]
+	var lines: Array[String] = ["%d frames per second (slowest moments %d)   |   %s quality   |   %s" % [
+			_average(), _slowest(), QUALITY_NAMES[_quality], get_window().size],
+			"WASD walk   Ctrl run   mouse look   1 2 3 quality   R back to the start   M measure   H hide this   Esc twice to quit"]
 	if not _results.is_empty():
 		lines.append("Frames per second on %s\n%s" % [RenderingServer.get_video_adapter_name(), "\n".join(_results)])
 	return "\n".join(lines)

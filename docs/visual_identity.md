@@ -45,6 +45,7 @@ Tone mapping: AgX.
 
 - WASD walks, Ctrl runs, the mouse looks. 1, 2 and 3 pick low, medium and high quality. R goes back to the start.
 - M measures the speed at all three qualities in about 35 seconds and shows the result on screen.
+- Measured once on Imad's PC (RTX 5060 Ti, 2560 x 1369, 2026-12-24), in frames per second, average and slowest moments: High 119 and 87, Medium 169 and 125, Low 200 and 178.
 - Every stone and tuft stands where it does in the picture. Outside the picture, only extra grass was added. Behind the starting point the land simply ends.
 - Bushes, trees and grass each have lighter versions that take over further away. The haze is its own shader, so it matches the picture's numbers exactly.
 - Not included: fires, animals, sound, and any movement of the traveller or giant beyond the cloak stirring.
@@ -53,7 +54,6 @@ Tone mapping: AgX.
 ## Still open
 - The hero's identity and design. The cloaked figure is a stand-in.
 - The giant's design. The minotaur is a stand-in, not our own creature from Amazigh tales. The sculpt has about a million triangles and no skeleton.
-- Whether Godot runs this smoothly. The look itself comes very close (see the test below); the speed on Imad's PC is not measured yet.
 - How realistic animation will be made.
 - Diss grass is native to Morocco, but we have not confirmed it at Msoura itself.
 
