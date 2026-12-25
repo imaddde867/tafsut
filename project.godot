@@ -504,12 +504,32 @@ toggle_help={
 )]
 }
 
+[gui]
+
+theme/custom_font="res://assets/fonts/alegreya.ttf"
+theme/default_font_multichannel_signed_distance_field=false
+
 [layer_names]
 
 3d_physics/layer_1="world"
 3d_physics/layer_2="hero"
 3d_physics/layer_3="enemy"
 3d_physics/layer_4="boundary"
+
+[shader_globals]
+
+wind_gust={
+"type": "vec4",
+"value": Vector4(0.97, -0.24, 1, 0)
+}
+walker={
+"type": "vec4",
+"value": Vector4(0, -100, 0, 1)
+}
+walker_2={
+"type": "vec4",
+"value": Vector4(0, -100, 0, 1)
+}
 
 [physics]
 

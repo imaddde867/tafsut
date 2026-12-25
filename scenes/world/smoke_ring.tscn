@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/smoke.tscn" id="1"]
+
+[node name="SmokeRing" instance=ExtResource("1")]
+amount = 260
+lifetime = 20.0
+preprocess = 20.0
+visibility_aabb = AABB(-20, -1, -20, 60, 70, 50)
+thickness = 0.5
+width = 1.7
+rise = 2.3
+wind = Vector3(0.06, 0, 0.03)
+fire_glow = 0.6

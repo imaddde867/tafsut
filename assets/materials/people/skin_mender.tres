@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/skin.gdshader" id="1_wjd7b"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/mender_skin_color.jpg" id="2_3c5cm"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/mender_skin_gloss.jpg" id="3_5y037"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/mender_skin_normal.jpg" id="4_107cq"]
+
+[resource]
+resource_name = "skin_mender"
+render_priority = 0
+shader = ExtResource("1_wjd7b")
+shader_parameter/color_texture = ExtResource("2_3c5cm")
+shader_parameter/normal_texture = ExtResource("4_107cq")
+shader_parameter/gloss_texture = ExtResource("3_5y037")
+shader_parameter/depth = null
+shader_parameter/tint = null

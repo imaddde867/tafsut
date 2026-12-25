@@ -1,71 +1,41 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/levels/first_valley.gd" id="e1"]
-[ext_resource type="Script" path="res://scripts/levels/valley_world.gd" id="e2"]
-[ext_resource type="Material" path="res://assets/materials/first_valley/ground.tres" id="e3"]
-[ext_resource type="NavigationMesh" path="res://assets/models/first_valley/stones_navmesh.tres" id="e4"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/water.glb" id="e5"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/stones.glb" id="e6"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/village.glb" id="e7"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/tracks.glb" id="e8"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/far.glb" id="e9"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/lost_stone.glb" id="e10"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/jar.glb" id="e11"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/pot.glb" id="e12"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/basket.glb" id="e13"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/hide_frame.glb" id="e14"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/firewood.glb" id="e15"]
-[ext_resource type="PackedScene" path="res://scenes/world/smoke.tscn" id="e16"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/hearth.glb" id="e17"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/flame.glb" id="e18"]
-[ext_resource type="Script" path="res://scripts/world/flame.gd" id="e19"]
-[ext_resource type="Script" path="res://scripts/world/looping_sound.gd" id="e20"]
-[ext_resource type="AudioStream" path="res://assets/audio/first_valley/fire.wav" id="e21"]
-[ext_resource type="Script" path="res://scripts/world/villager.gd" id="e22"]
-[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="e23"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/shepherd.glb" id="e24"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/elder.glb" id="e25"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/grinder.glb" id="e26"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/quern.glb" id="e27"]
-[ext_resource type="AudioStream" path="res://assets/audio/first_valley/grind.wav" id="e28"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/watcher.glb" id="e29"]
-[ext_resource type="Script" path="res://scripts/world/goat.gd" id="e30"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/goat_white.glb" id="e31"]
-[ext_resource type="PackedScene" path="res://assets/models/first_valley/goat_dark.glb" id="e32"]
-[ext_resource type="Script" path="res://scripts/world/kites.gd" id="e33"]
-[ext_resource type="Script" path="res://scripts/world/elephants.gd" id="e34"]
-[ext_resource type="Script" path="res://scripts/world/ambience.gd" id="e35"]
-[ext_resource type="PackedScene" path="res://scenes/hero/hero.tscn" id="e36"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="e37"]
-[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="e38"]
-[ext_resource type="Script" path="res://scripts/ui/story_ui.gd" id="e39"]
-[ext_resource type="Shader" path="res://assets/shaders/evening_sky.gdshader" id="e40"]
-
-[sub_resource type="ShaderMaterial" id="SkyMat"]
-shader = ExtResource("e40")
-
-[sub_resource type="Sky" id="Sky"]
-sky_material = SubResource("SkyMat")
-
-[sub_resource type="Environment" id="Env"]
-background_mode = 2
-sky = SubResource("Sky")
-ambient_light_source = 2
-ambient_light_color = Color(0.56, 0.5, 0.74, 1)
-ambient_light_energy = 0.8
-reflected_light_source = 2
-tonemap_mode = 2
-ssao_enabled = true
-ssao_radius = 1.2
-ssao_intensity = 1.6
-fog_enabled = true
-fog_light_color = Color(0.93, 0.7, 0.58, 1)
-fog_sun_scatter = 0.25
-fog_density = 0.0011
-fog_sky_affect = 0.0
-adjustment_enabled = true
-adjustment_contrast = 1.04
-adjustment_saturation = 1.08
+[ext_resource type="Script" path="res://scripts/levels/first_valley.gd" id="r1"]
+[ext_resource type="Script" path="res://scripts/levels/valley_world.gd" id="r2"]
+[ext_resource type="Script" path="res://scripts/levels/valley_look.gd" id="r4"]
+[ext_resource type="NavigationMesh" path="res://assets/models/valley/land/walking_map.tres" id="r5"]
+[ext_resource type="PackedScene" path="res://scenes/world/village/village.tscn" id="r6"]
+[ext_resource type="PackedScene" path="res://scenes/world/fire.tscn" id="r7"]
+[ext_resource type="PackedScene" path="res://scenes/world/smoke.tscn" id="r8"]
+[ext_resource type="Script" path="res://scripts/world/looping_sound.gd" id="r9"]
+[ext_resource type="AudioStream" path="res://assets/audio/first_valley/fire.wav" id="r10"]
+[ext_resource type="PackedScene" path="res://scenes/world/smoke_ring.tscn" id="r11"]
+[ext_resource type="Script" path="res://scripts/world/villager.gd" id="r12"]
+[ext_resource type="PackedScene" path="res://scenes/world/people/shepherd.tscn" id="r13"]
+[ext_resource type="PackedScene" path="res://scenes/world/people/elder.tscn" id="r14"]
+[ext_resource type="PackedScene" path="res://scenes/world/people/grinder.tscn" id="r15"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/quern.glb" id="r16"]
+[ext_resource type="AudioStream" path="res://assets/audio/first_valley/grind.wav" id="r17"]
+[ext_resource type="PackedScene" path="res://scenes/world/people/watcher.tscn" id="r18"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="r19"]
+[ext_resource type="Script" path="res://scripts/world/goat.gd" id="r20"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/animals/goat_white.glb" id="r21"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/animals/goat_dark.glb" id="r22"]
+[ext_resource type="Script" path="res://scripts/world/kites.gd" id="r23"]
+[ext_resource type="PackedScene" path="res://scenes/world/smoke_roof.tscn" id="r24"]
+[ext_resource type="PackedScene" path="res://scenes/world/people/jar_woman.tscn" id="r25"]
+[ext_resource type="PackedScene" path="res://scenes/world/people/mender.tscn" id="r26"]
+[ext_resource type="PackedScene" path="res://scenes/world/people/child.tscn" id="r27"]
+[ext_resource type="PackedScene" path="res://scenes/world/butterflies.tscn" id="r28"]
+[ext_resource type="PackedScene" path="res://scenes/world/martins.tscn" id="r29"]
+[ext_resource type="PackedScene" path="res://scenes/world/small_birds.tscn" id="r30"]
+[ext_resource type="Script" path="res://scripts/world/elephants.gd" id="r31"]
+[ext_resource type="Script" path="res://scripts/world/ambience.gd" id="r32"]
+[ext_resource type="PackedScene" path="res://scenes/hero/hero.tscn" id="r33"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="r34"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="r35"]
+[ext_resource type="Script" path="res://scripts/ui/story_ui.gd" id="r36"]
+[ext_resource type="PackedScene" path="res://scenes/world/lost_stone.tscn" id="lost"]
 
 [sub_resource type="CapsuleShape3D" id="Person"]
 radius = 0.35
@@ -76,161 +46,107 @@ radius = 0.55
 height = 1.2
 
 [node name="FirstValley" type="Node3D"]
-script = ExtResource("e1")
+script = ExtResource("r1")
 
 [node name="World" type="Node3D" parent="." groups=["valley_world"]]
-script = ExtResource("e2")
-ground_material = ExtResource("e3")
+script = ExtResource("r2")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Env")
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.4372, 0.4178, -0.7964, 0.0000, 0.8855, 0.4646, 0.8994, 0.2031, -0.3871, 0, 0, 0)
-light_color = Color(1, 0.8, 0.56, 1)
-light_energy = 1.75
-light_angular_distance = 0.5
-shadow_enabled = true
-shadow_blur = 0.8
-directional_shadow_blend_splits = true
-directional_shadow_max_distance = 110.0
+[node name="Look" type="Node3D" parent="."]
+script = ExtResource("r4")
+hour = 0
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
-navigation_mesh = ExtResource("e4")
+navigation_mesh = ExtResource("r5")
 
 [node name="Site" type="Node3D" parent="."]
 
-[node name="Water" parent="Site" instance=ExtResource("e5")]
+[node name="Village" parent="Site" instance=ExtResource("r6")]
 
-[node name="Stones" parent="Site" instance=ExtResource("e6")]
-
-[node name="Village" parent="Site" instance=ExtResource("e7")]
-
-[node name="Tracks" parent="Site" instance=ExtResource("e8")]
-
-[node name="Far" parent="Site" instance=ExtResource("e9")]
-
-[node name="LostStone" parent="Site" groups=["on_ground"] instance=ExtResource("e10")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 71.50, 0.00, -2.50)
-
-[node name="Props" type="Node3D" parent="Site"]
-
-[node name="Jar1" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e11")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -9.70, 0.00, 71.50)
-
-[node name="Jar2" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e11")]
-transform = Transform3D(0.4593, 0, 0.7153, 0, 0.8500, 0, -0.7153, 0, 0.4593, -10.40, 0.00, 70.70)
-
-[node name="Jar3" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e11")]
-transform = Transform3D(-0.4370, 0, 0.9548, 0, 1.0500, 0, -0.9548, 0, -0.4370, 11.00, 0.00, 60.40)
-
-[node name="Jar4" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e11")]
-transform = Transform3D(0.7368, 0, 0.3115, 0, 0.8000, 0, -0.3115, 0, 0.7368, 10.20, 0.00, 59.90)
-
-[node name="Jar5" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e11")]
-transform = Transform3D(0.9000, 0, 0.0000, 0, 0.9000, 0, -0.0000, 0, 0.9000, 16.60, 0.00, 70.50)
-
-[node name="Pot1" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e12")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 2.20, 0.00, 62.30)
-
-[node name="Pot2" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e12")]
-transform = Transform3D(0.5403, 0, 0.8415, 0, 1.0000, 0, -0.8415, 0, 0.5403, -8.60, 0.00, 68.20)
-
-[node name="Pot3" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e12")]
-transform = Transform3D(1.1000, 0, 0.0000, 0, 1.1000, 0, -0.0000, 0, 1.1000, -14.20, 0.00, 63.00)
-
-[node name="Basket1" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e13")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -8.40, 0.00, 65.60)
-
-[node name="Basket2" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e13")]
-transform = Transform3D(0.4052, 0, 0.6311, 0, 0.7500, 0, -0.6311, 0, 0.4052, -8.20, 0.00, 66.60)
-
-[node name="Basket3" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e13")]
-transform = Transform3D(0.5943, 0, 0.9256, 0, 1.1000, 0, -0.9256, 0, 0.5943, 9.60, 0.00, 61.20)
-
-[node name="Basket4" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e13")]
-transform = Transform3D(0.5943, 0, 0.9256, 0, 1.1000, 0, -0.9256, 0, 0.5943, -24.00, 0.00, 69.60)
-
-[node name="Hide1" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e14")]
-transform = Transform3D(0.7648, 0, -0.6442, 0, 1.0000, 0, 0.6442, 0, 0.7648, 8.20, 0.00, 70.80)
-
-[node name="Hide2" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e14")]
-transform = Transform3D(0.8776, 0, 0.4794, 0, 1.0000, 0, -0.4794, 0, 0.8776, -5.60, 0.00, 77.80)
-
-[node name="Wood1" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e15")]
-transform = Transform3D(0.8776, 0, 0.4794, 0, 1.0000, 0, -0.4794, 0, 0.8776, 9.40, 0.00, 68.00)
-
-[node name="Wood2" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e15")]
-transform = Transform3D(0.3624, 0, 0.9320, 0, 1.0000, 0, -0.9320, 0, 0.3624, -14.80, 0.00, 66.20)
-
-[node name="Wood3" parent="Site/Props" groups=["on_ground"] instance=ExtResource("e15")]
-transform = Transform3D(0.9801, 0, 0.1987, 0, 1.0000, 0, -0.1987, 0, 0.9801, 18.00, 0.00, 70.90)
+[node name="LostStone" parent="Site" groups=["on_ground"] instance=ExtResource("lost")]
+transform = Transform3D(0.8776, 0, 0.4794, 0, 1, 0, -0.4794, 0, 0.8776, 71.5, 0, -2.5)
 
 [node name="Life" type="Node3D" parent="."]
 
 [node name="VillageFire" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.50, 0.00, 64.00)
 
-[node name="Hearth" parent="Life/VillageFire" instance=ExtResource("e17")]
+[node name="Fire" parent="Life/VillageFire" instance=ExtResource("r7")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 0.00, 0.00)
 
-[node name="Flame" parent="Life/VillageFire" instance=ExtResource("e18")]
-
-[node name="Light" type="OmniLight3D" parent="Life/VillageFire"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 0.90, 0.00)
-light_color = Color(1, 0.6, 0.28, 1)
-light_energy = 2.0
-omni_range = 7.0
-script = ExtResource("e19")
-
-[node name="Smoke" parent="Life/VillageFire" instance=ExtResource("e16")]
+[node name="Smoke" parent="Life/VillageFire" instance=ExtResource("r8")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 0.80, 0.00)
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Life/VillageFire"]
-script = ExtResource("e20")
-stream = ExtResource("e21")
+script = ExtResource("r9")
+stream = ExtResource("r10")
 volume_db = -9.0
 unit_size = 3.0
 max_distance = 22.0
 
 [node name="RingFire" type="Node3D" parent="Life" groups=["on_ground"]]
-transform = Transform3D(1.2500, 0, 0.0000, 0, 1.2500, 0, -0.0000, 0, 1.2500, -15.50, 0.00, -64.00)
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -9.90, 0.00, -38.30)
 
-[node name="Hearth" parent="Life/RingFire" instance=ExtResource("e17")]
+[node name="Fire" parent="Life/RingFire" instance=ExtResource("r7")]
+transform = Transform3D(1.2500, 0, 0.0000, 0, 1.2500, 0, -0.0000, 0, 1.2500, 0.00, 0.00, 0.00)
+night_light = 15.0
+night_range = 26.0
+burning = false
 
-[node name="Flame" parent="Life/RingFire" instance=ExtResource("e18")]
-
-[node name="Light" type="OmniLight3D" parent="Life/RingFire"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 0.90, 0.00)
-light_color = Color(1, 0.6, 0.28, 1)
-light_energy = 2.6
-omni_range = 7.0
-script = ExtResource("e19")
-
-[node name="Smoke" parent="Life/RingFire" instance=ExtResource("e16")]
+[node name="Smoke" parent="Life/RingFire" instance=ExtResource("r11")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 0.80, 0.00)
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Life/RingFire"]
-script = ExtResource("e20")
-stream = ExtResource("e21")
+script = ExtResource("r9")
+stream = ExtResource("r10")
 volume_db = -9.0
 unit_size = 3.0
 max_distance = 22.0
 
-[node name="RoofSmoke1" parent="Life" groups=["on_ground"] instance=ExtResource("e16")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -13.50, 0.00, 73.00)
+[node name="RingFire2" type="Node3D" parent="Life" groups=["on_ground"]]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -1.90, 0.00, -39.70)
 
-[node name="RoofSmoke2" parent="Life" groups=["on_ground"] instance=ExtResource("e16")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 21.00, 0.00, 66.00)
+[node name="Fire" parent="Life/RingFire2" instance=ExtResource("r7")]
+transform = Transform3D(1.2500, 0, 0.0000, 0, 1.2500, 0, -0.0000, 0, 1.2500, 0.00, 0.00, 0.00)
+night_light = 15.0
+night_range = 26.0
+burning = false
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="Life/RingFire2"]
+script = ExtResource("r9")
+stream = ExtResource("r10")
+volume_db = -9.0
+unit_size = 3.0
+max_distance = 22.0
+
+[node name="NightLights" type="Node3D" parent="Life" groups=["on_ground"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -40.7)
+visible = false
+
+[node name="FireGlow" type="OmniLight3D" parent="Life/NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.1, 1.4)
+light_color = Color(1, 0.7, 0.44, 1)
+light_energy = 3.5
+light_specular = 0.0
+omni_range = 14.0
+omni_attenuation = 2.0
+
+[node name="MoonBehind" type="OmniLight3D" parent="Life/NightLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 5.5, -6.9)
+light_color = Color(0.63, 0.77, 1, 1)
+light_energy = 22.0
+light_specular = 0.15
+omni_range = 24.0
+omni_attenuation = 2.0
 
 [node name="Shepherd" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 20.80, 0.00, 53.20)
-script = ExtResource("e22")
+script = ExtResource("r12")
 id = &"shepherd"
 speaker = "Shepherd"
 prompt = "Talk"
 marker_height = 2.1
 
-[node name="Model" parent="Life/Shepherd" instance=ExtResource("e24")]
+[node name="Model" parent="Life/Shepherd" instance=ExtResource("r13")]
 transform = Transform3D(0.6216, 0, 0.7833, 0, 1.0000, 0, -0.7833, 0, 0.6216, 0.00, 0.00, 0.00)
 
 [node name="Body" type="StaticBody3D" parent="Life/Shepherd"]
@@ -243,14 +159,14 @@ shape = SubResource("Person")
 
 [node name="Elder" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 2.70, 0.00, 66.10)
-script = ExtResource("e22")
+script = ExtResource("r12")
 id = &"elder"
 speaker = "Old woman by the fire"
 prompt = "Talk"
 marker_height = 1.7
 turns_to_hero = false
 
-[node name="Model" parent="Life/Elder" instance=ExtResource("e25")]
+[node name="Model" parent="Life/Elder" instance=ExtResource("r14")]
 transform = Transform3D(0.6967, 0, 0.7174, 0, 1.0000, 0, -0.7174, 0, 0.6967, 0.00, 0.00, 0.00)
 
 [node name="Body" type="StaticBody3D" parent="Life/Elder"]
@@ -263,7 +179,7 @@ shape = SubResource("Seated")
 
 [node name="Grinder" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -9.60, 0.00, 66.60)
-script = ExtResource("e22")
+script = ExtResource("r12")
 id = &"grinder"
 speaker = "Woman at the grinding stone"
 prompt = "Talk"
@@ -271,7 +187,7 @@ marker_height = 1.6
 turns_to_hero = false
 grinding = true
 
-[node name="Model" parent="Life/Grinder" instance=ExtResource("e26")]
+[node name="Model" parent="Life/Grinder" instance=ExtResource("r15")]
 transform = Transform3D(0.2675, 0, -0.9636, 0, 1.0000, 0, 0.9636, 0, 0.2675, 0.00, 0.00, 0.00)
 
 [node name="Body" type="StaticBody3D" parent="Life/Grinder"]
@@ -282,25 +198,25 @@ collision_mask = 0
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 0.60, 0.00)
 shape = SubResource("Seated")
 
-[node name="Quern" parent="Life/Grinder" instance=ExtResource("e27")]
+[node name="Quern" parent="Life/Grinder" instance=ExtResource("r16")]
 transform = Transform3D(0.2675, 0, -0.9636, 0, 1.0000, 0, 0.9636, 0, 0.2675, 0.60, 0.00, -0.17)
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Life/Grinder"]
-script = ExtResource("e20")
-stream = ExtResource("e28")
+script = ExtResource("r9")
+stream = ExtResource("r17")
 volume_db = -13.0
 unit_size = 2.5
 max_distance = 16.0
 
 [node name="Watcher" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -64.60, 0.00, -0.50)
-script = ExtResource("e22")
+script = ExtResource("r12")
 id = &"watcher"
 speaker = "Watcher"
 prompt = "Talk"
 marker_height = 2.1
 
-[node name="Model" parent="Life/Watcher" instance=ExtResource("e29")]
+[node name="Model" parent="Life/Watcher" instance=ExtResource("r18")]
 transform = Transform3D(0.0008, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0008, 0.00, 0.00, 0.00)
 
 [node name="Body" type="StaticBody3D" parent="Life/Watcher"]
@@ -313,7 +229,7 @@ shape = SubResource("Person")
 
 [node name="Spring" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 54.00, 0.00, -18.60)
-script = ExtResource("e23")
+script = ExtResource("r19")
 id = &"spring"
 prompt = "Drink"
 reach = 3.2
@@ -321,7 +237,7 @@ marker_height = 1.2
 
 [node name="Footprints" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 42.60, 0.00, -12.00)
-script = ExtResource("e23")
+script = ExtResource("r19")
 id = &"tracks"
 prompt = "Look at the tracks"
 reach = 2.6
@@ -329,15 +245,31 @@ marker_height = 0.6
 
 [node name="LostStoneNote" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 70.00, 0.00, -1.00)
-script = ExtResource("e23")
+script = ExtResource("r19")
 id = &"lost_stone"
 prompt = "Look"
 reach = 4.2
 marker_height = 1.6
 
+[node name="VillageRest" type="Node3D" parent="Life" groups=["on_ground"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 64.0)
+script = ExtResource("r19")
+id = &"village_fire"
+prompt = "Rest by the fire"
+reach = 2.4
+marker_height = 1.3
+
+[node name="RingAshes" type="Node3D" parent="Life" groups=["on_ground"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 0, -38.3)
+script = ExtResource("r19")
+id = &"ring_ashes"
+prompt = "Wait for the dark"
+reach = 2.4
+marker_height = 1.3
+
 [node name="Peg" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -28.00, 0.00, -60.20)
-script = ExtResource("e23")
+script = ExtResource("r19")
 id = &"peg"
 prompt = "Touch the tall stone"
 reach = 2.4
@@ -345,45 +277,45 @@ marker_height = 1.8
 
 [node name="Goat1" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 29.00, 0.00, 55.00)
-script = ExtResource("e30")
+script = ExtResource("r20")
 home_radius = 3.0
 size = 1
 
-[node name="Model" parent="Life/Goat1" instance=ExtResource("e31")]
+[node name="Model" parent="Life/Goat1" instance=ExtResource("r21")]
 
 [node name="Goat2" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 26.50, 0.00, 52.50)
-script = ExtResource("e30")
+script = ExtResource("r20")
 home_radius = 3.0
 size = 0.85
 
-[node name="Model" parent="Life/Goat2" instance=ExtResource("e31")]
+[node name="Model" parent="Life/Goat2" instance=ExtResource("r21")]
 
 [node name="Goat3" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 11.00, 0.00, 40.00)
-script = ExtResource("e30")
+script = ExtResource("r20")
 home_radius = 6.0
 size = 0.95
 
-[node name="Model" parent="Life/Goat3" instance=ExtResource("e32")]
+[node name="Model" parent="Life/Goat3" instance=ExtResource("r22")]
 
 [node name="Goat4" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 8.00, 0.00, 33.00)
-script = ExtResource("e30")
+script = ExtResource("r20")
 home_radius = 7.0
 size = 1.05
 
-[node name="Model" parent="Life/Goat4" instance=ExtResource("e31")]
+[node name="Model" parent="Life/Goat4" instance=ExtResource("r21")]
 
 [node name="LostGoat" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -4.50, 0.00, -76.50)
-script = ExtResource("e30")
+script = ExtResource("r20")
 size = 0.95
 
-[node name="Model" parent="Life/LostGoat" instance=ExtResource("e32")]
+[node name="Model" parent="Life/LostGoat" instance=ExtResource("r22")]
 
 [node name="Call" type="Node3D" parent="Life/LostGoat"]
-script = ExtResource("e23")
+script = ExtResource("r19")
 id = &"goat"
 prompt = "Call the goat"
 reach = 4.0
@@ -391,26 +323,79 @@ marker_height = 1.3
 
 [node name="Kites" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -8.00, 0.00, -64.00)
-script = ExtResource("e33")
+script = ExtResource("r23")
+
+[node name="RoofSmoke1" parent="Life" groups=["on_ground"] instance=ExtResource("r24")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -13.50, 0.00, 73.00)
+
+[node name="RoofSmoke2" parent="Life" groups=["on_ground"] instance=ExtResource("r24")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 21.00, 0.00, 66.00)
+
+[node name="JarWoman" parent="Life" groups=["on_ground"] instance=ExtResource("r25")]
+transform = Transform3D(-0.7374, 0, 0.6755, 0, 1.0000, 0, -0.6755, 0, -0.7374, 9.60, 0.00, 58.40)
+
+[node name="Body" type="StaticBody3D" parent="Life/JarWoman"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Life/JarWoman/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Person")
+
+[node name="Mender" parent="Life" groups=["on_ground"] instance=ExtResource("r26")]
+transform = Transform3D(0.3624, 0, 0.9320, 0, 1.0000, 0, -0.9320, 0, 0.3624, -16.20, 0.00, 65.20)
+
+[node name="Body" type="StaticBody3D" parent="Life/Mender"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Life/Mender/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Seated")
+
+[node name="Child" parent="Life" groups=["on_ground"] instance=ExtResource("r27")]
+transform = Transform3D(-0.5885, 0, -0.8085, 0, 1.0000, 0, 0.8085, 0, -0.5885, 4.60, 0.00, 67.60)
+
+[node name="Body" type="StaticBody3D" parent="Life/Child"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Life/Child/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Person")
+
+[node name="Butterflies" parent="Life" groups=["on_ground"] instance=ExtResource("r28")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 0.00, 0.00)
+
+[node name="Martins" parent="Life" instance=ExtResource("r29")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 15.00, 62.00)
+
+[node name="SmallBirds" parent="Life" groups=["on_ground"] instance=ExtResource("r30")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.00, 0.00, 40.00)
 
 [node name="Elephants" type="Node3D" parent="Life" groups=["on_ground"]]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -101.00, 0.00, -26.00)
-script = ExtResource("e34")
+script = ExtResource("r31")
 
 [node name="Ambience" type="Node" parent="Life"]
-script = ExtResource("e35")
+script = ExtResource("r32")
 
-[node name="Hero" parent="." groups=["on_ground"] instance=ExtResource("e36")]
+[node name="Hero" parent="." groups=["on_ground"] instance=ExtResource("r33")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 0.40, 0.00, 85.00)
 
-[node name="Brute" parent="." groups=["on_ground"] instance=ExtResource("e37")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -7.00, 0.00, -61.00)
+[node name="Brute" parent="." groups=["on_ground"] instance=ExtResource("r34")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -8.25, 0.00, -43.50)
 returns_home = true
 respawns = false
 show_numbers = false
 
+[node name="Pivot" parent="Brute" index="0"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
 [node name="HUD" type="CanvasLayer" parent="."]
-script = ExtResource("e38")
+script = ExtResource("r35")
 
 [node name="StoryUI" type="CanvasLayer" parent="."]
-script = ExtResource("e39")
+script = ExtResource("r36")
+
+[editable path="Brute"]

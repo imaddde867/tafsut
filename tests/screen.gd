@@ -27,6 +27,7 @@ func press(event: InputEvent) -> void:
 
 func _run() -> void:
 	var level := (load("res://scenes/levels/first_valley.tscn") as PackedScene).instantiate()
+	(level.get_node("Look") as ValleyLook).hour = ValleyLook.Hour.NIGHT   # the giant is only there at night
 	root.add_child(level)
 	await phys(5)
 	var hero: Hero = level.get_node("Hero")
@@ -56,7 +57,7 @@ func _run() -> void:
 	await press(click)
 	check("back to the keyboard", ui._more.text.begins_with("E "), ui._more.text)
 
-	check("bars are as thin as designed", hud._bar.size.y == 20.0 and hud._stamina_bar.size.y == 12.0, "%s %s" % [hud._bar.size, hud._stamina_bar.size])
+	check("bars are as thin as designed", hud._bar.size.y == 7.0 and hud._stamina_bar.size.y == 4.0, "%s %s" % [hud._bar.size, hud._stamina_bar.size])
 
 	brute._enter(Brute.State.CHASE)
 	brute.aggro_range = 1000.0

@@ -84,14 +84,14 @@ func _run() -> void:
 		check("%s: warning glows" % attack.resource_path.get_file(), glow > 3.0 and tint == (Brute.RED if attack.unblockable else Brute.ORANGE), "strength %.1f" % glow)
 		check("%s: %s heard" % [attack.resource_path.get_file(), voice], voiced)
 		var best := 0.0
-		var old := 0.0
+		var shape := brute.attack_box.get_node("Shape") as CollisionShape3D
+		var hits_to := -shape.position.z + (shape.shape as BoxShape3D).size.z * 0.5
 		while brute.state in [Brute.State.WINDUP, Brute.State.ATTACK]:
 			await process_frame
 			if brute.state == Brute.State.ATTACK:
 				best = maxf(best, reach(brute_body, 0.9))
-				var tip := brute.club_pivot.global_transform * Vector3(0, 0, -1.15)
-				old = maxf(old, Vector2(tip.x - brute.global_position.x, tip.z - brute.global_position.z).length())
-		check("%s: visible reach is honest" % attack.resource_path.get_file(), best > old - 0.2 and best < old + 0.7, "body %.2f m, capsule %.2f m" % [best, old])
+		# In a charge he covers 0.2 m per tick, so the hit comes at most three ticks before the body is seen to touch.
+		check("%s: visible reach is honest" % attack.resource_path.get_file(), best > hits_to - (0.7 if attack.hits[0].lunge > 8.0 else 0.35) and best < hits_to + 0.7, "body %.2f m, hits up to %.2f m" % [best, hits_to])
 
 	# F2 swaps to capsules and back.
 	var key := InputEventKey.new()

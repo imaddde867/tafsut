@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ci42bn4jn3l37"
+uid="uid://c4gh658eqnyef"
 path="res://.godot/imported/giant.glb-d1ec63d8a01e96aed67b68495d767d8d.scn"
 
 [deps]
@@ -24,8 +24,8 @@ nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
-meshes/ensure_tangents=false
-meshes/generate_lods=false
+meshes/ensure_tangents=true
+meshes/generate_lods=true
 meshes/create_shadow_meshes=true
 meshes/light_baking=1
 meshes/lightmap_texel_size=0.2
@@ -40,15 +40,7 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={
-"materials": {
-"body": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/characters/body.tres",
-"use_external/path": "res://assets/materials/characters/body.tres"
-}
-}
-}
+_subresources={}
 gltf/naming_version=2
-gltf/embedded_image_handling=1
-gltf/texture_map_mode=0
+gltf/embedded_image_handling=2
+gltf/texture_map_mode=1

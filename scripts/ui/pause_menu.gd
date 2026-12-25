@@ -1,12 +1,12 @@
 class_name PauseMenu
 extends CanvasLayer
-## Freezes the game and shows Continue, Controls and Quit. The HUD adds one to every level.
+## Freezes the game and shows Continue, Controls, a few settings and Quit. The HUD adds one to every level.
 ## Opens with Esc or Start, and by itself when the window loses focus.
 ## It keeps running while the rest of the game is paused, so it also owns the fullscreen key.
 
-const INK := Color(0.08, 0.05, 0.08, 0.72)
-const CREAM := Color(1.0, 0.94, 0.82)
-const GOLD := Color(0.97, 0.75, 0.42)
+const INK := Color(0.07, 0.05, 0.04, 0.62)
+const CREAM := Color(0.95, 0.89, 0.78)
+const GOLD := Color(0.93, 0.66, 0.30)
 
 ## Replaced in tests, so that they don't really quit.
 var quit_game := func() -> void: get_tree().quit()
@@ -33,12 +33,12 @@ func _ready() -> void:
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centre)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 28)
+	column.add_theme_constant_override("separation", 22)
 	centre.add_child(column)
 	var title := Label.new()
 	title.text = "Paused"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 44)
+	title.add_theme_font_size_override("font_size", 58)
 	title.add_theme_color_override("font_color", CREAM)
 	column.add_child(title)
 	_buttons.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -47,6 +47,11 @@ func _ready() -> void:
 	# Deferred: on a very quick tap the hero would still see this press as a jump.
 	_continue = _button("Continue", close.call_deferred)
 	_controls = _button("Controls", _on_controls)
+	_setting(func() -> String: return "Picture: " + PlayerSettings.QUALITY_NAMES[PlayerSettings.quality], _next_quality)
+	if get_tree().get_first_node_in_group("valley_look"):
+		_setting(func() -> String: return "Hour: " + PlayerSettings.HOUR_NAMES[_look().hour], func() -> void: _look().set_hour((_look().hour + 1) % 3))
+	_setting(func() -> String: return "Sound: %d%%" % PlayerSettings.volume, func() -> void: PlayerSettings.volume = posmod(PlayerSettings.volume - 20, 120))
+	_setting(func() -> String: return "Mouse speed: %d%%" % PlayerSettings.mouse, func() -> void: PlayerSettings.mouse = PlayerSettings.mouse + 20 if PlayerSettings.mouse < 200 else 40)
 	_quit = _button("Quit", _on_quit)
 	_sheet.bg_color = Color(INK, 1.0)
 	_sheet.set_corner_radius_all(6)
@@ -71,9 +76,32 @@ func _button(text: String, pressed: Callable) -> Button:
 	b.mouse_entered.connect(b.grab_focus)
 	b.focus_entered.connect(func() -> void: b.add_theme_color_override("font_hover_color", GOLD))
 	b.focus_exited.connect(func() -> void: b.add_theme_color_override("font_hover_color", Color(CREAM, 0.75)))
-	b.pressed.connect(pressed)
+	if pressed.is_valid():
+		b.pressed.connect(pressed)
 	_buttons.add_child(b)
 	return b
+
+
+## A line that goes to its next value each time it is pressed.
+func _setting(title: Callable, next: Callable) -> void:
+	var b := _button(title.call(), Callable())
+	b.add_theme_font_size_override("font_size", 21)
+	b.custom_minimum_size.y = 36
+	b.pressed.connect(func() -> void:
+		next.call()
+		PlayerSettings.write()
+		b.text = title.call())
+	visibility_changed.connect(func() -> void: b.text = title.call())
+
+
+func _next_quality() -> void:
+	PlayerSettings.quality = (PlayerSettings.quality + 1) % 3
+	if _look():
+		_look().set_quality(PlayerSettings.quality)
+
+
+func _look() -> ValleyLook:
+	return get_tree().get_first_node_in_group("valley_look") as ValleyLook
 
 
 func is_open() -> bool:

@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/goods.gdshader" id="1_08n78"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/clay_normal.jpg" id="2_4uh2y"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/clay_shade.jpg" id="3_t4wbx"]
+
+[resource]
+resource_name = "clay"
+render_priority = 0
+shader = ExtResource("1_08n78")
+shader_parameter/shade = ExtResource("3_t4wbx")
+shader_parameter/normal_texture = ExtResource("2_4uh2y")
+shader_parameter/tiles = null
+shader_parameter/contrast = null
+shader_parameter/roughness = 0.85
+shader_parameter/depth = null
+shader_parameter/shine = 0.25

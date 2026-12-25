@@ -3,6 +3,11 @@ extends CanvasLayer
 ## and a "You fell" message on death.
 ## Built in code to keep the scene file trivial; listens to the hero's signals.
 
+const BONE := Color(0.95, 0.89, 0.78)
+const OCHRE := Color(0.86, 0.59, 0.25)
+const CLAY := Color(0.80, 0.24, 0.13)
+const INK := Color(0.07, 0.05, 0.04)
+
 var _bar: ProgressBar
 var _message: Label
 var _stamina_bar: ProgressBar
@@ -14,36 +19,16 @@ var _bar_tween: Tween
 
 func _ready() -> void:
 	Controls.fit_to_system()
+	PlayerSettings.read()
 	add_child(PauseMenu.new())
-	_bar = ProgressBar.new()
-	_bar.show_percentage = false  # before the size: a bar is never thinner than its text
-	_bar.position = Vector2(24, 24)
-	_bar.size = Vector2(320, 20)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.75, 0.15, 0.1)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0, 0, 0, 0.55)
-	bg.border_color = Color(0.9, 0.8, 0.6, 0.8)
-	bg.set_border_width_all(2)
-	_bar.add_theme_stylebox_override("fill", fill)
-	_bar.add_theme_stylebox_override("background", bg)
-	add_child(_bar)
-
-	_stamina_bar = ProgressBar.new()
-	_stamina_bar.show_percentage = false
-	_stamina_bar.position = Vector2(24, 50)
-	_stamina_bar.size = Vector2(260, 12)
-	var sfill := StyleBoxFlat.new()
-	sfill.bg_color = Color(0.55, 0.75, 0.25)
-	_stamina_bar.add_theme_stylebox_override("fill", sfill)
-	_stamina_bar.add_theme_stylebox_override("background", bg)
-	add_child(_stamina_bar)
+	_bar = _thin_bar(Vector2(40, 40), Vector2(330, 7), BONE)
+	_stamina_bar = _thin_bar(Vector2(40, 53), Vector2(250, 4), OCHRE)
 
 	_message = Label.new()
 	_message.text = "You fell"
-	_message.add_theme_font_size_override("font_size", 72)
-	_message.add_theme_color_override("font_color", Color(0.9, 0.2, 0.1))
-	_message.add_theme_constant_override("outline_size", 10)
+	_message.add_theme_font_size_override("font_size", 84)
+	_message.add_theme_color_override("font_color", BONE)
+	_soft(_message)
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -53,11 +38,11 @@ func _ready() -> void:
 	var help := Label.new()
 	help.text = Controls.help()
 	help.add_theme_font_size_override("font_size", 16)
-	help.add_theme_constant_override("outline_size", 6)
-	help.modulate = Color(1, 1, 1, 0.8)
+	_soft(help)
+	help.modulate = Color(BONE, 0.62)
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	help.offset_top = -86
+	help.offset_top = -78
 	help.offset_bottom = -16
 	help.offset_left = -500
 	help.offset_right = 500
@@ -66,7 +51,7 @@ func _ready() -> void:
 
 	_popup = Label.new()
 	_popup.add_theme_font_size_override("font_size", 40)
-	_popup.add_theme_constant_override("outline_size", 8)
+	_soft(_popup)
 	_popup.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_popup.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_popup.offset_top = -220
@@ -86,8 +71,34 @@ func _ready() -> void:
 		_on_health_changed(hero.health, hero.max_health)
 
 
+## Letters lie on a soft shadow instead of a hard outline.
+static func _soft(label: Label) -> void:
+	label.add_theme_color_override("font_shadow_color", Color(INK, 0.55))
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.add_theme_constant_override("shadow_outline_size", 7)
+
+
+## A plain line with a dark hem: readable on bright sky and at night, and no more than that.
+func _thin_bar(at: Vector2, size: Vector2, color: Color) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false  # before the size: a bar is never thinner than its text
+	bar.position = at
+	bar.size = size
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(INK, 0.45)
+	back.set_expand_margin_all(1.5)
+	bar.add_theme_stylebox_override("fill", fill)
+	bar.add_theme_stylebox_override("background", back)
+	add_child(bar)
+	return bar
+
+
 func _on_health_changed(current: int, maximum: int) -> void:
 	_bar.max_value = maximum
+	(_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = CLAY if current < maximum * 0.3 else BONE
 	if _bar_tween:
 		_bar_tween.kill()
 	_bar_tween = create_tween()
@@ -103,7 +114,7 @@ func _process(_delta: float) -> void:
 ## Short feedback text (Perfect Guard, Guard Broken, Fatal Attack) that fades out.
 func _on_popup(text: String) -> void:
 	_popup.text = text
-	_popup.modulate = Color(1.0, 0.9, 0.6, 1.0) if text != "Guard Broken" else Color(1.0, 0.35, 0.25, 1.0)
+	_popup.modulate = BONE if text != "Guard Broken" else Color(CLAY.lightened(0.25), 1.0)
 	if _popup_tween:
 		_popup_tween.kill()
 	_popup_tween = create_tween()

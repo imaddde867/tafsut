@@ -6,16 +6,17 @@
 [node name="Body" type="Node3D"]
 script = ExtResource("1")
 model = ExtResource("2")
-hip_height = 0.9
-hip_width = 0.19
-waist = 0.12
-shoulder = Vector3(0.42, 0.5, 0)
-neck = Vector3(0, 0.66, -0.2)
-arm = Vector2(0.4, 0.44)
-leg = Vector2(0.43, 0.4)
-ankle = 0.08
-thickness = 0.3
+hip_height = 0.97
+hip_width = 0.182
+waist = 0.322
+shoulder = Vector3(0.421, 0.426, -0.028)
+neck = Vector3(0, 0.605, -0.124)
+arm = Vector2(0.482, 0.316)
+leg = Vector2(0.44, 0.348)
+ankle = 0.165
+thickness = 0.36
 grip = 0.42
+weapon_tint = Color(0.62, 0.55, 0.48, 1)
 cross_push = 0.6
 left_hand_at = -0.24
 centre = 0.3

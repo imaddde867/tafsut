@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/fire.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/late_afternoon_test/fire_pit.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/hearth_bed.glb" id="3"]
+[ext_resource type="Material" path="res://assets/materials/look/village/flame.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/world/flame.gd" id="5"]
+
+[sub_resource type="QuadMesh" id="Card"]
+center_offset = Vector3(0, 0.5, 0)
+
+[sub_resource type="Gradient" id="Cool"]
+offsets = PackedFloat32Array(0, 0.1, 0.6, 1)
+colors = PackedColorArray(2.6, 0.95, 0.14, 0, 2.6, 0.95, 0.14, 1, 1.9, 0.5, 0.05, 1, 0.7, 0.09, 0.01, 0)
+
+[sub_resource type="GradientTexture1D" id="CoolRamp"]
+gradient = SubResource("Cool")
+use_hdr = true
+
+[sub_resource type="ParticleProcessMaterial" id="Fly"]
+emission_shape = 1
+emission_sphere_radius = 0.22
+direction = Vector3(0, 1, 0)
+spread = 22.0
+initial_velocity_min = 0.9
+initial_velocity_max = 2.6
+gravity = Vector3(0.25, 0.35, 0.1)
+damping_min = 0.3
+damping_max = 0.8
+scale_min = 0.45
+scale_max = 1.25
+color_ramp = SubResource("CoolRamp")
+turbulence_enabled = true
+turbulence_noise_strength = 2.2
+turbulence_noise_scale = 1.4
+turbulence_noise_speed = Vector3(0.2, 0.6, 0.1)
+turbulence_influence_min = 0.06
+turbulence_influence_max = 0.16
+lifetime_randomness = 0.55
+
+[sub_resource type="Gradient" id="Dot"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="DotPicture"]
+gradient = SubResource("Dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Spark"]
+render_priority = 2
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("DotPicture")
+billboard_mode = 3
+billboard_keep_scale = true
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="SparkCard"]
+material = SubResource("Spark")
+size = Vector2(0.018, 0.028)
+
+[node name="Fire" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Ring" parent="." instance=ExtResource("2")]
+
+[node name="Bed" parent="." instance=ExtResource("3")]
+
+[node name="Flames" type="Node3D" parent="."]
+
+[node name="Front" type="MeshInstance3D" parent="Flames"]
+transform = Transform3D(1.6, 0, 0, 0, 2.05, 0, 0, 0, 1.25, 0, 0.12, 0)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Card")
+
+[node name="Back" type="MeshInstance3D" parent="Flames"]
+transform = Transform3D(1.4, 0, 0, 0, 1.75, 0, 0, 0, 1.05, -0.12, 0.12, 0.1)
+material_override = ExtResource("4")
+cast_shadow = 0
+instance_shader_parameters/mirror = -1.0
+mesh = SubResource("Card")
+
+[node name="Low" type="MeshInstance3D" parent="Flames"]
+transform = Transform3D(1.2, 0, 0, 0, 1.0, 0, 0, 0, 1.2, 0.13, 0.1, -0.08)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Card")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+light_color = Color(1, 0.70, 0.42, 1)
+light_energy = 9.0
+light_size = 0.2
+shadow_enabled = true
+shadow_bias = 0.05
+omni_range = 17.0
+omni_attenuation = 2.0
+script = ExtResource("5")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+cast_shadow = 0
+amount = 150
+lifetime = 2.6
+preprocess = 2.6
+visibility_aabb = AABB(-3, -1, -3, 6, 7, 6)
+process_material = SubResource("Fly")
+draw_pass_1 = SubResource("SparkCard")

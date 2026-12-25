@@ -67,4 +67,13 @@ Keep these with the pictures. The three works below are CC BY and were changed f
 
 The light game models in `assets/models/late_afternoon_test/` come from the same works, with the same credits: `giant.glb` (Minotaur), `traveller_body.glb` (Barbarian), `stone_menhir.glb` (Men Marz), and Poly Haven for the rest.
 
+The playable valley uses the same works and these, all changed (thinned, repainted, retextured, given a skeleton):
+- The giant (`assets/models/characters/giant.glb`): the Minotaur above. The hero's boots: the Barbarian above.
+- Elephant: [Elephant](https://sketchfab.com/3d-models/b0aa6d2278c94e29abe44e93d972f3da) by salgueiro.emilio (CC BY 4.0)
+- Butterflies: [Pieris brassicae](https://sketchfab.com/3d-models/e24e0ecb38ae4a58aabaa78b2a53777d) by wattinstitution and
+  [Vanessa Atalanta](https://sketchfab.com/3d-models/7f0597c6f53b43beb263ec477a1d30fc) by Jean-Christophe Sekinger (CC BY 4.0)
+- People: built on the [MakeHuman](http://www.makehumancommunity.org) base body (CC0)
+- Village, land, cliffs, water stones, plants: made from [Poly Haven](https://polyhaven.com) scans and textures (CC0)
+- Letters: Alegreya by Juan Pablo del Peral (SIL Open Font License, `assets/fonts/alegreya_OFL.txt`)
+
 The full models and the Blender scene are kept outside this repository, in the project files under `look-study/v3/`.

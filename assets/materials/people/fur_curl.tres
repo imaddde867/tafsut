@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/fur.gdshader" id="1_61o0u"]
+[ext_resource type="CompressedTexture3D" path="res://assets/textures/people/hair_volume.png" id="2_fhqt0"]
+
+[resource]
+resource_name = "fur_curl"
+render_priority = 0
+shader = ExtResource("1_61o0u")
+shader_parameter/block = ExtResource("2_fhqt0")
+shader_parameter/curl = 1.0

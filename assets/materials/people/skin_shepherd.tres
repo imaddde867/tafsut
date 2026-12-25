@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/skin.gdshader" id="1_ax2hd"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/shepherd_skin_color.jpg" id="2_5i2dq"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/shepherd_skin_gloss.jpg" id="3_vs3i7"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/shepherd_skin_normal.jpg" id="4_lq448"]
+
+[resource]
+resource_name = "skin_shepherd"
+render_priority = 0
+shader = ExtResource("1_ax2hd")
+shader_parameter/color_texture = ExtResource("2_5i2dq")
+shader_parameter/normal_texture = ExtResource("4_lq448")
+shader_parameter/gloss_texture = ExtResource("3_vs3i7")
+shader_parameter/depth = null
+shader_parameter/tint = null

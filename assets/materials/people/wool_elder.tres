@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/wool.gdshader" id="1_m3fuj"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/weave_normal.jpg" id="2_5ayey"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/weave_shade.jpg" id="3_ng5a2"]
+
+[resource]
+resource_name = "wool_elder"
+render_priority = 0
+shader = ExtResource("1_m3fuj")
+shader_parameter/weave_normal = ExtResource("2_5ayey")
+shader_parameter/weave_shade = ExtResource("3_ng5a2")
+shader_parameter/weave_size = 0.17
+shader_parameter/weave_depth = 0.3
+shader_parameter/weave_contrast = 0.4
+shader_parameter/wool = Color(0.47843137, 0.21176471, 0.15686275, 1)
+shader_parameter/border = Color(0.7294118, 0.654902, 0.53333336, 1)
+shader_parameter/stripes = null
+shader_parameter/border_strength = 0.6
+shader_parameter/dust = null
+shader_parameter/fuzz = null
+shader_parameter/wind = null

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/look/made.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/pottery.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/pottery_normal.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/pottery_rough.jpg" id="4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/normal_texture = ExtResource("3")
+shader_parameter/roughness_texture = ExtResource("4")
+shader_parameter/roughness = 1.0
+shader_parameter/specular = 0.45
+shader_parameter/normal_depth = 0.45

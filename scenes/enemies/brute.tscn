@@ -19,8 +19,8 @@ radius = 0.45
 height = 2.0
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_enemy"]
-radius = 0.45
-height = 2.0
+radius = 0.85
+height = 4.6
 
 [sub_resource type="StandardMaterial3D" id="Mat_club"]
 albedo_color = Color(0.4, 0.27, 0.15, 1)
@@ -33,7 +33,7 @@ size = Vector3(0.18, 0.18, 1.1)
 size = Vector3(0.5, 0.08, 0.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_attack"]
-size = Vector3(2.0, 1.8, 1.8)
+size = Vector3(3.0, 3.2, 3.1)
 
 [node name="Brute" type="CharacterBody3D" groups=["enemy"]]
 collision_layer = 4
@@ -41,6 +41,8 @@ collision_mask = 11
 script = ExtResource("1_brute")
 max_health = 200
 moveset = Array[ExtResource("7_data")]([ExtResource("2_slam"), ExtResource("3_delayed"), ExtResource("4_sweep"), ExtResource("5_jab"), ExtResource("6_charge")])
+size = 2.2
+aim_height = 2.6
 retaliate_attack = ExtResource("5_jab")
 
 [node name="Pivot" type="Node3D" parent="."]
@@ -65,21 +67,20 @@ mesh = SubResource("BoxMesh_club")
 [node name="Body" parent="Pivot" instance=ExtResource("body")]
 
 [node name="AttackBox" type="Area3D" parent="Pivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
 [node name="Shape" type="CollisionShape3D" parent="Pivot/AttackBox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -1.95)
 shape = SubResource("BoxShape3D_attack")
 
 [node name="Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
 shape = SubResource("CapsuleShape3D_enemy")
 
 [node name="HealthLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
 billboard = 1
 no_depth_test = true
 font_size = 48

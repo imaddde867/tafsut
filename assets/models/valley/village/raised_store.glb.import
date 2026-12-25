@@ -1,0 +1,79 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://bvn1yexw44h55"
+path="res://.godot/imported/raised_store.glb-ac2c666ac050d1004504409d4e2b5a68.scn"
+
+[deps]
+
+source_file="res://assets/models/valley/village/raised_store.glb"
+dest_files=["res://.godot/imported/raised_store.glb-ac2c666ac050d1004504409d4e2b5a68.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=false
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"daub": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/look/village/daub.tres",
+"use_external/path": "res://assets/materials/look/village/daub.tres"
+},
+"stone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/look/village/stone.tres",
+"use_external/path": "res://assets/materials/look/village/stone.tres"
+},
+"straw": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/look/village/straw.tres",
+"use_external/path": "res://assets/materials/look/village/straw.tres"
+},
+"thatch": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/look/village/thatch.tres",
+"use_external/path": "res://assets/materials/look/village/thatch.tres"
+},
+"wattle": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/look/village/wattle.tres",
+"use_external/path": "res://assets/materials/look/village/wattle.tres"
+},
+"wood": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/look/village/wood.tres",
+"use_external/path": "res://assets/materials/look/village/wood.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=0

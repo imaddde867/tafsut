@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/near_far.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/wattle_fence.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/valley/village/wattle_fence_far.glb" id="3"]
+
+[node name="WattleFence" type="Node3D"]
+script = ExtResource("1")
+near_until = 26.0
+
+[node name="Near" parent="." instance=ExtResource("2")]
+
+[node name="Far" parent="." instance=ExtResource("3")]

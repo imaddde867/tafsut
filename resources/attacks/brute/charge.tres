@@ -11,15 +11,15 @@ strike = Vector3(0, 0, 0)
 active = 0.45
 damage = 35
 knockback = 9.0
-lunge = 10.0
+lunge = 13.0
 
 [resource]
 script = ExtResource("1_data")
 id = &"charge"
 hits = Array[ExtResource("2_hit")]([SubResource("AttackHit_1")])
 weight = 0.0
-min_range = 3.5
-max_range = 6.0
+min_range = 5.0
+max_range = 8.5
 recover = 0.9
 unblockable = true
 lock_at = 0.2

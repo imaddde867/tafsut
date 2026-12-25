@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people/wool.gdshader" id="1_b4712"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/weave_normal.jpg" id="2_ijx2y"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/weave_shade.jpg" id="3_w4nwp"]
+
+[resource]
+resource_name = "wool_grinder"
+render_priority = 0
+shader = ExtResource("1_b4712")
+shader_parameter/weave_normal = ExtResource("2_ijx2y")
+shader_parameter/weave_shade = ExtResource("3_w4nwp")
+shader_parameter/weave_size = 0.17
+shader_parameter/weave_depth = 0.3
+shader_parameter/weave_contrast = 0.4
+shader_parameter/wool = Color(0.69803923, 0.49411765, 0.25882354, 1)
+shader_parameter/border = Color(0.54509807, 0.22745098, 0.15686275, 1)
+shader_parameter/stripes = null
+shader_parameter/border_strength = null
+shader_parameter/dust = null
+shader_parameter/fuzz = null
+shader_parameter/wind = null

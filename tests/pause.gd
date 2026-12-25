@@ -127,15 +127,23 @@ func _run() -> void:
 	check("controls follow a change of device", menu._note.text.contains("WASD"), menu._note.text)
 	var quits := [0]
 	menu.quit_game = func() -> void: quits[0] += 1
+	var before := [PlayerSettings.quality, PlayerSettings.volume, PlayerSettings.mouse]
 	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_A)
+	check("a setting changes and says so", PlayerSettings.quality != before[0] and (root.gui_get_focus_owner() as Button).text.ends_with(PlayerSettings.QUALITY_NAMES[PlayerSettings.quality]))
+	PlayerSettings.quality = before[0]
+	for i in 8:
+		if not menu._quit.has_focus():
+			await pad(JOY_BUTTON_DPAD_DOWN)
 	await pad(JOY_BUTTON_A)
 	var asked: bool = quits[0] == 0 and menu._note.text.contains("not saved")
 	await pad(JOY_BUTTON_A)
 	check("quit asks once", asked and quits[0] == 1, "%s" % quits[0])
 	await key(KEY_ESCAPE)
 	await key(KEY_ESCAPE)
-	await pad(JOY_BUTTON_DPAD_DOWN)
-	await pad(JOY_BUTTON_DPAD_DOWN)
+	for i in 8:
+		if not menu._quit.has_focus():
+			await pad(JOY_BUTTON_DPAD_DOWN)
 	await pad(JOY_BUTTON_A)
 	check("and asks again next time", quits[0] == 1 and menu._note.text.contains("not saved"), "%s" % quits[0])
 	await key(KEY_ESCAPE)

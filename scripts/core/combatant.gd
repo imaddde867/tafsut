@@ -6,6 +6,7 @@ extends CharacterBody3D
 signal health_changed(current: int, maximum: int)
 
 @export var max_health := 100
+@export var aim_height := 1.3   ## Height of the chest, where a lock-on aims.
 
 var health := 0
 

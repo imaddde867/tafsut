@@ -193,6 +193,12 @@ var _stick_centered := true
 @onready var camera_rig: CameraRig = $CameraRig
 
 
+## Turns the hero and the camera at once, for when time or place has changed out of sight.
+func look_toward(yaw: float) -> void:
+	pivot.rotation.y = yaw
+	camera_rig.jump_to(yaw)
+
+
 func _ready() -> void:
 	super()
 	weapon_pivot.rotation_degrees = WEAPON_REST
@@ -961,7 +967,7 @@ func _set_lock(target: Combatant) -> void:
 	_flick = 0.0
 	_lock_marker.visible = target != null
 	if target:
-		_lock_marker.global_position = target.global_position + CHEST
+		_lock_marker.global_position = target.global_position + Vector3.UP * target.aim_height
 		_lock_marker.reset_physics_interpolation()
 
 
@@ -975,7 +981,7 @@ func _update_lock() -> void:
 	if not _lock_target.is_alive() or _to_target().length() > lock_break_range:
 		_set_lock(null)
 		return
-	_lock_marker.global_position = _lock_target.global_position + CHEST
+	_lock_marker.global_position = _lock_target.global_position + Vector3.UP * _lock_target.aim_height
 
 
 func _to_target() -> Vector3:

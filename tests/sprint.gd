@@ -272,8 +272,8 @@ func _valley() -> void:
 	var to_ground := func(p: Vector2) -> Vector3: return Vector3(p.x, world.height(p.x, p.y) + 0.1, p.y)
 	Input.action_press("sprint")
 	var routes := {
-		"east path": [[1, 85], [1, 74], [5, 61], [18, 46], [33, 32], [40, 15], [41, -2], [43, -17], [34, -30], [19, -36], [6, -35], [-3, -39], [-4, -50]],
-		"west path": [[1, 85], [1, 74], [-8, 60], [-22, 48], [-38, 36], [-51, 18], [-57, -2], [-50, -22], [-36, -36], [-20, -37], [-9, -36], [-5, -40], [-5, -50]],
+		"east path": [[1, 85], [1, 74], [5, 61], [18, 46], [33, 32], [40, 15], [41, -2], [43, -17], [34, -30], [19, -34], [6, -29.5], [-3, -28], [-6, -30.5], [-5, -42], [-5, -50]],
+		"west path": [[1, 85], [1, 74], [-8, 60], [-22, 48], [-38, 36], [-51, 18], [-57, -2], [-50, -22], [-37, -34], [-24, -28.5], [-13, -26.5], [-6, -29.5], [-5, -42], [-5, -50]],
 		"over the mound": [[-6, -57], [-6, -76], [-6, -57]],
 	}
 	for title: String in routes:
@@ -297,7 +297,7 @@ func _valley() -> void:
 		Input.action_release("move_forward")
 		check(title + ": sprints through, feet on the ground", stuck == "" and air < ticks * 0.03, "%.1f s, %d of %d ticks in the air %s" % [ticks / 60.0, air, ticks, stuck])
 	var fence := PackedVector2Array()
-	for p: Array in (load("res://assets/models/first_valley/layout.json") as JSON).data.boundary:
+	for p: Array in (load("res://assets/models/valley/land/layout.json") as JSON).data.boundary:
 		fence.append(Vector2(p[0], p[1]))
 	var out := []
 	for i in fence.size():

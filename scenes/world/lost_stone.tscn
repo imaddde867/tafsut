@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/late_afternoon_test/stone_5.glb" id="stone"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/wood_bark.jpg" id="bark"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/wood_bark_normal.jpg" id="bark_n"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/cord.jpg" id="cord"]
+[ext_resource type="Texture2D" path="res://assets/textures/look/cord_normal.jpg" id="cord_n"]
+
+[sub_resource type="CylinderMesh" id="Roller"]
+top_radius = 0.14
+bottom_radius = 0.17
+height = 2.5
+radial_segments = 14
+
+[sub_resource type="TorusMesh" id="Rope"]
+inner_radius = 0.56
+outer_radius = 0.625
+rings = 40
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="Coil"]
+inner_radius = 0.30
+outer_radius = 0.365
+rings = 32
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Cord"]
+albedo_color = Color(0.86, 0.76, 0.62, 1)
+albedo_texture = ExtResource("cord")
+normal_enabled = true
+normal_texture = ExtResource("cord_n")
+roughness = 0.95
+uv1_scale = Vector3(14, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_texture = ExtResource("bark")
+normal_enabled = true
+normal_texture = ExtResource("bark_n")
+roughness = 0.9
+uv1_scale = Vector3(1, 2, 1)
+
+[node name="LostStone" type="Node3D"]
+
+[node name="Stone" parent="." instance=ExtResource("stone")]
+transform = Transform3D(0, -5.8, 0, 2.9, 0, 0, 0, 0, 2.35, 2.9, 0.84, 0)
+
+[node name="Roller1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.998, -0.060, 0, 0, 0, 1, -0.060, -0.998, 0, -2.30, 0.12, 0.05)
+mesh = SubResource("Roller")
+material_override = SubResource("Wood")
+
+[node name="Roller2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.999, 0.050, 0, 0, 0, 1, 0.050, -0.999, 0, -1.10, 0.12, -0.10)
+mesh = SubResource("Roller")
+material_override = SubResource("Wood")
+
+[node name="Roller3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.000, -0.030, 0, 0, 0, 1, -0.030, -1.000, 0, 0.20, 0.12, 0.10)
+mesh = SubResource("Roller")
+material_override = SubResource("Wood")
+
+[node name="Roller4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.997, 0.080, 0, 0, 0, 1, 0.080, -0.997, 0, 1.50, 0.12, 0.00)
+mesh = SubResource("Roller")
+material_override = SubResource("Wood")
+
+[node name="Roller5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939, -0.343, 0, 0, 0, 1, -0.343, -0.939, 0, 3.70, 0.12, 0.20)
+mesh = SubResource("Roller")
+material_override = SubResource("Wood")
+
+[node name="Roller6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.980, 0.199, 0, 0, 0, 1, 0.199, -0.980, 0, 4.40, 0.12, -0.30)
+mesh = SubResource("Roller")
+material_override = SubResource("Wood")
+
+[node name="Rope1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1.06, 0, 0.0, 0, 0, 1.14, -1.75, 0.80, 0)
+mesh = SubResource("Rope")
+material_override = SubResource("Cord")
+
+[node name="Rope2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1.06, 0, 0.0, 0, 0, 1.14, -1.68, 0.80, 0)
+mesh = SubResource("Rope")
+material_override = SubResource("Cord")
+
+[node name="Rope3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1.06, 0, 0.0, 0, 0, 1.14, -1.61, 0.80, 0)
+mesh = SubResource("Rope")
+material_override = SubResource("Cord")
+
+[node name="Rope4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1.06, 0, 0.0, 0, 0, 1.14, 1.15, 0.80, 0)
+mesh = SubResource("Rope")
+material_override = SubResource("Cord")
+
+[node name="Rope5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1.06, 0, 0.0, 0, 0, 1.14, 1.22, 0.80, 0)
+mesh = SubResource("Rope")
+material_override = SubResource("Cord")
+
+[node name="Coil1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00, 0, 0, 0, 1, 0, 0, 0, 1.00, -1.90, 0.030, 1.55)
+mesh = SubResource("Coil")
+material_override = SubResource("Cord")
+
+[node name="Coil2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, 0, 0, 0, 1, 0, 0, 0, 0.94, -1.88, 0.075, 1.55)
+mesh = SubResource("Coil")
+material_override = SubResource("Cord")
+
+[node name="Coil3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.02, 0, 0, 0, 1, 0, 0, 0, 1.02, -1.86, 0.120, 1.55)
+mesh = SubResource("Coil")
+material_override = SubResource("Cord")
+
+[node name="Coil4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.90, 0, 0, 0, 1, 0, 0, 0, 0.90, -1.84, 0.165, 1.55)
+mesh = SubResource("Coil")
+material_override = SubResource("Cord")
+

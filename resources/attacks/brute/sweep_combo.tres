@@ -29,5 +29,5 @@ id = &"sweep_combo"
 hits = Array[ExtResource("2_hit")]([SubResource("AttackHit_1"), SubResource("AttackHit_2")])
 weight = 30.0
 min_range = 0.0
-max_range = 2.4
+max_range = 3.9
 recover = 0.6
