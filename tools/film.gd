@@ -41,8 +41,9 @@ func _run() -> void:
 	for layer: String in ["HUD", "StoryUI"]:
 		(level.get_node(layer) as CanvasLayer).visible = false
 	level.get_node("Brute").set_physics_process(false)
-	for menu in level.find_children("Pause*", "", true, false):   # it opens whenever the window loses the focus
-		menu.free()
+	for node in root.find_children("*", "", true, false):   # the pause menu opens whenever the window loses the focus
+		if node is PauseMenu:
+			node.queue_free()
 	_look = get_first_node_in_group("valley_look") as ValleyLook
 	_look.set_quality(int(_env("Q", "2")))
 	if _env("PLAIN", "0") == "1":
