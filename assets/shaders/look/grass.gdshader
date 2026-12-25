@@ -16,7 +16,8 @@ uniform vec3 color_tip = vec3(0.84, 0.65, 0.37);
 uniform vec3 color_ear = vec3(0.72, 0.52, 0.24);
 uniform vec3 color_green = vec3(0.20, 0.24, 0.065);
 uniform vec3 color_straw = vec3(0.80, 0.64, 0.38);
-uniform vec3 color_low = vec3(0.64, 0.48, 0.32);
+uniform vec3 color_low = vec3(0.60, 0.50, 0.38);
+uniform float shade = 0.5;             // how much of the light of the sky gets in
 uniform float see_through = 0.5;
 uniform float bend = 0.22;             // meters a blade one meter tall leans in a gust
 uniform float starts = 0.0;            // meters from the camera: where these tufts take over from finer ones
@@ -54,8 +55,10 @@ void vertex() {
 	float random = hash(root.xz * 7.3);
 	float random2 = hash(root.zx * 5.1 + 11.0);
 	float height = max(VERTEX.y, 0.0);
-	vec3 base = mix(color_a, color_b, random);
-	vec3 tip = color_tip;
+	// Neighbours look alike and lean alike: the grass lies in locks, not in single blades. That is softer, and flickers less.
+	float lock = noise(root.xz * 1.9 + 3.0) * 0.65 + noise(root.xz * 4.7 + 9.0) * 0.35;
+	vec3 base = mix(color_a, color_b, planted ? random : clamp(lock * 1.3 - 0.15 + (random - 0.5) * 0.2, 0.0, 1.0));
+	vec3 tip = color_tip * (planted ? 1.0 : mix(0.80, 1.10, lock));
 	vec3 push = vec3(0.0);
 	float keep = 1.0;
 	if (!planted) {
@@ -79,7 +82,7 @@ void vertex() {
 		keep = amount > random2 ? size : 0.0;
 		// A blade never gets thinner than a pixel: thin things flicker.
 		vec3 middle = VERTEX;
-		float width = max(abs(UV.x), UV.x == 0.0 ? 0.0 : PIXEL * eye * 0.55 * (1.0 - 0.6 * min(UV.y, 1.0)) / max(size, 0.3));
+		float width = max(abs(UV.x), UV.x == 0.0 ? 0.0 : PIXEL * eye * 0.75 * (1.0 - 0.6 * min(UV.y, 1.0)) / max(size, 0.3));
 		VERTEX = middle + (COLOR.rgb * 2.0 - 1.0) * width * sign(UV.x);
 		// down onto the land, leaning with it
 		vec2 grid = clamp(root.xz + 128.0, vec2(0.0), vec2(255.99));
@@ -103,7 +106,7 @@ void vertex() {
 		tip = mix(mix(tip, color_straw * 1.15, straw), color_green * vec3(2.0, 1.7, 2.1), green);
 	}
 	float along = planted ? clamp(height / 0.55, 0.0, 1.0) : min(UV.y, 1.0);
-	leaf_tone = mix(mix(base, vec3(0.03, 0.04, 0.012), 0.42), mix(base, tip, 0.65), along);
+	leaf_tone = mix(mix(base, vec3(0.03, 0.04, 0.012), planted ? 0.42 : 0.26), mix(base, tip, 0.65), along);
 	if (ears) {
 		leaf_tone = mix(leaf_tone, color_ear * mix(0.85, 1.15, random), COLOR.r);
 	}
@@ -112,6 +115,9 @@ void vertex() {
 	float gust = noise(root.xz * 0.11 - wind * wind_gust.w * 0.55) * wind_gust.z;
 	float flutter = sin(TIME * (2.6 + random * 1.6) + random * 40.0 + VERTEX.x * 9.0) * 0.18;
 	vec2 lean = wind * bend * (gust * gust * 1.9 - 0.35 + flutter * (0.3 + gust));
+	if (!planted) {
+		lean += (vec2(noise(root.xz * 1.3 + 21.0), noise(root.xz * 1.3 + 57.0)) - 0.5) * vec2(0.45, 0.8);
+	}
 	float near;
 	float near2;
 	lean += step_aside(root.xz, walker, near);
@@ -120,13 +126,15 @@ void vertex() {
 	float lever = height * height * (1.0 / (0.35 + height));
 	push += vec3(lean.x, -dot(lean, lean) * 0.6 - near * 0.25, lean.y) * lever * keep;
 	VERTEX = VERTEX * keep + (transpose(turn) * push) / size2;
-	NORMAL = normalize(mix(NORMAL, transpose(turn) * vec3(0.0, 1.0, 0.0), 0.85));
+	NORMAL = normalize(mix(NORMAL, transpose(turn) * vec3(0.0, 1.0, 0.0), planted ? 0.3 : 0.92));
 }
 
 void fragment() {
-	vec3 tone = leaf_tone * vec3(1.0, 1.03, 1.0);   // gold rather than orange in this light
+	vec3 tone = leaf_tone * vec3(1.03, 1.12, 1.32);   // gold rather than orange in this light
 	ALBEDO = tone * (1.0 - see_through);
 	ROUGHNESS = 0.85;
-	SPECULAR = 0.12;
+	SPECULAR = 0.06;
+	AO = shade;   // deep in the grass little of the sky is seen, so shadows stay shadows
+	AO_LIGHT_AFFECT = 0.0;
 	BACKLIGHT = tone * see_through * 1.5;
 }

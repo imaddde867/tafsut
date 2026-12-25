@@ -88,7 +88,7 @@ transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -9.
 
 [node name="Fire" parent="Life/RingFire" instance=ExtResource("r7")]
 transform = Transform3D(1.2500, 0, 0.0000, 0, 1.2500, 0, -0.0000, 0, 1.2500, 0.00, 0.00, 0.00)
-night_light = 20.0
+night_light = 15.0
 night_range = 26.0
 burning = false
 
@@ -107,7 +107,7 @@ transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -1.
 
 [node name="Fire" parent="Life/RingFire2" instance=ExtResource("r7")]
 transform = Transform3D(1.2500, 0, 0.0000, 0, 1.2500, 0, -0.0000, 0, 1.2500, 0.00, 0.00, 0.00)
-night_light = 20.0
+night_light = 15.0
 night_range = 26.0
 burning = false
 
