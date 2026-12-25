@@ -72,6 +72,7 @@ var _placed := {}               ## Parts that were given a place; other bones ju
 var _rest := {}                 ## Part name -> its transform in the rest pose, in body space.
 var _middles: Array = []        ## [half-turning bone, bone it follows, that bone's parent].
 var _hands := {"L": Basis.IDENTITY, "R": Basis.IDENTITY}
+var _rolls := {"L": 0.0, "R": 0.0}   ## Which way each forearm is rolled.
 var _skins: Array[MeshInstance3D] = []
 var _overlays := {}             ## Skin -> its glow. Hair needs its own, which knows where the hair is.
 var _capsule: Array[VisualInstance3D] = []
@@ -397,7 +398,8 @@ func _arm(side: String, root: Vector3, target: Vector3, bend: Vector3, aim: Basi
 	var elbow := Vector3.ZERO
 	var lower := Basis.IDENTITY
 	var roll := 0.0
-	for i in 3:   # the wrist depends on how the hand turns, and the hand on where the wrist is
+	for i in 10:   # the wrist depends on how the hand turns, and the hand on where the wrist is
+		var before := held.get_rotation_quaternion()
 		wrist = target - held * grip_at
 		var to := wrist - root
 		var d := clampf(to.length(), absf(arm.x - arm.y) + 0.08, (arm.x + arm.y) * 0.99)
@@ -416,12 +418,22 @@ func _arm(side: String, root: Vector3, target: Vector3, bend: Vector3, aim: Basi
 		var flat_b := wanted - axis * wanted.dot(axis)
 		roll = 0.0
 		if flat_a.length() > 0.05 and flat_b.length() > 0.05:
-			roll = clampf(flat_a.signed_angle_to(flat_b, axis), -1.9, 1.9) * smoothstep(0.05, 0.35, flat_b.length()) * holding
+			var angle := flat_a.signed_angle_to(flat_b, axis)
+			# Straight behind, left and right are equally far: stay on the side it was on.
+			if absf(angle) > 1.9 and angle * float(_rolls[side]) < 0.0:
+				angle = -angle
+			_rolls[side] = signf(angle)
+			roll = clampf(angle, -1.9, 1.9) * smoothstep(0.05, 0.35, flat_b.length()) * holding
 		held = Basis(axis, roll) * lower
 		now_shaft = (held * shaft).normalized()
 		var tilt := now_shaft.cross(wanted)
 		if tilt.length() > 0.001:
 			held = Basis(tilt.normalized(), minf(now_shaft.angle_to(wanted), 1.25) * holding) * held
+		# Only part of the way each time: full steps can swing back and forth forever.
+		var after := held.get_rotation_quaternion()
+		held = Basis(before.slerp(after, 0.4))
+		if i > 1 and before.angle_to(after) < 0.004:
+			break
 	_hands[side] = held
 	_place("UpperArm" + side, root, _along(elbow - root, hinge) * upper_rest.inverse() * _rest["UpperArm" + side].basis)
 	_place("Forearm" + side, elbow, lower * _rest["Forearm" + side].basis)
