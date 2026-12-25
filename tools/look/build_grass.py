@@ -86,5 +86,5 @@ if __name__ == "__main__":
         tuft("grass_%d_light" % k, 19, height, 0.26, 0.0088, 3)
     tuft("grass_far", 16, 0.74, 0.40, 0.013, 3)
     tuft("grass_sparse", 18, 0.74, 0.9, 0.03, 2)
-    tuft("grass_short_near", 26, 0.27, 0.22, 0.0044, 4)
-    tuft("grass_short_light", 13, 0.27, 0.22, 0.0078, 3)
+    tuft("grass_short_near", 30, 0.36, 0.24, 0.0044, 4)
+    tuft("grass_short_light", 15, 0.36, 0.24, 0.0078, 3)

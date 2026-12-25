@@ -13,6 +13,8 @@ extends Node3D
 @export var trail := 0.075             ## Meters the hem stays behind for each m/s.
 @export var trail_most := 0.42
 @export var breeze := 0.018            ## How far the hem stirs when standing still, meters.
+@export var wind := Vector3(0.16, 0.0, -0.04)   ## How far a steady wind carries the hem, in the world. The grass bends the same way.
+@export var folds := 0.045             ## How deep the broad folds are at the hem, meters.
 @export var softness := 13.0           ## How fast the cloth follows; lower is heavier.
 
 const GAP := 0.045                     ## Cloth to skin.
@@ -110,6 +112,7 @@ func _drape(delta: float) -> void:
 	var velocity := _body.fighter.velocity if _body.fighter else Vector3.ZERO
 	var pull := into * (velocity * -trail)
 	pull.y *= 0.5
+	pull += into * wind * (0.85 + 0.15 * sin(_time * 0.8))
 	_drag = _drag.lerp(pull.limit_length(trail_most) * (1.0 - curled), late)
 	_make_room(chest.origin, place, into, delta, curled)
 
@@ -147,6 +150,8 @@ func _drape(delta: float) -> void:
 			var swing := _drag * low * sqrt(low) * lee
 			p += swing
 			p.y += swing.length() * 0.35 * low
+			# Broad folds that run down at a slant, unevenly.
+			p += out * (sin(angle * 4.0 + 0.8 - low * 1.1) + 0.55 * sin(angle * 7.0 + 2.0 + low * 0.7)) * folds * low
 			p += out * sin(_time * 1.5 + c * 0.9 + low * 1.5) * breeze * low * (1.0 + _drag.length() * 3.0)
 			# Room for the limbs.
 			var need := 0.0

@@ -16,6 +16,7 @@ uniform vec3 color_tip = vec3(0.84, 0.65, 0.37);
 uniform vec3 color_ear = vec3(0.72, 0.52, 0.24);
 uniform vec3 color_green = vec3(0.20, 0.24, 0.065);
 uniform vec3 color_straw = vec3(0.80, 0.64, 0.38);
+uniform vec3 color_low = vec3(0.64, 0.48, 0.32);
 uniform float see_through = 0.5;
 uniform float bend = 0.22;             // meters a blade one meter tall leans in a gust
 uniform float starts = 0.0;            // meters from the camera: where these tufts take over from finer ones
@@ -93,6 +94,11 @@ void vertex() {
 		push.y += mix(mix(a, b, f.x), mix(c, d, f.x), f.y) - root.y - 0.015 + dot(rise, offset.xz);
 		float green = clamp(cover.b * 1.15 + (random2 - 0.5) * 0.5 + (patches - 0.55) * 0.5, 0.0, 1.0);
 		float straw = smoothstep(0.45, 0.8, noise(root.xz * 0.055 + 7.0) + (random - 0.5) * 0.35);
+		if (!tall) {   // the low growth between the tall grass and the paths is rusty
+			base *= color_low;
+			tip *= color_low;
+			straw *= 0.25;
+		}
 		base = mix(mix(base, color_straw, straw * 0.7), color_green, green);
 		tip = mix(mix(tip, color_straw * 1.15, straw), color_green * vec3(2.0, 1.7, 2.1), green);
 	}

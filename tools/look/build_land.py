@@ -67,12 +67,12 @@ def cover_strip(x, z):
     s = slope(x, z)
     flat = smooth(1.3, 0.8, s)
     patch = fbm(p * 0.045, 3, 431)                      # where the tall grass thins out
-    near_path = smooth(-0.1, 1.2, dp + wob * 0.9)
+    near_path = smooth(0.15, 1.7, dp + wob * 0.9)
     bare = np.maximum.reduce([smooth(0.2, -0.6, dp + wob), field, smooth(0.7, 0.0, ds - 3.2 + wob)])
     in_ring = smooth(3.0, -1.0, (((x - RING[0]) / RING_AX[0]) ** 2 + ((z - RING[1]) / RING_AX[1]) ** 2 - 1) * 11)
     tall = near_path * flat * (1 - bare) * np.clip(1.0 + 1.0 * patch, 0.45, 1) * (1 - 0.12 * in_ring)
     short = flat * (1 - bare) * np.clip(1.15 - 0.85 * tall, 0, 1) * smooth(-0.35, 0.6, dp + wob * 0.6)
-    green = np.clip(smooth(13, 3, ds) * 0.95 + 0.30 * smooth(0.1, 0.5, fbm(p * 0.03, 3, 432)) + 0.42 * smooth(1.3, 0.1, dp), 0, 1)
+    green = np.clip(smooth(13, 3, ds) * 0.95 + 0.30 * smooth(0.1, 0.5, fbm(p * 0.03, 3, 432)) + 0.08 * smooth(1.3, 0.1, dp), 0, 1)
     return mask, np.stack([tall, short, green], -1)
 
 

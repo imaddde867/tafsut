@@ -40,7 +40,7 @@ const SWAPS := [9.0, 26.0, 75.0]
 const SWAP_SCALE := [0.6, 1.0, 1.5]
 ## Placed plants: two or more shapes, two colors, tip color, how far they are drawn.
 const PLANTS := {
-	"palm": {"shapes": ["palm_0", "palm_1"], "from": SCANS, "a": Vector3(0.10, 0.17, 0.055), "b": Vector3(0.17, 0.22, 0.08), "tip": Vector3(0.20, 0.26, 0.11), "bend": 0.05, "far": 110.0},
+	"palm": {"shapes": ["palm_0", "palm_1"], "from": SCANS, "a": Vector3(0.065, 0.12, 0.045), "b": Vector3(0.115, 0.165, 0.065), "tip": Vector3(0.15, 0.20, 0.085), "bend": 0.05, "far": 110.0},
 	"diss": {"shapes": ["diss_0", "diss_1"], "from": SCANS, "a": Vector3(0.30, 0.30, 0.10), "b": Vector3(0.46, 0.40, 0.16), "tip": Vector3(0.66, 0.54, 0.27), "bend": 0.22, "far": 130.0},
 	"reed": {"shapes": ["reed_0", "reed_1"], "from": NATURE, "a": Vector3(0.22, 0.27, 0.08), "b": Vector3(0.38, 0.36, 0.13), "tip": Vector3(0.55, 0.46, 0.20), "ear": Vector3(0.17, 0.085, 0.035), "bend": 0.10, "far": 130.0},
 	"barley": {"shapes": ["barley_0", "barley_1"], "from": NATURE, "a": Vector3(0.55, 0.42, 0.16), "b": Vector3(0.66, 0.50, 0.20), "tip": Vector3(0.78, 0.60, 0.28), "ear": Vector3(0.80, 0.58, 0.27), "bend": 0.20, "far": 90.0},
@@ -358,7 +358,7 @@ func _plant_all(items: Dictionary) -> void:
 	for kind: String in PLANTS:
 		var p: Dictionary = PLANTS[kind]
 		var material := _material("grass", {"planted": true, "color_a": p.a, "color_b": p.b, "color_tip": p.tip, "bend": p.bend,
-				"ears": p.has("ear"), "color_ear": p.get("ear", Vector3.ONE), "see_through": 0.3 if kind == "palm" else 0.5})
+				"ears": p.has("ear"), "color_ear": p.get("ear", Vector3.ONE), "see_through": 0.12 if kind == "palm" else 0.5})
 		var shapes: Array = p.shapes
 		for i in shapes.size():
 			_batches(_mesh(p.from + shapes[i] + ".glb"), _every(items[kind], i, shapes.size()), p.far, material)
